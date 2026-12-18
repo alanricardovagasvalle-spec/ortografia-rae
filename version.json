@@ -1,12 +1,12 @@
 {
-  "html": 12,
+  "html": 13,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "17f3d0938c4b70961a594e8f85f5b818d7ba45419c346528046437a90dc11e5d",
+  "sha256": "0c0a613bd67d495197c194f918b1d0da3851ba6d9b01c2a43309ae2d0b039ece",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Nuevo: al fallar, explicaciones hechas para tu error y esa palabra (no la regla general)",
+  "notas": "Nuevo: en las preguntas de teoría, te explica por qué la opción que elegiste no es la correcta",
   "fecha": "2026-12-18"
 }
