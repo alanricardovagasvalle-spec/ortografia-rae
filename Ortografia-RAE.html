@@ -251,6 +251,17 @@ select{max-width:100%;min-width:0;text-overflow:ellipsis}
 .row.wrap{max-width:100%;min-width:0}
 #av-card .form label:has(input[type=checkbox]){flex-wrap:nowrap;align-items:flex-start}
 #av-card .form label:has(input[type=checkbox]) input{margin-top:3px}
+/* Tabla de capas de respaldo: en celular, bloques apilados con el botón debajo */
+@media (max-width:640px){
+  table.capas{display:block;overflow:visible}
+  table.capas tbody,table.capas tr,table.capas td{display:block;width:100%}
+  table.capas tr:first-child{display:none}
+  table.capas tr{border-bottom:1px solid var(--line);padding:10px 0}
+  table.capas td{border:0;padding:2px 0}
+  table.capas td:first-child{font-weight:600}
+  table.capas td:empty{display:none}
+  table.capas td .btn{margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -17432,7 +17443,7 @@ const Views = {
     const fileState = Store.fileHandle ? (Store.filePerm ? `<span class="ok">✔ Conectado: ${esc(S.backup.fileName || Store.fileHandle.name)}</span> · último guardado ${haceCuanto(S.backup.lastFile)}` : '<span class="mal">⚠ Requiere permiso</span>') : '<span class="muted">No conectado</span>';
     main.innerHTML = `<h1>⚙️ Respaldo y ajustes</h1>
       <div class="card"><h3>💾 Tu progreso está protegido en varias capas</h3>
-        <table class="tbl"><tr><th>Capa</th><th>Estado</th><th></th></tr>
+        <table class="tbl capas"><tr><th>Capa</th><th>Estado</th><th></th></tr>
           <tr><td>1. Memoria del navegador (localStorage)</td><td>${Store.lsOk ? '<span class="ok">✔ activo · se guarda en cada respuesta</span>' : '<span class="mal">✘ no disponible</span>'}</td><td></td></tr>
           <tr><td>2. Base de datos del navegador (IndexedDB) + instantáneas</td><td>${Store.idbOk ? '<span class="ok">✔ activo · copia espejo y 5 instantáneas</span>' : '<span class="mal">✘ no disponible</span>'}</td><td><button class="btn small" id="aj-snap">Restaurar instantánea</button></td></tr>
           <tr><td>3. Almacenamiento persistente (el navegador no lo borra solo)</td><td>${Store.persisted ? '<span class="ok">✔ concedido</span>' : '<span class="muted">no garantizado</span>'}</td><td></td></tr>

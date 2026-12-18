@@ -1,12 +1,12 @@
 {
-  "html": 7,
+  "html": 8,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "b573d7d99e512935e1ec392130e1510912602fe5846a176eca11c0a27f11978a",
+  "sha256": "ba150636051670ca0dbbe5ba9583dde4a37c77b35e9447788d9d0a21299b4b52",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Arreglo: en el celular la pantalla ya no se desplaza hacia los lados",
+  "notas": "En el celular, la tabla de respaldo se ve en bloques y sin botones cortados",
   "fecha": "2026-12-18"
 }
