@@ -3,10 +3,10 @@
   "htmlFile": "Ortografia-RAE.html",
   "sha256": "632eff2140b3bf6db788c9181c7428e2adf1bd71cd675baf7344769956781232",
   "htmlMinApk": 6,
-  "apk": 7,
-  "apkName": "1.6",
+  "apk": 8,
+  "apkName": "1.7",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "49a3347c8a8c23aa1de6ca5e010802c2eec584c017fd305811d5f9ea07b3f271",
-  "notas": "App 1.6: la actualización de contenido se aplica correctamente",
+  "apkSha256": "c5e2bbd7eec99df949e05ed4ddca124759c95f0bbd75e760b688dff4e7c96ad5",
+  "notas": "App 1.7: prueba de actualización automática de la app",
   "fecha": "2026-12-18"
 }
