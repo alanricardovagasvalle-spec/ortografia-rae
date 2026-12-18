@@ -1,12 +1,12 @@
 {
-  "html": 20,
+  "html": 21,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "55b370a70a74996d4d493fa09d1db9e47b6e714229cc56240fe23180817872fa",
+  "sha256": "864181c8f1c07d8a747bf0a7ef1f22afb95f3a24de9cbceab8d9d1fb6ad6d0b1",
   "htmlMinApk": 6,
-  "apk": 9,
-  "apkName": "1.8",
+  "apk": 10,
+  "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Avisos: hora aprendida por día de la semana, historias de Don Diccio por capítulos, tonos que rotan y fechas especiales",
+  "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
+  "notas": "Versión 1.9: los avisos llegan a la hora exacta",
   "fecha": "2026-12-18"
 }
