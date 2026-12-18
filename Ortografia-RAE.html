@@ -21115,6 +21115,20 @@ const TuError = {
   /** HTML del bloque bajo la explicación de la pregunta. */
   bloque(ex, r, lec) {
     let cards = []; try { cards = this.tarjetas(ex, r); } catch (e) { cards = []; }
+    // «Encuentra el error»: palabras bien escritas que se marcaron de más
+    if (ex.t === 'spot' && r.given) try {
+      const toks = parseSpot(ex.s), marc = r.given.split(', ');
+      const sobra = toks.filter(t => !t.err && marc.includes(sinMarcas(t.show))).map(t => sinMarcas(t.show));
+      if (sobra.length) {
+        const todas = (r.per || []).length && r.per.every(Boolean);
+        const lista = sobra.map(w => '<b>' + esc(w) + '</b>').join(', ');
+        const reales = toks.filter(t => t.err).map(t => '<s class="mal">' + esc(sinMarcas(t.show)) + '</s> → <b>' + esc(sinMarcas(t.fix)) + '</b>').join(', ');
+        const html = '<p>' + (todas ? '¡Encontraste el error! Pero también marcaste ' : 'Marcaste ') + lista + (sobra.length > 1 ? ', que están bien escritas.' : ', que está bien escrita.') +
+          (todas ? ' Esa marca de más es lo que hizo que contara como fallo.' : ' La que tenía error era: ' + reales + '.') +
+          ' Toca solo las palabras que estén mal; si dudas de una, déjala.</p>';
+        cards.unshift({ k: 'sobra', label: '🎯 Marcaste de más', html });
+      }
+    } catch (e) {}
     this._cards = cards;
     const general = lec ? '<button class="btn ghost small" data-te="gen">📖 Explicación general de la lección</button>' : '';
     if (!cards.length) return lec ? `<div class="alt"><span class="muted">¿No terminas de entenderlo? Míralo de otra forma:</span> ${altFacetButtons(lec)} <button class="btn ghost small" data-open="1">📖 Abrir lección</button><div class="altbox"></div></div>` : '';
