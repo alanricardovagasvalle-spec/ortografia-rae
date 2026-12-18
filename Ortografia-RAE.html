@@ -205,6 +205,44 @@ ul.gexp{margin:6px 0 0 18px;padding:0}ul.gexp li{margin:3px 0}
 .seguir{border-left:4px solid var(--acc)}
 #upd-banner{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #upd-banner>div{flex:1;min-width:200px}
+
+/* ===== Don Diccio ===== */
+.diccio{flex:none;overflow:visible}
+.diccio-hero{display:flex;align-items:center;gap:14px}
+.diccio-hero .bubble{position:relative;display:inline-block;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:.95rem;box-shadow:var(--shadow);max-width:460px}
+.diccio-hero .bubble:before{content:"";position:absolute;left:-7px;top:14px;width:12px;height:12px;background:var(--panel);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+#streak{display:flex;align-items:center;gap:6px}
+.diccio-mini svg{display:block}
+.anim-tranq,.anim-feliz{animation:dcRespira 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.anim-preo{animation:dcTiembla 1.8s ease-in-out infinite}
+.anim-cele{animation:dcSalta .9s ease-in-out infinite;transform-origin:50% 100%}
+.anim-dorm{animation:dcRespira 4.5s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes dcRespira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.98)}}
+@keyframes dcTiembla{0%,90%,100%{transform:translateX(0)}92%{transform:translateX(-2px)}94%{transform:translateX(2px)}96%{transform:translateX(-2px)}98%{transform:translateX(1px)}}
+@keyframes dcSalta{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) scale(1.03,.97)}60%{transform:translateY(0) scale(.97,1.03)}}
+@media (prefers-reduced-motion:reduce){.anim-tranq,.anim-feliz,.anim-preo,.anim-cele,.anim-dorm{animation:none}}
+.racha-rec,.widget-promo{display:flex;gap:14px;align-items:center;border-color:var(--warn)}
+.racha-rec h3,.widget-promo h3{margin:0 0 4px}
+.widget-promo{border-color:var(--acc)}
+.cele{text-align:center;padding:6px 4px 10px;position:relative;z-index:2}
+.cele h2{margin:6px 0}
+#modal .confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+#modal .confeti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.9;animation:dcConfeti 2.6s ease-in forwards}
+@keyframes dcConfeti{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+.mbox{position:relative}
+.logros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.logro{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;opacity:.55;filter:grayscale(1)}
+.logro.on{opacity:1;filter:none;border-color:var(--warn);background:var(--warnbg)}
+.lg-ic{font-size:1.6rem;line-height:1.2}
+.liga table td{text-align:center}.liga table td:first-child{text-align:left}
+.notif-prev{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)}
+.notif-prev>div{display:flex;flex-direction:column;gap:2px}
+.chip{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:.85rem;margin-top:4px}
+#av-card .form{display:block}
+#av-card .form label{display:flex !important;flex-direction:row !important;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;text-align:left;margin:8px 0}
+#av-card .form input[type=time],#av-card .form select{width:auto}
+#av-card .form input[type=checkbox]{width:18px;height:18px;flex:none}
+#av-card>.row{align-items:center}#av-card h3{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -15765,6 +15803,7 @@ function recordAnswer(ex, ok, ms, ctx, given) {
     else if (S.errores[ex.id]) { S.errores[ex.id].ok = (S.errores[ex.id].ok || 0) + 1; if (S.errores[ex.id].ok >= 3) S.errores[ex.id].resuelto = Date.now(); }
   }
   Store.save();
+  if (typeof Racha !== 'undefined') try { Racha.tras(); } catch (e) { console.warn('Racha', e); }
 }
 function srsGrade(ex, ok, ms) {
   const t = today();
@@ -16142,17 +16181,7 @@ function lessonMastery(lecId) {
 }
 function unitMastery(uid) { const u = C.unitById[uid]; const v = u.lecciones.map(l => lessonMastery(l.id)); return Math.round(v.reduce((a, b) => a + b, 0) / v.length); }
 function globalLevel() { if (!C.lessons.length) return 0; return Math.round(C.lessons.reduce((a, l) => a + lessonMastery(l.id), 0) / C.lessons.length); }
-function streak() {
-  let s = 0; let d = today();
-  if (!(S.days[d] && S.days[d].n)) d = addDays(d, -1);
-  while (S.days[d] && S.days[d].n > 0) { s++; d = addDays(d, -1); }
-  return s;
-}
-function bestStreak() {
-  const keys = Object.keys(S.days).filter(k => S.days[k].n > 0).sort(); let best = 0, cur = 0, prev = null;
-  keys.forEach(k => { cur = prev && diffDays(prev, k) === 1 ? cur + 1 : 1; best = Math.max(best, cur); prev = k; });
-  return best;
-}
+/* streak() y bestStreak() están en avisos.js: cuentan los días cubiertos por un protector de racha. */
 function stats() {
   const L = S.log; const t = today();
   const since = (days) => { const lim = parseD(addDays(t, -days)).getTime(); return L.filter(r => r[0] >= lim); };
@@ -16674,6 +16703,7 @@ const Nativo = {
     const body = (parts.length ? 'Te esperan ' + parts.join(', ') + '. ' : '') + `Día ${d.n} del plan: ${planTitle(d).replace(/<[^>]+>/g, '')}`;
     const T = S.days[today()]; const doneDate = T && T.n >= (S.profile.meta || 20) ? today() : '';
     this.call('setReminderText', revs ? '⏰ Te toca una prueba de repaso de ortografía' : '✍️ Hora de practicar ortografía', body, doneDate);
+    if (typeof Avisos !== 'undefined') Avisos.sync();   // app 1.8+: cola de avisos inteligentes + ánimo de Don Diccio
   }
 };
 
@@ -16706,6 +16736,72 @@ window.OrtoUpd = {
   status(msg) { toast(esc(msg)); }
 };
 
+/* ===== mascota.js — Don Diccio, la mascota de la app =====
+   Un diccionario rojo con lentes redondos y una cinta marcapáginas naranja.
+   Reglas de diseño (inspiradas en la guía de ilustración de Duolingo): pocas formas, todas redondeadas,
+   la emoción va en ojos y cejas, un color propio (rojo tapa) y un solo acento (naranja).
+   Estados: tranq · feliz · preo · triste · dorm · cele
+   Se usa en la página (SVG en línea) y en build-icons.js para generar los PNG de Android. */
+'use strict';
+const DICCIO = {
+  INK: '#18234A', AC: '#FFB020', R: '#D9485F', RD: '#B33449', P: '#FFF8EC', BG: '#2B3A67',
+  ESTADOS: ['tranq', 'feliz', 'preo', 'triste', 'dorm', 'cele'],
+  NOMBRE: { tranq: 'tranquilo', feliz: 'contento', preo: 'preocupado', triste: 'triste', dorm: 'dormido', cele: 'celebrando' }
+};
+function _dL(d, c, w) { return `<path d="${d}" fill="none" stroke="${c || DICCIO.INK}" stroke-width="${w || 3.4}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+function _dCara(st) {
+  const { INK, RD } = DICCIO; let g = ''; const y = -4;
+  [-11, 11].forEach(x => {
+    if (st === 'feliz' || st === 'cele') g += _dL(`M${x - 5},${y + 2} q5,-7 10,0`);
+    else if (st === 'dorm') g += _dL(`M${x - 5},${y} q5,5 10,0`);
+    else {
+      const py = { tranq: y + 1, preo: y - 1, triste: y + 3 }[st];
+      g += `<circle cx="${x}" cy="${y}" r="7.5" fill="#fff"/><circle cx="${x + 1}" cy="${py}" r="4" fill="${INK}"/><circle cx="${x + 2.4}" cy="${py - 1.5}" r="1.3" fill="#fff"/>`;
+      if (st === 'triste') g += `<path d="M${x - 8},${y} A8,8 0 0 1 ${x + 8},${y}Z" fill="${RD}"/>`;
+    }
+  });
+  g += `<circle cx="-11" cy="${y}" r="10" fill="none" stroke="${INK}" stroke-width="2.2"/><circle cx="11" cy="${y}" r="10" fill="none" stroke="${INK}" stroke-width="2.2"/>` + _dL(`M-1,${y - 1} q1,-2 2,0`, INK, 2.2);
+  if (st === 'preo') g += _dL('M-20,-19 L-6,-23') + _dL('M20,-19 L6,-23');
+  if (st === 'triste') g += _dL('M-20,-21 L-7,-18') + _dL('M20,-21 L7,-18');
+  if (st === 'tranq' || st === 'feliz' || st === 'cele') g += _dL('M-18,-20 q6,-4 12,-1') + _dL('M18,-20 q-6,-4 -12,-1');
+  if (st === 'tranq') g += _dL('M-3,14 q5,5 11,-1', INK, 3);
+  if (st === 'feliz' || st === 'cele') g += `<path d="M-7,11 h14 q0,10 -7,10 q-7,0 -7,-10z" fill="${INK}"/><path d="M-3.5,17.5 q3.5,-2.5 7,0 q-3.5,2.5 -7,0z" fill="#FF7A8A"/>`;
+  if (st === 'preo') g += _dL('M-7,16 q3,-3 6,0 q3,3 6,0 q2,-2 4,0', INK, 2.8) + `<path d="M24,-30 q5,8 0,11 q-5,-3 0,-11z" fill="#8FD3FF"/>`;
+  if (st === 'triste') g += _dL('M-6,18 q6,-6 12,0', INK, 3) + `<path d="M-11,6 q4,7 0,10 q-4,-3 0,-10z" fill="#8FD3FF"/>`;
+  if (st === 'dorm') g += `<ellipse cx="0" cy="15" rx="2.6" ry="3.2" fill="${INK}"/>`;
+  return g;
+}
+/** Cuerpo de Don Diccio en coordenadas -50..50. */
+function diccioCuerpo(st, sombra = true) {
+  const { AC, R, RD, P } = DICCIO;
+  let g = sombra ? `<rect x="-26" y="43" width="52" height="5" rx="2.5" fill="#000" opacity=".12"/>` : '';
+  const rot = st === 'dorm' ? 'rotate(-8 0 30)' : st === 'triste' ? 'translate(0 3)' : '';
+  g += `<g transform="${rot}">`;
+  if (st === 'cele') g += `<rect x="-44" y="-20" width="9" height="22" rx="4.5" fill="${RD}" transform="rotate(-35 -40 -9)"/><rect x="35" y="-20" width="9" height="22" rx="4.5" fill="${RD}" transform="rotate(35 40 -9)"/>`;
+  else if (st === 'preo') g += `<rect x="-40" y="-14" width="9" height="20" rx="4.5" fill="${RD}" transform="rotate(25 -36 -4)"/><rect x="31" y="-14" width="9" height="20" rx="4.5" fill="${RD}" transform="rotate(-25 36 -4)"/>`;
+  else { const a = st === 'triste' ? 5 : 20; g += `<rect x="-39" y="4" width="8" height="18" rx="4" fill="${RD}" transform="rotate(${a} -35 13)"/><rect x="31" y="4" width="8" height="18" rx="4" fill="${RD}" transform="rotate(${-a} 35 13)"/>`; }
+  g += `<rect x="-15" y="36" width="11" height="7" rx="3.5" fill="${AC}"/><rect x="4" y="36" width="11" height="7" rx="3.5" fill="${AC}"/>`;
+  g += `<rect x="-32" y="-36" width="64" height="74" rx="12" fill="${R}"/><rect x="-26" y="28" width="58" height="10" rx="4" fill="${P}"/><rect x="-32" y="-36" width="10" height="74" rx="5" fill="${RD}"/>`;
+  g += `<rect x="18" y="-36" width="7" height="16" fill="${AC}"/><path d="M18,-20 l3.5,-4 l3.5,4z" fill="${R}"/>`;
+  g += `<g transform="translate(3 0)">${_dCara(st)}</g></g>`;
+  if (st === 'dorm') g += `<path d="M-22,-36 Q-10,-58 14,-38 Z" fill="#7C9BFF"/><circle cx="16" cy="-38" r="4.5" fill="#fff" stroke="#7C9BFF" stroke-width="1.5"/><path d="M27,-36 h8 l-8,9 h8" fill="none" stroke="#7E93C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38,-47 h6 l-6,7 h6" fill="none" stroke="#7E93C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (st === 'cele') g += `<path d="M-14,-36 l4,-12 l6,7 l4,-10 l4,10 l6,-7 l4,12z" fill="${AC}" stroke="#C98A00" stroke-width="1"/>` +
+    [['#FF5C7A', -44, -40], ['#2BD18B', 40, -44], ['#3D7BFF', -46, 26], ['#A879FF', 42, 28], ['#FFB020', -40, -8]].map(([c, x, y]) => `<rect x="${x}" y="${y}" width="6" height="6" rx="1.5" fill="${c}" transform="rotate(25 ${x} ${y})"/>`).join('');
+  return g;
+}
+/** SVG del personaje (fondo transparente). */
+function diccioSVG(st = 'tranq', size = 96, extra = '') {
+  if (DICCIO.ESTADOS.indexOf(st) < 0) st = 'tranq';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -52 100 104" width="${size}" height="${size}" class="diccio ${extra}" role="img" aria-label="Don Diccio ${DICCIO.NOMBRE[st]}">${diccioCuerpo(st)}</svg>`;
+}
+/** SVG del ícono de la app: la cara grande sobre fondo azul noche. */
+function diccioIconoSVG(st = 'tranq', size = 192, forma = 'redondo') {
+  const fondo = forma === 'circulo' ? `<circle cx="0" cy="0" r="50" fill="${DICCIO.BG}"/>` : forma === 'lleno' ? `<rect x="-50" y="-50" width="100" height="100" fill="${DICCIO.BG}"/>` : `<rect x="-50" y="-50" width="100" height="100" rx="22" fill="${DICCIO.BG}"/>`;
+  const clip = forma === 'circulo' ? `<circle cx="0" cy="0" r="50"/>` : `<rect x="-50" y="-50" width="100" height="100" rx="${forma === 'lleno' ? 0 : 22}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="${size}" height="${size}"><defs><clipPath id="ic">${clip}</clipPath></defs>${fondo}<g clip-path="url(#ic)"><g transform="translate(-5 12) scale(1.6)">${diccioCuerpo(st, false)}</g></g></svg>`;
+}
+if (typeof module !== 'undefined') module.exports = { DICCIO, diccioCuerpo, diccioSVG, diccioIconoSVG };
+
 /* ===== views.js — interfaz, gráficos, recordatorios y arranque ===== */
 'use strict';
 const NAV = [
@@ -16726,6 +16822,7 @@ const App = {
     window.addEventListener('hashchange', () => this.fromHash());
     document.addEventListener('keydown', e => this.onKey(e));
     $('#menu-btn').onclick = () => document.body.classList.toggle('navopen');
+    try { Diccio.init(); } catch (e) { console.warn('Diccio', e); }
     this.fromHash();
     Store.renderStatus(); setInterval(() => Store.renderStatus(), 15000);
     Reminders.init();
@@ -16754,7 +16851,7 @@ const App = {
     const due = dueCards().length + dueReviews().length;
     const b = $('[data-b="hoy"]'); if (b) b.textContent = due ? due : '';
     const e = Object.values(S.errores).filter(x => !x.resuelto).length; const eb = $('[data-b="errores"]'); if (eb) eb.textContent = e ? e : '';
-    const st = $('#streak'); if (st) st.innerHTML = `🔥 ${streak()} · Nivel ${globalLevel()}`;
+    const st = $('#streak'); if (st) st.innerHTML = typeof Diccio !== 'undefined' ? Diccio.mini() : `🔥 ${streak()} · Nivel ${globalLevel()}`;
   },
   onKey(e) {
     if (this.view !== 'session' || !Session.cur) return;
@@ -16843,7 +16940,7 @@ const Views = {
     const backupOld = !Store.fileHandle && Date.now() - (S.backup.lastExport || 0) > 7 * 86400000 && S.log.length > 30;
     main.innerHTML = `
       <div class="hero">
-        <div><h1>¡Hola${nombre}!</h1><p class="muted">${fechaLarga(today())} · Día ${d.n} de ${PLAN.days.length} del plan</p></div>
+        ${Diccio.heroHTML(d)}
         <div class="kpis">
           <div class="kpi"><b>${st.streak}</b><span>días seguidos 🔥</span></div>
           <div class="kpi"><b>${st.level}</b><span>nivel global</span></div>
@@ -16852,7 +16949,9 @@ const Views = {
       </div>
       ${backupOld ? `<div class="alert warn">💾 Hace más de una semana que no guardas una copia externa de tu progreso. <button class="btn small" onclick="App.go('ajustes')">Proteger mi progreso</button></div>` : ''}
       ${Store.fileHandle && !Store.filePerm ? `<div class="alert warn">💾 El respaldo automático en archivo necesita tu permiso otra vez (el navegador lo pide al volver a abrir). <button class="btn small" id="h-recon">Reactivar respaldo</button></div>` : ''}
+      ${Racha.html()}
       ${relearnHTML()}
+      ${Diccio.widgetPromo()}
       <div class="grid2">
         <div class="card ${revs.length ? 'urgent' : ''}">
           <h3>⏰ Pruebas de repaso</h3>
@@ -16875,6 +16974,7 @@ const Views = {
         <div class="card act" id="h-dict"><div class="huge">🎧</div><h3>Dictado del día</h3><p class="muted">Escucha y escribe; se corrige palabra por palabra</p></div>
         <div class="card act" id="h-err"><div class="huge">📕</div><h3>Mis errores</h3><p class="muted">${Object.values(S.errores).filter(x => !x.resuelto).length} errores por resolver</p></div>
       </div>
+      ${Liga.html(true)}
       ${Gen.ready ? (() => { const dk = Gen.dueKeys().length; return `<div class="card act gencard" id="h-gen"><div class="huge">✨</div><div><h3>Oraciones para ti</h3><p class="muted">${dk ? `<b>${dk}</b> palabra(s) o regla(s) que fallaste vuelven hoy en oraciones nuevas.` : 'Oraciones que nunca viste, armadas con lo que más te cuesta.'}</p></div></div>`; })() : ''}
       `;
     const go = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
@@ -16886,6 +16986,7 @@ const Views = {
     go('#h-err', () => App.go('errores'));
     go('#h-gen', () => App.go('oraciones'));
     bindSeguir(main);
+    Diccio.bind(main);
   },
 
   plan(main) {
@@ -17198,6 +17299,8 @@ const Views = {
         <div class="kpi"><b>${st.streak}</b><span>racha (mejor: ${st.best})</span></div>
         <div class="kpi"><b>${st.avgSec}s</b><span>tiempo medio/ejercicio</span></div>
       </div>
+      ${Logros.html()}
+      ${Liga.html()}
       <div class="card"><h3>Tasa de error diaria (últimos 60 días)</h3><p class="muted small">Puntos: error de cada día · Línea gruesa: media de 7 días. <b>Lo ideal es que baje.</b></p>
         <div class="chartwrap">${Chart.line(errSer, { cls: 'faint', unit: '%' })}<div class="overlay">${Chart.line(ma, { cls: 'main', unit: '%' })}</div></div></div>
       <div class="grid2">
@@ -17336,6 +17439,7 @@ const Views = {
           <li><b>Calendario</b> (Google Calendar, Outlook, el móvil): descarga un archivo con un aviso diario a tu hora y una cita en cada fecha de prueba de repaso. <button class="btn small" id="aj-ics">Descargar calendario (.ics)</button> <span class="small muted">Vuelve a descargarlo cada cierto tiempo para incluir las nuevas fechas de repaso.</span></li>
           <li><b>Apertura automática en Windows</b>: un pequeño archivo que, al ejecutarlo una vez, programa que esta página se abra sola cada día a tu hora. ${Nativo.has ? '<span class="small muted">(no aplica en el teléfono)</span>' : location.protocol === 'file:' ? '<button class="btn small" id="aj-cmd">Descargar programador (.cmd)</button>' : '<span class="small muted">(disponible al abrir el archivo HTML desde tu disco)</span>'}</li>
         </ol></div>
+      ${Avisos.ajustesHTML()}
       <div class="card"><h3>👤 Preferencias</h3>
         <div class="form">
           <label>Tu nombre <input id="aj-nombre" value="${esc(p.nombre)}"></label>
@@ -17354,6 +17458,7 @@ const Views = {
         <button class="btn" id="aj-upd">Buscar actualizaciones ahora</button></div>`; })() : ''}
       <div class="card danger"><h3>Zona peligrosa</h3><button class="btn bad" id="aj-reset">Borrar todo mi progreso</button></div>`;
     const au = $('#aj-upd', main); if (au) au.onclick = () => Actualizar.check();
+    Avisos.bindAjustes(main);
     const set =(id, k, f = v => v) => { const e = $(id, main); e.onchange = () => { S.profile[k] = f(e.value); Store.save(); App.applyTheme(); }; };
     set('#aj-nombre', 'nombre'); set('#aj-meta', 'meta', Number); set('#aj-ritmo', 'ritmo', Number); set('#aj-tema', 'tema'); set('#aj-letra', 'letra'); set('#aj-voz', 'voz'); set('#aj-vel', 'velocidad', Number); set('#aj-hora', 'hora');
     $('#aj-hora', main).addEventListener('change', () => Nativo.setReminder());
@@ -17395,6 +17500,11 @@ const Views = {
         <li><b>Una lección nueva al día</b> (o dos, si te ganas la extra): la memoria fija lo aprendido mientras duermes. Lo ya aprendido puedes practicarlo sin límite.</li>
         <li><b>Refuerzo guiado:</b> si una lección te sale por debajo del 60 %, al día siguiente vuelve explicada de otra forma, a partir de tus propios errores.</li>
         <li><b>La app se actualiza sola</b> cuando hay contenido nuevo, sin borrar tu progreso. Puedes buscar actualizaciones en Respaldo y ajustes.</li></ul></div>
+      <div class="card"><h3>📖 Don Diccio, tu compañero</h3><ul>
+        <li><b>Su cara cambia contigo:</b> tranquilo, feliz cuando cumples tu meta, preocupado si tu racha peligra, triste o dormido si te alejas. En el teléfono también cambia el ícono de la app y el widget.</li>
+        <li><b>Racha con red de seguridad:</b> cada 7 días seguidos ganas un <b>protector</b> (máximo 2) que cubre un día que faltes. Si se rompe una racha de 3 días o más, tienes 48 horas para recuperarla haciendo el doble de tu meta. Nunca se paga nada.</li>
+        <li><b>Avisos que aprenden:</b> Don Diccio prueba distintos mensajes (tu lección, tus errores, datos curiosos, retos de 10 segundos que se responden en la notificación) y repite más los que te hacen volver. Aprende tu hora de estudio, respeta tus horas de silencio y deja de insistir si te alejas mucho.</li>
+        <li><b>Logros y liga:</b> medallas por constancia y dominio, y cada semana compites contra tu yo de la semana anterior.</li></ul></div>
       <div class="card"><h3>Tu rutina diaria recomendada (20-30 minutos)</h3><ol>
         <li>Abre la página (o deja que se abra sola a tu hora). Si aparece una <b>prueba de repaso</b>, hazla primero.</li>
         <li>Haz la <b>tarea del día del plan</b> (lección nueva, prueba o integración).</li>
@@ -17599,6 +17709,567 @@ function genSession(mode, back, unit) {
   Session.start({ title, items, mode: 'practice', ctx: 'oraciones', back });
 }
 document.addEventListener('DOMContentLoaded', () => App.init());
+
+/* ===== avisos.js — Don Diccio: racha con red de seguridad, logros, liga contra ti mismo,
+   avisos inteligentes (algoritmo que aprende qué mensaje te funciona) y práctica de 2 minutos =====
+   Inspirado en lo que publicó Duolingo (bandido «durmiente y recuperable», widget con ánimo, ícono que cambia),
+   pero sin culpa ni pagos: los protectores se ganan, nunca se compran, y Don Diccio deja de insistir si te alejas. */
+'use strict';
+
+/* ---------- Configuración ---------- */
+function avCfg() {
+  const d = { estilo: 'normal', auto: true, silDesde: '22:30', silHasta: '07:30', rescate: '21:30', reto: true, icono: true, humor: true, semanal: true };
+  S.profile.av = Object.assign(d, S.profile.av || {});
+  return S.profile.av;
+}
+const hm2min = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const min2hm = n => { n = ((Math.round(n) % 1440) + 1440) % 1440; return pad(Math.floor(n / 60)) + ':' + pad(n % 60); };
+function enSilencio(min) { const c = avCfg(); const a = hm2min(c.silDesde), b = hm2min(c.silHasta); return a <= b ? (min >= a && min < b) : (min >= a || min < b); }
+const sinHTML = s => String(s || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+function cortar(s, n) { s = sinHTML(s); if (s.length <= n) return s; const c = s.slice(0, n); const p = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')); return (p > n * 0.5 ? c.slice(0, p + 1) : c.replace(/\s+\S*$/, '') + '…'); }
+
+/* ---------- Racha con protectores y recuperación ---------- */
+const HITOS = [3, 7, 14, 30, 50, 100, 180, 365];
+const Racha = {
+  st() { const r = S.racha || (S.racha = {}); r.prot = r.prot || 0; r.cub = r.cub || []; r.premios = r.premios || {}; r.hitos = r.hitos || {}; r.salvadas = r.salvadas || 0; return r; },
+  practico(k) { return !!(S.days[k] && S.days[k].n > 0); },
+  cubierto(k) { return this.st().cub.indexOf(k) >= 0; },
+  /** Último día que mantiene viva la racha: practicado o cubierto por un protector. */
+  ultimoVivo() { const p = this.ultimoDia(); const c = this.st().cub.filter(k => k < today()).sort().pop() || ''; return c > p ? c : p; },
+  ultimoDia(antesDe) { const ks = Object.keys(S.days).filter(k => S.days[k].n > 0 && (!antesDe || k < antesDe)).sort(); return ks.length ? ks[ks.length - 1] : ''; },
+  /** Racha que termina en el día d (los días cubiertos por protector no suman pero no la rompen). */
+  hasta(d) { let s = 0, ini = d; while (this.practico(d) || this.cubierto(d)) { if (this.practico(d)) { s++; ini = d; } d = addDays(d, -1); } return { n: s, ini }; },
+  actual() { let d = today(); if (!this.practico(d)) d = addDays(d, -1); return this.hasta(d); },
+  /** Al abrir la app: si faltaste, se usan protectores o se ofrece recuperar la racha. */
+  revisar() {
+    const R = this.st(), t = today(); const L = this.ultimoDia(t); if (!L) return;
+    const perdidos = []; for (let k = addDays(L, 1); k < t; k = addDays(k, 1)) if (!this.cubierto(k)) perdidos.push(k);
+    if (R.rec && t > R.rec.hasta) { R.rec = null; Store.save(); }
+    if (!perdidos.length) return;
+    const base = this.hasta(L).n; if (base < 1) return;
+    if (perdidos.length <= R.prot) {
+      R.prot -= perdidos.length; R.cub.push(...perdidos); R.usados = (R.usados || 0) + perdidos.length; Store.save();
+      setTimeout(() => Diccio.celebrar('❄️ ¡Un protector salvó tu racha!', `Faltaste ${perdidos.length === 1 ? 'un día' : perdidos.length + ' días'}, pero tu protector cuidó tus <b>${base} días seguidos</b>. Te quedan ${R.prot} protector(es). Se ganan con cada 7 días seguidos.`, 'preo'), 900);
+      return;
+    }
+    if (base >= 3 && perdidos.length <= 2 && !(R.rec && R.rec.dias.join() === perdidos.join())) {
+      R.rec = { dias: perdidos, base, hasta: addDays(perdidos[perdidos.length - 1], 2), meta: 2 * (S.profile.meta || 20) };
+      Store.save();
+    }
+  },
+  /** Tras cada respuesta: recuperación, protectores ganados, hitos, meta cumplida. */
+  tras() {
+    const R = this.st(), t = today(), T = S.days[t] || { n: 0 }, meta = S.profile.meta || 20;
+    if (R.rec) {
+      if (t > R.rec.hasta) R.rec = null;
+      else if (T.n >= R.rec.meta) {
+        const base = R.rec.base; R.cub.push(...R.rec.dias); R.rec = null; R.salvadas++;
+        setTimeout(() => Diccio.celebrar('🛟 ¡Racha recuperada!', `Hiciste el doble de tu meta y tus <b>${base} días</b> vuelven a contar. Don Diccio está orgulloso.`), 300);
+      }
+    }
+    const a = this.actual(); const s = a.n;
+    if (s > 0 && s % 7 === 0 && !R.premios[a.ini + ':' + s]) {
+      R.premios[a.ini + ':' + s] = t;
+      if (R.prot < 2) { R.prot++; toast(`❄️ ¡Ganaste un protector de racha! Tienes ${R.prot}. Si un día no puedes practicar, te cuida la racha.`, 'ok'); }
+    }
+    const nuevos = HITOS.filter(h => s >= h && !R.hitos[a.ini + ':' + h]);
+    if (nuevos.length) {
+      nuevos.forEach(h => R.hitos[a.ini + ':' + h] = t);
+      const h = nuevos[nuevos.length - 1]; R.cele = t;
+      setTimeout(() => Diccio.celebrar(`🔥 ¡${h} días seguidos!`, Diccio.fraseHito(h)), 400);
+      Avisos.sync(true);
+    }
+    if (T.n >= meta && S.flags.metaAviso !== t) { S.flags.metaAviso = t; Avisos.sync(true); }
+    Logros.revisarPronto();
+  },
+  html() {
+    const R = this.st(), t = today(), T = S.days[t] || { n: 0 };
+    if (R.rec && t <= R.rec.hasta) {
+      const p = Math.min(100, pct(T.n, R.rec.meta));
+      return `<div class="card racha-rec">${diccioSVG('preo', 64)}<div><h3>🛟 Puedes recuperar tu racha de ${R.rec.base} días</h3>
+        <p>Haz <b>${R.rec.meta}</b> ejercicios hoy (el doble de tu meta) y Don Diccio te devuelve la racha. Vale hasta el ${fechaLarga(R.rec.hasta)}.</p>
+        <div class="meter"><div style="width:${p}%"></div></div><p class="small">${T.n} de ${R.rec.meta}</p></div></div>`;
+    }
+    return '';
+  }
+};
+/* La racha de la app usa la versión con protectores */
+function streak() { return Racha.actual().n; }
+function bestStreak() {
+  const keys = Object.keys(S.days).filter(k => S.days[k].n > 0).sort(); let best = 0, cur = 0, prev = null;
+  keys.forEach(k => {
+    let seguido = false;
+    if (prev) { seguido = true; for (let d = addDays(prev, 1); d < k; d = addDays(d, 1)) if (!Racha.cubierto(d)) { seguido = false; break; } }
+    cur = seguido ? cur + 1 : 1; best = Math.max(best, cur); prev = k;
+  });
+  return best;
+}
+
+/* ---------- Logros (medallas) ---------- */
+const LOGROS = [
+  ['primera', '📖', 'Primera página', 'Completaste tu primera lección', c => c.lec >= 1],
+  ['racha7', '🔥', 'Semana redonda', '7 días seguidos', c => c.best >= 7],
+  ['racha30', '🌟', 'Mes de tinta', '30 días seguidos', c => c.best >= 30],
+  ['racha100', '👑', 'Centenario', '100 días seguidos', c => c.best >= 100],
+  ['tildes', '´', 'Cazador de tildes', '100 aciertos en acentuación', c => c.tildes >= 100],
+  ['oido', '🎧', 'Oído fino', '50 aciertos en dictados', c => c.dict >= 50],
+  ['maraton', '🏃', 'Maratón', '100 ejercicios en un solo día', c => c.maxDia >= 100],
+  ['perfecta', '💯', 'Prueba perfecta', '100 % en una prueba de 10 o más preguntas', c => c.perfecta],
+  ['refuerzo', '💪', 'Segunda oportunidad', 'Superaste una lección en refuerzo', c => c.refuerzo],
+  ['madrugador', '🌅', 'Madrugador', 'Practicaste antes de las 8:00 en 3 días', c => c.madr >= 3],
+  ['nocturno', '🦉', 'Ave nocturna', 'Practicaste después de las 22:00 en 3 días', c => c.noct >= 3],
+  ['unidad', '🏅', 'Unidad dominada', 'Dominio de 80 % o más en una unidad', c => c.unidad],
+  ['errores', '🧽', 'Borrón y cuenta nueva', 'Resolviste 25 errores de tu cuaderno', c => c.resueltos >= 25],
+  ['retos', '🧠', 'Reto de bolsillo', '10 aciertos en retos desde la notificación', c => c.retos >= 10],
+  ['salvada', '🛟', 'Sobreviviente', 'Recuperaste una racha', c => c.salvadas >= 1],
+  ['liga', '🏆', 'Me supero', 'Ganaste 4 semanas a tu yo de la semana anterior', c => c.liga >= 4],
+  ['mitad', '📗', 'Medio diccionario', 'Completaste la mitad de las lecciones', c => c.lec >= Math.ceil(C.lessons.length / 2)],
+  ['graduado', '🎓', 'Graduado', 'Completaste todas las lecciones', c => C.lessons.length && c.lec >= C.lessons.length]
+];
+const Logros = {
+  _t: 0,
+  revisarPronto() { if (Date.now() - this._t > 15000) { this._t = Date.now(); setTimeout(() => this.revisar(), 50); } },
+  ctx() {
+    const acentUnits = new Set(C.units.filter(u => u.bloque === 'Acentuación').map(u => u.id));
+    let tildes = 0, dict = 0; const madr = new Set(), noct = new Set();
+    S.log.forEach(r => {
+      if (r[5] && acentUnits.has(r[2])) tildes++;
+      if (r[5] && (r[4] === 'dictado' || r[8] === 'dictado')) dict++;
+      const h = new Date(r[0]).getHours(); if (h < 8) madr.add(dkey(new Date(r[0]))); if (h >= 22) noct.add(dkey(new Date(r[0])));
+    });
+    return {
+      lec: doneLessons().length, best: bestStreak(), tildes, dict, madr: madr.size, noct: noct.size,
+      maxDia: Math.max(0, ...Object.values(S.days).map(d => d.n || 0)),
+      perfecta: S.tests.some(t => t.score === 100 && (t.n || 0) >= 10),
+      refuerzo: Object.values(S.lessons).some(L => L.refHist && L.refHist.some(h => (h.score != null ? h.score : h[1]) >= 70)),
+      unidad: C.units.some(u => S.lessons[u.lecciones[0].id] && unitMastery(u.id) >= 80),
+      resueltos: Object.values(S.errores).filter(e => e.resuelto).length,
+      retos: (S.notif && S.notif.retos && S.notif.retos.ok) || 0,
+      salvadas: Racha.st().salvadas, liga: ((S.liga && S.liga.hist) || []).filter(h => h.gane).length
+    };
+  },
+  revisar(silencio) {
+    S.logros = S.logros || {}; let c; try { c = this.ctx(); } catch (e) { return; }
+    const nuevos = LOGROS.filter(([id, , , , f]) => !S.logros[id] && f(c));
+    if (!nuevos.length) return;
+    nuevos.forEach(([id]) => S.logros[id] = today()); Store.save();
+    if (!silencio) nuevos.forEach(([, ic, ti, de], i) => setTimeout(() => toast(`<b>${ic} Logro desbloqueado: ${esc(ti)}</b><br>${esc(de)}`, 'ok'), 600 + i * 1500));
+  },
+  html() {
+    S.logros = S.logros || {};
+    const n = Object.keys(S.logros).length;
+    return `<div class="card"><h3>🏅 Logros de Don Diccio <span class="muted small">${n} de ${LOGROS.length}</span></h3>
+      <div class="logros">${LOGROS.map(([id, ic, ti, de]) => { const f = S.logros[id]; return `<div class="logro ${f ? 'on' : ''}" title="${esc(de)}"><div class="lg-ic">${f ? ic : '🔒'}</div><b>${esc(ti)}</b><span class="small muted">${esc(de)}${f ? ` · ${fechaCorta(f)}` : ''}</span></div>`; }).join('')}</div></div>`;
+  }
+};
+
+/* ---------- Liga: tú contra tu yo de la semana pasada ---------- */
+const Liga = {
+  lunes(k) { const d = parseD(k); const w = (d.getDay() + 6) % 7; return addDays(k, -w); },
+  sumar(desde, dias) {
+    let n = 0, ok = 0, ms = 0, act = 0;
+    for (let i = 0; i < dias; i++) { const D = S.days[addDays(desde, i)]; if (D && D.n) { n += D.n; ok += D.ok; ms += D.ms || 0; act++; } }
+    return { n, acc: n ? Math.round(100 * ok / n) : 0, min: Math.round(ms / 60000), dias: act };
+  },
+  /** Compara esta semana (lunes→hoy) con los mismos días de la semana pasada. */
+  comparar(ref) {
+    ref = ref || today(); const L = this.lunes(ref); const dias = diffDays(L, ref) + 1;
+    const yo = this.sumar(L, dias), antes = this.sumar(addDays(L, -7), dias);
+    const m = [['Ejercicios', yo.n, antes.n, ''], ['Aciertos', yo.acc, antes.acc, '%'], ['Minutos', yo.min, antes.min, ''], ['Días activos', yo.dias, antes.dias, '']];
+    let a = 0, b = 0; m.forEach(([, x, y]) => { if (x > y) a++; else if (y > x) b++; });
+    return { m, a, b, yo, antes };
+  },
+  cierre() {
+    S.liga = S.liga || { hist: [] }; const L = this.lunes(today());
+    if (S.liga.ult === L) return;
+    const prev = addDays(L, -7);
+    if (S.liga.ult && Object.keys(S.days).some(k => k >= prev && k < L)) {
+      const r = this.comparar(addDays(L, -1));
+      S.liga.hist.push({ sem: prev, a: r.a, b: r.b, gane: r.a > r.b });
+      if (S.liga.hist.length > 60) S.liga.hist = S.liga.hist.slice(-60);
+    }
+    S.liga.ult = L; Store.save();
+  },
+  marcador(r) { return r.a > r.b ? `vas ganando ${r.a}–${r.b} 🏆` : r.a < r.b ? `tu yo de la semana pasada gana ${r.b}–${r.a}` : `empate ${r.a}–${r.b}`; },
+  html(compacto) {
+    const r = this.comparar(); const hist = (S.liga && S.liga.hist) || [];
+    const fila = ([lb, x, y, u]) => `<tr><td>${lb}</td><td class="${x > y ? 'ok' : ''}"><b>${x}${u}</b></td><td class="${y > x ? 'mal' : ''}">${y}${u}</td></tr>`;
+    if (compacto) return `<div class="card liga act" id="h-liga"><h3>🏆 Liga: tú vs. tú</h3><p>Esta semana ${this.marcador(r)}.</p><p class="small muted">${r.yo.n} ejercicios ahora · ${r.antes.n} la semana pasada a estas alturas</p></div>`;
+    return `<div class="card liga"><h3>🏆 Liga: tú contra tu yo de la semana pasada</h3>
+      <p>Comparas los días transcurridos de esta semana con los mismos días de la anterior: ${this.marcador(r)}.</p>
+      <table class="tbl"><tr><th></th><th>Esta semana</th><th>Semana pasada</th></tr>${r.m.map(fila).join('')}</table>
+      ${hist.length ? `<p class="small muted">Historial: ${hist.slice(-8).map(h => h.gane ? '🏆' : h.a === h.b ? '🤝' : '·').join(' ')} · ganadas ${hist.filter(h => h.gane).length} de ${hist.length}</p>` : ''}</div>`;
+  }
+};
+
+/* ---------- Don Diccio: ánimo, saludos, celebraciones ---------- */
+const Diccio = {
+  init() {
+    S.opens = S.opens || []; S.opens.push(Date.now()); if (S.opens.length > 300) S.opens = S.opens.slice(-300);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      S.opens.push(Date.now()); Racha.revisar(); Liga.cierre(); Avisos.procesarLog(); this.irNativo();
+      if (App.view === 'hoy') App.refresh(); Avisos.sync(true);
+    });
+    Racha.revisar(); Liga.cierre(); Avisos.procesarLog(); Logros.revisar(true);
+    setTimeout(() => this.irNativo(), 400);
+    setTimeout(() => Avisos.sync(true), 1500);
+  },
+  irNativo() {
+    if (!Nativo.has) return; const g = Nativo.call('consumeGo'); if (!g) return;
+    if (g === 'rapida') rapidaSession(); else if (Views[g]) App.go(g);
+  },
+  hayMeta() { const T = S.days[today()]; return !!(T && T.n >= (S.profile.meta || 20)); },
+  estado() {
+    const t = today(); const R = Racha.st();
+    if (R.cele === t) return 'cele';
+    if (this.hayMeta()) return 'feliz';
+    const last = Racha.ultimoVivo(); if (!last) return 'tranq';
+    const gap = diffDays(last, t);
+    if (gap <= 0) return 'tranq';
+    if (gap === 1) { const now = new Date(); return now.getHours() * 60 + now.getMinutes() >= Avisos.horaPrincipal().min ? 'preo' : 'tranq'; }
+    if (gap - 1 <= R.prot && gap <= 3) return 'preo';
+    return gap >= 4 ? 'dorm' : 'triste';
+  },
+  frase(st) {
+    const n = S.profile.nombre ? esc(S.profile.nombre) : ''; const s = streak(); const T = S.days[today()] || { n: 0 }; const meta = S.profile.meta || 20;
+    const R = Racha.st();
+    const v = {
+      cele: [`¡${s} días seguidos${n ? ', ' + n : ''}! Hoy me puse la corona por ti.`, '¡Qué constancia! Esto merece confeti.'],
+      feliz: [`¡Meta cumplida${n ? ', ' + n : ''}! ${T.n} ejercicios hoy. Puedes seguir practicando lo aprendido o descansar.`, '¡Bien hecho! Tu cerebro ya está guardando lo de hoy. Nos vemos mañana.'],
+      preo: [s >= 2 ? `Tu racha de ${s} días todavía espera la práctica de hoy. ¿Unos minutos?` : '¿Unos minutos de ortografía hoy? Con 2 ya cuenta.', `Llevas ${T.n} de ${meta}. ¡Tú puedes!`],
+      triste: ['Ayer no viniste… pero hoy es un buen día para volver.', R.rec ? 'Aún puedes recuperar tu racha: mira la tarjeta de abajo.' : 'Empecemos otra racha juntos.'],
+      dorm: ['Zzz… ¡Ah, volviste! Tu progreso sigue intacto. Empecemos suave.', 'Me quedé dormido esperándote. ¿Un repaso cortito para despertar?'],
+      tranq: [n ? `¡Hola, ${n}! Hoy hay una página nueva para ti.` : '¡Hola! Hoy hay una página nueva para ti.', T.n ? `Vas ${T.n} de ${meta}. Sigue así.` : 'Cuando quieras, empezamos.']
+    }[st] || [''];
+    return v[parseInt(hash(today() + st), 36) % v.length];
+  },
+  fraseHito(h) {
+    return ({ 3: 'Tres días seguidos: ya es un hábito en construcción.', 7: '¡Una semana completa! Además, cada 7 días ganas un <b>protector de racha</b>.', 14: 'Dos semanas: tu memoria ya nota la diferencia.', 30: '¡Un mes entero! Eres de las personas que sí cumplen.', 50: '50 días: entras al club de los constantes.', 100: '¡Cien días! Don Diccio se quita los lentes ante ti.', 180: 'Medio año seguido: ya terminaste el plan completo de 6 meses.', 365: '¡Un año! Leyenda de la ortografía.' })[h] || '¡Sigue así!';
+  },
+  heroHTML(d) {
+    const st = this.estado(); const nombre = S.profile.nombre ? ', ' + esc(S.profile.nombre) : '';
+    return `<div class="diccio-hero">${diccioSVG(st, 84, 'anim-' + st)}<div><h1>¡Hola${nombre}!</h1><p class="muted">${fechaLarga(today())} · Día ${d.n} de ${PLAN.days.length} del plan</p><div class="bubble">${this.frase(st)}</div></div></div>`;
+  },
+  mini() {
+    const st = this.estado(); const R = Racha.st();
+    return `<span class="diccio-mini">${diccioSVG(st, 34)}</span><span>🔥 ${streak()}${R.prot ? ` · ❄️${R.prot}` : ''} · Nivel ${globalLevel()}</span>`;
+  },
+  celebrar(titulo, texto, st) {
+    const m = App.modal(`<div class="cele">${diccioSVG(st || 'cele', 140, 'anim-cele')}<h2>${titulo}</h2><p>${texto}</p><button class="btn primary" id="cele-ok">¡Seguimos!</button></div><div class="confeti">${Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 8) * 0.12}s;background:${['#FF5C7A', '#FFB020', '#2BD18B', '#3D7BFF', '#A879FF'][i % 5]}"></i>`).join('')}</div>`);
+    const b = $('#cele-ok', m); if (b) b.onclick = () => App.closeModal();
+  },
+  widgetPromo() {
+    if (!Nativo.has || typeof Nativo.b.widgetCount !== 'function') return '';
+    if (S.flags.widgetNo || !doneLessons().length) return '';
+    if (Nativo.call('widgetCount') > 0) return '';
+    return `<div class="card widget-promo">${diccioSVG('feliz', 56)}<div><h3>📲 Ponme en tu pantalla de inicio</h3><p class="small">Con el widget ves tu racha y mi ánimo sin abrir la app, y con un toque haces 2 minutos de práctica.</p>
+      <div class="row gap wrap"><button class="btn primary small" id="h-wadd">Añadir widget</button><button class="btn ghost small" id="h-wno">Ahora no</button></div></div></div>`;
+  },
+  bind(main) {
+    const g = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
+    g('#h-wadd', () => { if (!Nativo.call('pinWidget')) toast('Mantén presionada la pantalla de inicio › Widgets › Ortografía RAE › «Don Diccio».', 'warn'); });
+    g('#h-wno', () => { S.flags.widgetNo = true; Store.save(); App.refresh(); });
+    g('#h-liga', () => App.go('progreso'));
+  },
+  moodJSON() {
+    const hp = Avisos.horaPrincipal(); const d = currentPlanDay();
+    return {
+      last: Racha.ultimoVivo(), done: this.hayMeta() ? today() : '', streak: streak(), prot: Racha.st().prot, cele: Racha.st().cele || '',
+      h: Math.floor(hp.min / 60), m: hp.min % 60, dyn: avCfg().icono !== false, nombre: S.profile.nombre || '',
+      lec: d.kind === 'leccion' && C.lessonById[d.lec] ? sinHTML(C.lessonById[d.lec].titulo) : sinHTML(planTitle(d))
+    };
+  }
+};
+
+/* ---------- Práctica de 2 minutos (notificación, widget) ---------- */
+function rapidaSession() {
+  if (!doneLessons().length) { toast('Primero haz tu primera lección: Don Diccio te espera en «Hoy».'); App.go('hoy'); return; }
+  const items = buildDaily(8).slice(0, 8);
+  Session.start({ title: '⚡ 2 minutos con Don Diccio', items, mode: 'practice', ctx: 'rapida', back: 'hoy' });
+}
+
+/* ---------- Avisos inteligentes ---------- */
+const Avisos = {
+  _ult: 0,
+  st() { const n = S.notif || (S.notif = {}); n.st = n.st || {}; n.hist = n.hist || []; n.quiz = n.quiz || []; n.retos = n.retos || { n: 0, ok: 0 }; return n; },
+  /** Hora principal: la que tú fijes o, si está en automático, la hora a la que sueles practicar. */
+  horaPrincipal() {
+    const c = avCfg(); const fija = hm2min(S.profile.hora || '19:00');
+    if (!c.auto) return { min: fija, aprendida: false };
+    const lim = Date.now() - 28 * 86400000; const first = {};
+    S.log.forEach(r => { if (r[0] < lim || r[8] === 'notif') return; const k = dkey(new Date(r[0])); if (!first[k] || r[0] < first[k]) first[k] = r[0]; });
+    const mins = Object.values(first).map(ts => { const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); }).sort((a, b) => a - b);
+    if (mins.length < 4) return { min: fija, aprendida: false };
+    let m = mins[Math.floor(mins.length / 2)]; m = Math.round(m / 15) * 15;
+    if (enSilencio(m)) m = fija;
+    return { min: m, aprendida: true, muestras: mins.length };
+  },
+  /** Lee de Android los avisos mostrados y los retos respondidos; reparte la «recompensa» a cada mensaje. */
+  procesarLog() {
+    const N = this.st();
+    if (Nativo.has && typeof Nativo.b.avisosLog === 'function') {
+      try {
+        const o = JSON.parse(Nativo.call('avisosLog') || '{}');
+        (o.shown || []).forEach(h => N.hist.push({ id: h.id, cat: h.cat, tpl: h.tpl, k: h.k, at: h.at, rew: null }));
+        (o.qans || []).forEach(a => this.registrarReto(a));
+      } catch (e) { }
+    }
+    const opens = S.opens || []; const now = Date.now(); let cambio = false;
+    N.hist.forEach(h => {
+      if (h.rew != null || h.k === 'weekly') return;
+      const abrio = opens.some(t => t >= h.at && t <= h.at + 2 * 3600000);
+      if (abrio || now > h.at + 2 * 3600000) {
+        h.rew = abrio ? 1 : 0; cambio = true;
+        [h.cat, 't:' + h.tpl].forEach(k => { const s = N.st[k] || (N.st[k] = { n: 0, r: 0, u: 0 }); s.n++; s.r += h.rew; s.u = h.at; });
+      }
+    });
+    if (N.hist.length > 200) N.hist = N.hist.slice(-200);
+    if (cambio) Store.save();
+  },
+  registrarReto(a) {
+    const ex = C.ex[a.eid]; const N = this.st(); if (!ex) return;
+    const ok = !!a.ok; const d = dkey(new Date(a.at)); const uid = ex.u || 'mix', lid = ex.lec || '';
+    S.log.push([a.at, ex.id || '', uid, lid, ex.t, ok ? 1 : 0, 8000, ex.comp ? 1 : 0, 'notif']);
+    if (ex.id && !ex.noCard) {
+      srsGrade(ex, ok, 8000);
+      if (!ok) { const e = S.errores[ex.id] || (S.errores[ex.id] = { c: 0, u: uid, l: lid, ok: 0 }); e.c++; e.last = a.at; e.given = String(a.given || '').slice(0, 140); e.ok = 0; }
+      else if (S.errores[ex.id]) { S.errores[ex.id].ok = (S.errores[ex.id].ok || 0) + 1; if (S.errores[ex.id].ok >= 3) S.errores[ex.id].resuelto = a.at; }
+    }
+    const D = S.days[d] || (S.days[d] = { n: 0, ok: 0, ms: 0, xp: 0, comp: 0, compOk: 0 }); D.nq = (D.nq || 0) + 1;
+    N.retos.n++; if (ok) N.retos.ok++;
+    Store.save();
+  },
+  /** Datos que usan los mensajes de un día concreto. */
+  ctx(D, aus) {
+    const R = Racha.st(); const s = streak(); const st = stats();
+    const d = currentPlanDay();
+    const vivo = aus <= 1 || aus - 1 <= R.prot;
+    const due = dueCards().length + dueReviews().length;
+    return {
+      nombre: S.profile.nombre || '', s: vivo ? s : 0, sPrev: s, best: st.best, prot: R.prot, aus, due, total: st.total, level: st.level, acc: st.acc30,
+      lec: d.kind === 'leccion' && C.lessonById[d.lec] ? sinHTML(C.lessonById[d.lec].titulo) : sinHTML(planTitle(d)),
+      err: this.errorEjemplo(D), curio: this.curiosidad(D), rec: R.rec && D <= R.rec.hasta ? R.rec : null
+    };
+  },
+  correcta(ex) {
+    if (ex.t === 'gap') { const p = parseGapStr(ex.w || ''); if (p.filter(x => x.ops).length !== 1) return ''; return p.map(x => x.ops ? x.ops[0] : x.txt).join(''); }
+    if (ex.t === 'mc') return sinHTML(ex.ops[ex.a]);
+    return '';
+  },
+  errorEjemplo(D) {
+    const lst = Object.entries(S.errores).filter(([id, e]) => !e.resuelto && e.given && C.ex[id])
+      .map(([id, e]) => ({ given: sinHTML(e.given), ok: this.correcta(C.ex[id]) })).filter(x => x.ok && x.given && x.ok.length <= 40 && x.given.length <= 40 && x.ok !== x.given);
+    if (!lst.length) return null;
+    return lst[parseInt(hash(D + 'err'), 36) % lst.length];
+  },
+  _curios: null,
+  curiosidad(D) {
+    if (!this._curios) {
+      this._curios = [];
+      C.lessons.forEach(l => { const c = l.explicaciones && l.explicaciones.curiosidad; if (c) { const t = cortar(c, 170); if (t.length > 30) this._curios.push(t); } });
+    }
+    if (!this._curios.length) return 'La RAE publicó su primera ortografía en 1741. ¡Llevamos casi tres siglos poniendo tildes!';
+    return this._curios[parseInt(hash(D + 'cur'), 36) % this._curios.length];
+  },
+  /** Convierte un ejercicio en un reto que se responde desde la notificación. */
+  aReto(id) {
+    const ex = C.ex[id]; if (!ex) return null;
+    let q = '', ops = [], ok = 0;
+    if (ex.t === 'mc' && ex.ops && ex.ops.length >= 2 && ex.ops.length <= 3) {
+      const o = ex.ops.map(sinHTML); if (o.some(x => !x || x.length > 28)) return null;
+      const ord = shuffle(o.map((_, i) => i)); ops = ord.map(i => o[i]); ok = ord.indexOf(ex.a); q = sinHTML(ex.q);
+    } else if (ex.t === 'tf') { ops = ['Verdadero', 'Falso']; ok = ex.a ? 0 : 1; q = sinHTML(ex.q); }
+    else if (ex.t === 'gap') {
+      const p = parseGapStr(ex.w || ''); const g = p.filter(x => x.ops); if (g.length !== 1 || g[0].ops.length < 2 || g[0].ops.length > 3) return null;
+      const MK = '\u0001'; const conMarca = p.map(x => x.ops ? MK : x.txt).join('');
+      let antes = conMarca.split(MK)[0], despues = conMarca.split(MK)[1] || '';
+      let ini = antes.search(/[^\s.,;:¿?¡!«»"()]*$/), fin = despues.search(/[\s.,;:¿?¡!«»"()]|$/);
+      const pre = antes.slice(ini), post = despues.slice(0, fin);
+      const variantes = g[0].ops.map(o => pre + o + post);
+      if (variantes.some(v => !v.trim() || v.length > 28) || new Set(variantes).size !== variantes.length) return null;
+      const ord = shuffle(variantes.map((_, i) => i)); ops = ord.map(i => variantes[i]); ok = ord.indexOf(0);
+      const frase = conMarca.replace(MK, '___');
+      q = conMarca.length <= 90 && conMarca.trim() !== MK ? `¿Cuál va aquí? «${sinHTML(frase)}»` : '¿Cuál está bien escrita?';
+    } else return null;
+    if (!q || q.length > 140) return null;
+    return { eid: id, q, ops, ok, exp: cortar(ex.exp, 180) };
+  },
+  elegirReto() {
+    const N = this.st(); const usados = new Set(N.quiz.slice(-40));
+    const cand = [];
+    Object.entries(S.errores).filter(([id, e]) => !e.resuelto && C.ex[id]).forEach(([id]) => cand.push(id));
+    dueCards().slice(0, 40).forEach(id => cand.push(id));
+    const done = doneLessons(); if (done.length) pickFromLessons(done.map(l => l.id), 30).forEach(e => e && e.id && cand.push(e.id));
+    for (const id of cand) { if (usados.has(id)) continue; const r = this.aReto(id); if (r) return r; }
+    return null;
+  },
+  /** Plantillas de mensajes por categoría. Cada una: [id, título, cuerpo]. */
+  plantillas(cat, c) {
+    const nom = c.nombre ? ', ' + c.nombre : '';
+    const T = {
+      leccion: [['L1', '📖 Don Diccio tiene una página nueva para ti', `Hoy toca: ${c.lec}.`], ['L2', `✍️ ¿Lista la lección de hoy${nom}?`, `${c.lec} te está esperando.`], ['L3', '🔖 Dejé el marcapáginas donde te quedaste', `Sigue con: ${c.lec}.`], ['L4', '📚 Una regla nueva, un error menos', `Hoy aprendes: ${c.lec}.`]],
+      racha: [['R1', `🔥 ${c.s} días seguidos`, 'No dejes que se apague: unos minutos hoy bastan.'], ['R2', `🔥 Racha de ${c.s} días en juego`, 'Don Diccio ya preparó tus ejercicios.'], ['R3', '🔥 Tu constancia se nota', `Llevas ${c.s} días. ¿Vamos por el ${c.s + 1}?`], ['R4', `📅 Día ${c.s + 1} a la vista`, `Mantén tu racha de ${c.s} días con la práctica de hoy.`]].concat(c.aus >= 2 ? [['R5', '❄️ Tu protector cuidó tu racha', `Faltaste, pero tus ${c.s} días siguen vivos. Hoy practica para no gastar otro.`]] : []),
+      repaso: [['P1', '⏰ Es el momento justo para repasar', `${c.due} repaso(s) están a punto de olvidarse. Hacerlos hoy los fija.`], ['P2', '🧠 Tu memoria pide un repaso', `Tienes ${c.due} repaso(s) pendientes: es su mejor momento según la curva del olvido.`], ['P3', '🔁 Lo que aprendiste quiere volver', `${c.due} repaso(s) hoy y lo dominas para siempre.`]],
+      error: c.err ? [['E1', '📕 ¿Te acuerdas de este?', `Escribiste «${c.err.given}» y era «${c.err.ok}». Hoy lo practicamos otra vez.`], ['E2', `📕 «${c.err.ok}», no «${c.err.given}»`, 'Ese error vuelve hoy para que no vuelva nunca.'], ['E3', '🔍 Un error tuyo pide revancha', `«${c.err.given}» → «${c.err.ok}». ¿Lo ganas hoy?`]] : [],
+      curioso: [['C1', '💡 Dato curioso de Don Diccio', c.curio], ['C2', '🤓 ¿Sabías que…?', c.curio]],
+      humor: [['H1', '👓 Don Diccio se limpió los lentes…', '…y todavía no te ve por aquí hoy. ¿Unos minutos?'], ['H2', '📖 Estoy abierto en la página de hoy', 'No me dejes cerrarme sin practicar.'], ['H3', '🤐 La H es muda, pero yo no', '¡Hora de practicar ortografía!'], ['H4', '¿Por qué el español abre las preguntas con «¿»?', 'Para avisarte desde el principio que viene una: ¿practicamos?'], ['H5', '´ Una tilde perdida busca dueño', 'Ayúdala a encontrar su palabra en la práctica de hoy.'], ['H6', '☕ Café, lentes y ortografía', 'Todo listo para tu práctica de hoy. Solo faltas tú.'], ['H7', '📚 Hasta los diccionarios repasamos', 'Me sé todas las palabras y aun así practico. ¿Me acompañas?'], ['H8', '🔤 Las comas me pidieron avisarte', 'Hay una pausa pendiente: la de tu práctica de hoy.']],
+      progreso: [['G1', `📈 Ya resolviste ${c.total} ejercicios`, `Tu nivel global va en ${c.level}. Hoy puedes subirlo un poco más.`], ['G2', `🎯 ${c.acc != null ? c.acc + ' % de aciertos' : 'Tus aciertos'} en 30 días`, 'Cada práctica empuja ese número. ¿Sumamos hoy?']],
+      rescate: [['S1', `🚨 Tu racha de ${c.s} días termina a medianoche`, 'Unos ejercicios y queda a salvo. Bastan 2 minutos.'], ['S2', '⏳ Última llamada de Don Diccio', `Quedan pocas horas para salvar tus ${c.s} días seguidos.`], ['S3', '🔥 ¡Que no se apague!', `${c.s} días de constancia. Un ratito antes de dormir y sigue encendida.`], ['S4', `🛟 Salva tus ${c.s} días`, c.prot ? 'Tienes un protector, pero mejor guárdalo para una emergencia.' : 'Hoy no tienes protector: solo tu práctica la salva.'], ['S5', '😟 Don Diccio está preocupado', `Tu racha de ${c.s} días está en peligro. ¿2 minutos?`]],
+      vuelve: [['V1', '👋 Te extrañamos', `${c.nombre || 'Hola'}: tu progreso sigue guardado. Retoma con 2 minutos, sin presión.`], ['V2', '📖 Don Diccio guardó tu página', 'Volver es más fácil de lo que parece: empieza con un repaso cortito.'], ['V3', '🌱 Un nuevo comienzo', c.best >= 3 ? `Tu mejor racha fue de ${c.best} días. Hoy puedes empezar otra.` : 'Cada día cuenta. ¿Empezamos hoy otra racha?']].concat(c.rec ? [['V4', '🛟 Aún puedes recuperar tu racha', `Haz el doble de tu meta hoy y recuperas tus ${c.rec.base} días.`]] : []),
+      suave: [['W1', '📚 Don Diccio sigue aquí', 'Cuando quieras volver, tu progreso te espera intacto.'], ['W2', '🌙 Sin prisa', 'Unos minutos de ortografía cuando tengas ganas. Aquí estaré.'], ['W3', '💡 Un dato mientras tanto', c.curio]],
+      adios: [['A1', '👋 Dejo de insistir', 'No te enviaré más recordatorios por ahora. Tu progreso está guardado; vuelve cuando quieras y Don Diccio te recibirá.']]
+    };
+    return T[cat] || [];
+  },
+  /** Elige categoría y plantilla: «bandido» con recompensa = abrir la app en 2 h, penalización por repetir (se recupera con el tiempo). */
+  elegir(cats, c, at, recientes) {
+    const N = this.st(); const tau = 0.08;
+    const media = k => { const s = N.st[k] || { n: 0, r: 0 }; return (s.r + 1) / (s.n + 2); };
+    const ultimaVez = k => { let t = 0; recientes.forEach(r => { if ((r.cat === k || 't:' + r.tpl === k) && r.at > t) t = r.at; }); return t; };
+    const recup = k => { const t = ultimaVez(k); if (!t) return 1; const h = Math.max(0, (at - t) / 3600000); return 1 - 0.85 * Math.exp(-h / 30); };
+    const prev = recientes.length ? recientes[recientes.length - 1].cat : '';
+    let opciones = cats.filter(k => this.plantillas(k, c).length);
+    if (opciones.length > 1) { const f = opciones.filter(k => k !== prev); if (f.length) opciones = f; }
+    if (!opciones.length) return null;
+    const w = opciones.map(k => Math.exp(media(k) / tau) * recup(k));
+    let r = Math.random() * w.reduce((a, b) => a + b, 0), cat = opciones[0];
+    for (let i = 0; i < opciones.length; i++) { r -= w[i]; if (r <= 0) { cat = opciones[i]; break; } }
+    const usados = new Set(recientes.slice(-15).map(x => x.tpl));
+    let tpls = this.plantillas(cat, c); const frescas = tpls.filter(([id]) => !usados.has(id)); if (frescas.length) tpls = frescas;
+    const wt = tpls.map(([id]) => Math.exp(media('t:' + id) / tau) * recup('t:' + id));
+    let r2 = Math.random() * wt.reduce((a, b) => a + b, 0), tp = tpls[0];
+    for (let i = 0; i < tpls.length; i++) { r2 -= wt[i]; if (r2 <= 0) { tp = tpls[i]; break; } }
+    return { cat, tpl: tp[0], t: tp[1], b: tp[2] };
+  },
+  /** Cola de avisos de los próximos 14 días. */
+  plan() {
+    const c = avCfg(), out = [], t = today(), meta = S.profile.meta || 20, now = Date.now();
+    const last = Racha.ultimoVivo(); const hp = this.horaPrincipal().min; const N = this.st();
+    const s = streak(); const doneHoy = Diccio.hayMeta();
+    const recientes = N.hist.slice(-20).map(h => ({ cat: h.cat, tpl: h.tpl, at: h.at }));
+    const ajusta = m => { let g = 0; while (enSilencio(m) && g++ < 96) m -= 15; return m; };
+    const rescMin = ajusta(hm2min(c.rescate));
+    let reto = c.reto ? this.elegirReto() : null; let semanal = false;
+    for (let k = 0; k < 14; k++) {
+      const D = addDays(t, k); const base = parseD(D).getTime();
+      const at = m => base + m * 60000;
+      if (k > 0) out.push({ id: D + ':tick0', at: at(5), d: D, k: 'tick' });
+      if (c.semanal && !semanal && parseD(D).getDay() === 0 && S.log.length > 20) {
+        const m = ajusta(18 * 60); if (at(m) > now) {
+          semanal = true; const r = Liga.comparar(); const mejor = accByBloque().filter(x => x.n >= 10).sort((a, b) => b.acc - a.acc);
+          const sem = Liga.sumar(Liga.lunes(D), 7);
+          const b = `Esta semana: ${sem.n} ejercicios, ${sem.acc} % de aciertos, ${sem.dias} día(s) activo(s). ${mejor.length > 1 ? `Lo mejor: ${mejor[0].b}. A reforzar: ${mejor[mejor.length - 1].b}. ` : ''}Liga contra tu yo de la semana pasada: ${Liga.marcador(r)}.`;
+          out.push({ id: D + ':weekly', at: at(m), d: D, k: 'weekly', skip: false, cat: 'semana', tpl: 'SEM', t: '📊 Tu semana con Don Diccio', b, mood: 'feliz' });
+        }
+      }
+      if (!S.profile.notif) { out.push({ id: D + ':tick1', at: at(hp), d: D, k: 'tick' }); continue; }
+      if (k === 0 && doneHoy) continue;
+      const aus = last ? diffDays(last, D) : 1; const nuevo = !last;
+      const porProt = aus >= 2 && aus - 1 <= Racha.st().prot && s >= 1; // un protector mantiene viva la racha
+      const ctx = this.ctx(D, aus);
+      const slots = [];
+      if (aus <= 1 || nuevo || porProt) {
+        slots.push(['main', ajusta(hp), 'normal']);
+        if (c.estilo === 'insistente') { const m = ajusta(hp + 120); if (m < rescMin - 30) slots.push(['extra', m, 'normal']); }
+        if (c.estilo !== 'suave' && s >= 3 && (aus <= 1 || porProt) && rescMin > hp + 60) slots.push(['rescue', rescMin, 'rescate']);
+      } else if (aus <= 6) slots.push(['main', ajusta(hp), 'vuelve']);
+      else if (aus <= 13) { if ((aus - 7) % 3 === 0) slots.push(['main', ajusta(hp), 'suave']); }
+      else if (aus === 14) slots.push(['main', ajusta(hp), 'adios']);
+      let hubo = false;
+      slots.forEach(([kind, m, tono]) => {
+        const when = at(m); if (when <= now + 60000) return;
+        let cats;
+        if (tono === 'rescate') cats = ['rescate'];
+        else if (tono === 'vuelve') cats = ['vuelve', 'curioso'].concat(ctx.due ? ['repaso'] : [], ctx.err ? ['error'] : []);
+        else if (tono === 'suave') cats = ['suave'];
+        else if (tono === 'adios') cats = ['adios'];
+        else {
+          cats = ['leccion', 'curioso'];
+          if (ctx.s >= 3) cats.push('racha'); if (ctx.due) cats.push('repaso'); if (ctx.err) cats.push('error');
+          if (c.humor) cats.push('humor'); if (ctx.total > 50) cats.push('progreso');
+          if (reto && kind !== 'rescue') cats.push('reto');
+        }
+        let msg = null;
+        const conReto = cats.indexOf('reto') >= 0;
+        if (conReto) {
+          // el reto compite como una categoría más, pero sale como mucho cada ~2 días
+          const s2 = N.st.reto || { n: 0, r: 0 }; const mediaReto = (s2.r + 1) / (s2.n + 2);
+          const ultimoReto = recientes.filter(r => r.cat === 'reto').reduce((a, r) => Math.max(a, r.at), 0);
+          if (when - ultimoReto > 40 * 3600000 && Math.random() < 0.2 + mediaReto * 0.5) {
+            msg = { cat: 'reto', tpl: 'Q1', t: '🧠 Reto de 10 segundos', b: reto.q + '\nResponde aquí mismo 👇', quiz: { eid: reto.eid, ops: reto.ops, ok: reto.ok, exp: reto.exp } };
+            N.quiz.push(reto.eid); reto = null;
+          }
+        }
+        if (!msg) msg = this.elegir(cats.filter(x => x !== 'reto'), ctx, when, recientes);
+        if (!msg) return;
+        const mood = tono === 'rescate' ? 'preo' : tono === 'vuelve' ? (aus >= 4 ? 'dorm' : 'triste') : tono === 'suave' || tono === 'adios' ? 'dorm' : msg.cat === 'reto' ? 'tranq' : aus === 1 ? 'preo' : 'tranq';
+        out.push(Object.assign({ id: D + ':' + kind, at: when, d: D, k: kind, skip: true, mood }, msg));
+        recientes.push({ cat: msg.cat, tpl: msg.tpl, at: when }); hubo = true;
+      });
+      if (!hubo) out.push({ id: D + ':tick1', at: at(hp), d: D, k: 'tick' });
+    }
+    if (N.quiz.length > 80) N.quiz = N.quiz.slice(-80);
+    return out.sort((a, b) => a.at - b.at);
+  },
+  /** Envía a Android la cola de avisos y el ánimo de Don Diccio. */
+  sync(force) {
+    if (!Nativo.has) return;
+    if (typeof Nativo.b.setAvisos !== 'function') return; // app antigua: usa el aviso diario clásico
+    if (!force && Date.now() - this._ult < 60000) return;
+    this._ult = Date.now();
+    try {
+      this.procesarLog();
+      Nativo.call('setAvisos', JSON.stringify(this.plan()));
+      Nativo.call('setMood', JSON.stringify(Diccio.moodJSON()));
+    } catch (e) { console.warn('Avisos.sync', e); }
+  },
+  /** Vista previa de los próximos avisos (Ajustes). */
+  vista() {
+    const q = this.plan().filter(x => x.k !== 'tick').slice(0, 6);
+    const dia = ts => { const d = new Date(ts); return `${fechaCorta(dkey(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    App.modal(`<h3>🔔 Próximos avisos de Don Diccio</h3>
+      ${q.length ? q.map(x => `<div class="notif-prev">${diccioSVG(x.mood || 'tranq', 44)}<div><span class="small muted">${dia(x.at)} · ${({ main: 'aviso principal', rescue: 'rescate de racha', extra: 'segundo aviso', weekly: 'resumen semanal' })[x.k] || x.k}</span><b>${esc(x.t)}</b><span>${esc(x.b).replace(/\n/g, '<br>')}</span>${x.quiz ? `<div class="row gap">${x.quiz.ops.map(o => `<span class="chip">${esc(o)}</span>`).join('')}</div>` : ''}</div></div>`).join('') : '<p class="muted">No hay avisos programados (¿ya cumpliste tu meta hoy o están desactivados?).</p>'}
+      <p class="small muted">Los textos se eligen con un algoritmo que aprende cuáles te hacen volver (abrir la app en las 2 horas siguientes) y evita repetir. Si cumples tu meta, el aviso de ese día no sale.</p>`, { wide: true });
+  },
+  ajustesHTML() {
+    const c = avCfg(); const hp = this.horaPrincipal(); const N = this.st();
+    const top = Object.entries(N.st).filter(([k, s]) => !k.startsWith('t:') && s.n >= 2).map(([k, s]) => [k, Math.round(100 * s.r / s.n), s.n]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const nombres = { leccion: 'lección del día', racha: 'racha', repaso: 'repasos', error: 'tus errores', curioso: 'datos curiosos', humor: 'humor', progreso: 'progreso', reto: 'retos', rescate: 'rescate', vuelve: 'regreso' };
+    return `<div class="card" id="av-card"><div class="row gap">${diccioSVG('tranq', 64)}<div><h3>🔔 Don Diccio: avisos, ícono y widget</h3>
+      <p class="small muted">Hora de tus avisos: <b>${min2hm(hp.min)}</b> ${hp.aprendida ? `(aprendida de tus últimos ${hp.muestras} días de práctica)` : '(tu hora de estudio)'}.</p></div></div>
+      <div class="form">
+        <label>Estilo de recordatorios <select id="av-estilo">
+          <option value="suave" ${c.estilo === 'suave' ? 'selected' : ''}>Suave — 1 aviso al día</option>
+          <option value="normal" ${c.estilo === 'normal' ? 'selected' : ''}>Normal — 1 aviso + rescate de racha (recomendado)</option>
+          <option value="insistente" ${c.estilo === 'insistente' ? 'selected' : ''}>Insistente — 2 avisos + rescate de racha</option></select></label>
+        <label><input type="checkbox" id="av-auto" ${c.auto ? 'checked' : ''}> Aprender mi hora (avisar a la hora en que suelo practicar)</label>
+        <label>Rescate de racha a las <input type="time" id="av-rescate" value="${esc(c.rescate)}"></label>
+        <label>Horas de silencio: de <input type="time" id="av-sd" value="${esc(c.silDesde)}"> a <input type="time" id="av-sh" value="${esc(c.silHasta)}"></label>
+        <label><input type="checkbox" id="av-reto" ${c.reto ? 'checked' : ''}> Retos de 10 segundos que se responden en la misma notificación</label>
+        <label><input type="checkbox" id="av-humor" ${c.humor ? 'checked' : ''}> Humor de Don Diccio en los mensajes</label>
+        <label><input type="checkbox" id="av-semanal" ${c.semanal ? 'checked' : ''}> Resumen de mi semana los domingos</label>
+        ${Nativo.has ? `<label><input type="checkbox" id="av-icono" ${c.icono ? 'checked' : ''}> El ícono de la app cambia con el ánimo de Don Diccio</label>` : ''}
+      </div>
+      ${top.length ? `<p class="small muted">Lo que más te hace volver: ${top.map(([k, p, n]) => `${nombres[k] || k} (${p} % de ${n})`).join(' · ')}</p>` : ''}
+      <div class="row gap wrap"><button class="btn small" id="av-ver">👀 Ver próximos avisos</button>
+      ${Nativo.has && typeof Nativo.b.pinWidget === 'function' ? '<button class="btn small" id="av-widget">📲 Añadir widget</button><button class="btn small ghost" id="av-bat">🔋 Ajustes de batería de la app</button>' : ''}</div>
+      ${Nativo.has ? '<p class="small muted">En teléfonos Xiaomi (MIUI) y similares, el ahorro de batería puede retrasar los avisos y el cambio de ícono. En «Ajustes de batería de la app» elige <b>Sin restricciones</b> y activa el <b>inicio automático</b>.</p>' : ''}
+      <p class="small muted">Don Diccio baja la intensidad si te alejas: tras 3 días sin practicar cambia el tono, tras 7 avisa cada 3 días y a los 14 deja de insistir.</p></div>`;
+  },
+  bindAjustes(main) {
+    const c = avCfg(); const g = id => $(id, main);
+    const cambio = () => { Store.save(); this.sync(true); };
+    const sel = (id, k) => { const e = g(id); if (e) e.onchange = () => { c[k] = e.value; cambio(); }; };
+    const chk = (id, k) => { const e = g(id); if (e) e.onchange = () => { c[k] = e.checked; cambio(); if (id === '#av-auto') App.refresh(); }; };
+    sel('#av-estilo', 'estilo'); sel('#av-rescate', 'rescate'); sel('#av-sd', 'silDesde'); sel('#av-sh', 'silHasta');
+    chk('#av-auto', 'auto'); chk('#av-reto', 'reto'); chk('#av-humor', 'humor'); chk('#av-semanal', 'semanal'); chk('#av-icono', 'icono');
+    const v = g('#av-ver'); if (v) v.onclick = () => this.vista();
+    const w = g('#av-widget'); if (w) w.onclick = () => { if (!Nativo.call('pinWidget')) toast('Mantén presionada la pantalla de inicio › Widgets › Ortografía RAE › «Don Diccio».', 'warn'); };
+    const b = g('#av-bat'); if (b) b.onclick = () => Nativo.call('openAppSettings');
+  }
+};
+Views.rapida = function () { rapidaSession(); };
 </script>
 </body>
 </html>
