@@ -1,12 +1,12 @@
 {
-  "html": 22,
+  "html": 23,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "7702447dd49df93d7a0a13f9b85ff6b6914eea7294f92d153014c7f0225074bd",
+  "sha256": "03d023609762f1acab1b8a6bc2b2e2872372a697fb8213a2dd12d33d0c04d509",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Nuevo: elige el diseño de la app (Imprenta, Mesa del corrector o Teatro de Don Diccio) en Ajustes",
+  "notas": "Cada diseño ahora se nota también en la lección, resultados, plan, temario, progreso, errores, tarjetas y celebraciones",
   "fecha": "2026-12-18"
 }

@@ -515,6 +515,124 @@ html:not([data-estilo=clasico]) .op.right kbd,html:not([data-estilo=clasico]) .o
 [data-estilo=teatro] .op.wrong{background:var(--badbg)!important;box-shadow:0 4px 0 #2E1424}
 [data-estilo=teatro] .op.right{box-shadow:0 4px 0 #12302A}
 @media (max-width:860px){html:not([data-estilo=clasico]) #toasts{bottom:86px}}
+
+/* =====================================================================
+   Detalles propios de cada diseño en las demás pantallas
+   (lección, resultados, plan, temario, progreso, errores, tarjetas, celebraciones)
+   ===================================================================== */
+
+/* ---------- IMPRENTA ---------- */
+[data-estilo=imprenta] .crumbs,[data-estilo=imprenta] .pblock,[data-estilo=imprenta] .bloque,[data-estilo=imprenta] .pmonth,[data-estilo=imprenta] .ps{font-family:'Cormorant SC',Georgia,serif;letter-spacing:.06em;font-weight:600}
+[data-estilo=imprenta] .intro>p:first-of-type:first-letter{float:left;font-size:3.2em;line-height:.82;margin:.08em .08em 0 0;color:var(--acc);font-weight:500}
+[data-estilo=imprenta] .resumen{background:transparent;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;border-radius:0;margin:14px 4px;padding:12px 14px}
+[data-estilo=imprenta] .resumen:before{content:"Resumen";display:block;font-family:'Cormorant SC',Georgia,serif;font-weight:600;letter-spacing:.08em;color:var(--acc);font-size:.9rem;margin-bottom:2px}
+[data-estilo=imprenta] .tabs{border-bottom:1px solid var(--ink);gap:2px}
+[data-estilo=imprenta] .tab{border:0;border-radius:0;background:transparent;padding:4px 8px}
+[data-estilo=imprenta] .tab.on{background:transparent;color:var(--acc);box-shadow:inset 0 -2px var(--acc)}
+[data-estilo=imprenta] .tab.on .seen{color:var(--acc)}
+[data-estilo=imprenta] .facet th,[data-estilo=imprenta] table.ejemplos th,[data-estilo=imprenta] table.tbl th{background:transparent;font-family:'Cormorant SC',Georgia,serif;font-weight:600;letter-spacing:.05em;border-bottom:2px solid var(--ink)}
+[data-estilo=imprenta] .facet td,[data-estilo=imprenta] .facet th,[data-estilo=imprenta] table.ejemplos td,[data-estilo=imprenta] table.ejemplos th,[data-estilo=imprenta] table.tbl td,[data-estilo=imprenta] table.tbl th{border-left:0;border-right:0}
+[data-estilo=imprenta] .chip{border-radius:0;background:transparent;border-color:var(--ink)}
+[data-estilo=imprenta] .cta{border-left:0}
+[data-estilo=imprenta] .ring{background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0);width:132px;height:132px}
+[data-estilo=imprenta] .ring span{width:124px;height:124px;background:var(--bg);font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:2.1rem;font-variant-numeric:oldstyle-nums;outline:1px solid var(--ink);outline-offset:-6px}
+[data-estilo=imprenta] .session.done .result h2:after{content:"";display:block;width:48px;border-top:3px double var(--acc);margin-top:6px}
+[data-estilo=imprenta] .pmonth{text-align:center;color:var(--ink);display:flex;align-items:center;gap:10px}
+[data-estilo=imprenta] .pmonth:before,[data-estilo=imprenta] .pmonth:after{content:"";flex:1;border-top:1px solid var(--ink)}
+[data-estilo=imprenta] .pday{border:0;border-bottom:1px dotted #A89C82;border-radius:0;background:transparent}
+[data-estilo=imprenta] .pday.cur{border:0;border-left:2px solid var(--acc);box-shadow:none;background:var(--panel)}
+[data-estilo=imprenta] .pn{border-radius:0;background:transparent;border:1px solid var(--ink);font-family:'EB Garamond',serif;font-variant-numeric:oldstyle-nums}
+[data-estilo=imprenta] .pday.done .pn{background:var(--ink);color:var(--bg)}
+[data-estilo=imprenta] .umast{font-family:'EB Garamond',serif;font-variant-numeric:oldstyle-nums}
+[data-estilo=imprenta] .bloque{border-bottom:3px double var(--ink)}
+[data-estilo=imprenta] .logro{border-radius:0;border:1px solid var(--line)}
+[data-estilo=imprenta] .logro.on{background:var(--panel);border:1px solid var(--acc);outline:1px solid var(--acc);outline-offset:2px}
+[data-estilo=imprenta] .btrack{height:6px;border-radius:0}
+[data-estilo=imprenta] .rv{border-radius:0;border:0;border-left:2px solid var(--acc);border-bottom:1px dotted #A89C82;background:transparent}
+[data-estilo=imprenta] .rvq{font-style:italic;font-weight:500}
+[data-estilo=imprenta] .flash-card{border-radius:0;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;box-shadow:none}
+[data-estilo=imprenta] .cele h2{font-family:'EB Garamond',serif;font-weight:500;font-size:1.8rem}
+[data-estilo=imprenta] .cele h2:after{content:"";display:block;width:60px;margin:8px auto 0;border-top:3px double var(--acc)}
+[data-estilo=imprenta] .confeti i{border-radius:0;background:var(--acc)!important}
+
+/* ---------- MESA DEL CORRECTOR ---------- */
+[data-estilo=corrector] .crumbs,[data-estilo=corrector] .pblock{letter-spacing:.1em;text-transform:uppercase;font-size:.75rem}
+[data-estilo=corrector] .resumen{background:var(--acc2);border-radius:0;transform:rotate(-.4deg);box-shadow:2px 2px 0 #23262B14}
+[data-estilo=corrector] .tabs{border-bottom:1.5px solid var(--ink)}
+[data-estilo=corrector] .tab.on{background:var(--ink);border-color:var(--ink)}
+[data-estilo=corrector] .facet td,[data-estilo=corrector] .facet th,[data-estilo=corrector] table.ejemplos td,[data-estilo=corrector] table.ejemplos th,[data-estilo=corrector] table.tbl td,[data-estilo=corrector] table.tbl th{border-style:dashed;border-color:#C9C4B8}
+[data-estilo=corrector] .facet th,[data-estilo=corrector] table.ejemplos th,[data-estilo=corrector] table.tbl th{background:#F4F1EA}
+[data-estilo=corrector] .ejemplos span.ok,[data-estilo=corrector] .facet span.ok,[data-estilo=corrector] .rv span.ok{font-family:Caveat,cursive;font-weight:600;color:var(--acc);font-size:1.25em;line-height:1}
+[data-estilo=corrector] .chip{border-radius:0;background:var(--acc2);border-color:#D8CE7A}
+[data-estilo=corrector] .chip.bad{text-decoration:line-through;text-decoration-color:var(--acc)}
+[data-estilo=corrector] .cta{border-left:0;border-top:3px solid var(--ink)}
+[data-estilo=corrector] .ring{background:none;border:4px double #2E5BBA;border-radius:12px;width:156px;height:112px;transform:rotate(-7deg);color:#2E5BBA;grid-template-rows:auto auto;align-content:center;gap:0}
+[data-estilo=corrector] .ring:before{content:"REVISADO";font-weight:700;letter-spacing:.16em;font-size:.85rem}
+[data-estilo=corrector] .ring span{width:auto;height:auto;background:none;color:#2E5BBA;font-family:'Courier Prime',monospace;font-size:2rem}
+[data-estilo=corrector] .pmonth{color:var(--ink);font-family:'Courier Prime',monospace;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-bottom:1.5px solid var(--ink)}
+[data-estilo=corrector] .pday{border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent}
+[data-estilo=corrector] .pday.cur{border:0;background:var(--acc2);box-shadow:none}
+[data-estilo=corrector] .pn{border-radius:0;background:transparent;border:1.5px solid var(--ink);color:var(--ink);width:26px;height:26px;font-size:.75rem}
+[data-estilo=corrector] .pday.done .pn{background:transparent;color:var(--acc);border-color:var(--ink)}
+[data-estilo=corrector] .umast{font-family:Caveat,cursive;font-size:1.6rem}
+[data-estilo=corrector] .bloque{border-bottom:1.5px solid var(--ink);text-transform:uppercase;letter-spacing:.05em}
+[data-estilo=corrector] .logro{border-radius:0;border:1.5px dashed #BDB8AC}
+[data-estilo=corrector] .logro.on{background:transparent;border:3px double #2E5BBA;color:#2E5BBA;transform:rotate(-2deg)}
+[data-estilo=corrector] .logro.on:nth-child(2n){transform:rotate(1.5deg)}
+[data-estilo=corrector] .btrack{border-radius:0;background:#EFECE4}
+[data-estilo=corrector] .bfill.g{background:var(--ink)}
+[data-estilo=corrector] .rv{border-radius:0;border:1px solid var(--line);border-left:3px solid var(--acc);box-shadow:3px 3px 0 #23262B12}
+[data-estilo=corrector] .flash-card{border-radius:0;box-shadow:4px 4px 0 #23262B14;background:#fff repeating-linear-gradient(transparent 0 27px,#E6EEF7 27px 28px)}
+[data-estilo=corrector] .cele h2{font-family:Caveat,cursive;color:var(--acc);font-size:2.3rem;font-weight:600;transform:rotate(-2deg)}
+[data-estilo=corrector] .confeti i{background:#2E5BBA!important;border-radius:0;width:4px}
+
+/* ---------- TEATRO DE DON DICCIO ---------- */
+[data-estilo=teatro] .crumbs a{color:var(--acc)}
+[data-estilo=teatro] .resumen{background:#2D3A70;border-radius:18px;border:2px solid var(--acc)}
+[data-estilo=teatro] .tab{border:0;background:#2D3A70;font-weight:700;box-shadow:0 3px 0 #121A3A}
+[data-estilo=teatro] .tab.on{background:var(--acc);color:#18234A}
+[data-estilo=teatro] .tab.on .seen{color:#18234A}
+[data-estilo=teatro] .facet table,[data-estilo=teatro] table.ejemplos,[data-estilo=teatro] table.tbl{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+[data-estilo=teatro] .facet td,[data-estilo=teatro] .facet th,[data-estilo=teatro] table.ejemplos td,[data-estilo=teatro] table.ejemplos th,[data-estilo=teatro] table.tbl td,[data-estilo=teatro] table.tbl th{border:0;border-bottom:1px solid var(--line)}
+[data-estilo=teatro] .facet th,[data-estilo=teatro] table.ejemplos th,[data-estilo=teatro] table.tbl th{background:#2D3A70;color:var(--acc)}
+[data-estilo=teatro] .chip{background:#2D3A70;border:0;font-weight:600}
+[data-estilo=teatro] .cta{border-left:0;background:#1F4A3E;box-shadow:0 5px 0 #12302A}
+[data-estilo=teatro] .session.done .result{position:relative;background:#121A3A;border-radius:24px;padding:26px 56px 40px;overflow:hidden;justify-content:center;text-align:center;box-shadow:inset 0 -16px 0 #6A3B2A,inset 0 -20px 0 #8E5338}
+[data-estilo=teatro] .session.done .result:before,[data-estilo=teatro] .session.done .result:after{content:"";position:absolute;top:0;bottom:16px;width:40px;background:repeating-linear-gradient(90deg,#B33449 0 7px,#D9485F 7px 14px)}
+[data-estilo=teatro] .session.done .result:before{left:0;border-radius:0 0 28px 0}
+[data-estilo=teatro] .session.done .result:after{right:0;border-radius:0 0 0 28px}
+[data-estilo=teatro] .ring{background:conic-gradient(var(--acc) calc(var(--p)*1%),#2A3766 0);box-shadow:0 0 40px rgba(255,176,32,.35)}
+[data-estilo=teatro] .ring span{background:#121A3A;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:var(--acc)}
+[data-estilo=teatro] .pmonth{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:var(--acc)}
+[data-estilo=teatro] .pday{border:0;border-radius:16px;background:var(--panel);box-shadow:0 3px 0 #121A3A}
+[data-estilo=teatro] .pday.cur{border:0;background:#D9485F;box-shadow:0 5px 0 #B33449}
+[data-estilo=teatro] .pday.cur .ps{color:#FFE3E8}
+[data-estilo=teatro] .pn{background:#2D3A70;color:var(--ink)}
+[data-estilo=teatro] .umast{font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+[data-estilo=teatro] .bloque{border-bottom:3px solid var(--acc);color:var(--acc)}
+[data-estilo=teatro] .units .card{box-shadow:0 5px 0 #121A3A}
+[data-estilo=teatro] .logro{border:0;border-radius:18px;background:var(--panel);text-align:center;align-items:center}
+[data-estilo=teatro] .logro .lg-ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#2D3A70;margin:0 auto 4px}
+[data-estilo=teatro] .logro.on{background:var(--panel);box-shadow:0 4px 0 #121A3A}
+[data-estilo=teatro] .logro.on .lg-ic{background:var(--acc);box-shadow:0 0 0 4px #FFC54D55,0 0 22px rgba(255,176,32,.45)}
+[data-estilo=teatro] .btrack{background:#2A3766}
+[data-estilo=teatro] .bfill.g{background:repeating-linear-gradient(-45deg,#4CD08A 0 8px,#6BE0A0 8px 16px)}
+[data-estilo=teatro] .rv{border:0;border-radius:18px;background:var(--panel);box-shadow:0 4px 0 #121A3A;border-left:6px solid var(--bad)}
+[data-estilo=teatro] .rv.solved{border-left-color:var(--ok)}
+[data-estilo=teatro] .flash-card{border:0;border-radius:24px;box-shadow:0 8px 0 #121A3A;background:var(--panel)}
+[data-estilo=teatro] .mbox{background:#18234A;border:2px solid #2D3A70}
+[data-estilo=teatro] .cele{padding-top:10px}
+[data-estilo=teatro] .cele h2{color:var(--acc);font-size:1.9rem}
+[data-estilo=teatro] .cele>svg{filter:drop-shadow(0 0 30px rgba(255,176,32,.5))}
+
+@media (prefers-reduced-motion:no-preference){
+  [data-estilo=corrector] .session.done .ring{animation:estSello .45s .25s cubic-bezier(.3,1.6,.5,1) both}
+  [data-estilo=teatro] .session.done .ring{animation:estFoco .7s ease-out both}
+  [data-estilo=imprenta] .session.done .result{animation:estTinta .8s ease-out both}
+}
+@keyframes estSello{from{transform:scale(2) rotate(-16deg);opacity:0}to{transform:scale(1) rotate(-7deg);opacity:1}}
+@keyframes estFoco{from{box-shadow:0 0 0 rgba(255,176,32,0);transform:scale(.85)}to{box-shadow:0 0 40px rgba(255,176,32,.35);transform:scale(1)}}
+@keyframes estTinta{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
 </style>
 </head>
 <body>
