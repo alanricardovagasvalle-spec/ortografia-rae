@@ -1,12 +1,12 @@
 {
-  "html": 27,
+  "html": 28,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "e77b77ba26f9c1649c7e4c0d920ed80e144df170722f93e6f31f67fdbbd8a9ec",
+  "sha256": "ba7bb23196f1973bf366901d837b83f1141156bd58c0df04967d1356208ebbe8",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Arreglos del paseo: tablas y barra de abajo, errores de dictado marcados palabra por palabra, etiquetas y espacios",
+  "notas": "El título del día ya no repite palabras: unidad pequeña arriba y la lección como título",
   "fecha": "2026-12-18"
 }
