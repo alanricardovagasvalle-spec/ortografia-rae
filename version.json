@@ -1,12 +1,12 @@
 {
-  "html": 23,
+  "html": 24,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "03d023609762f1acab1b8a6bc2b2e2872372a697fb8213a2dd12d33d0c04d509",
+  "sha256": "71d49c1fc0a0c8b97d333ef6fb2e0582077a917e4e51726615dab1fe7586f2b8",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Cada diseño ahora se nota también en la lección, resultados, plan, temario, progreso, errores, tarjetas y celebraciones",
+  "notas": "Arreglo: en los diseños nuevos ya se leen las respuestas corregidas al clasificar, completar y señalar",
   "fecha": "2026-12-18"
 }

@@ -633,6 +633,11 @@ html:not([data-estilo=clasico]) .op.right kbd,html:not([data-estilo=clasico]) .o
 @keyframes estSello{from{transform:scale(2) rotate(-16deg);opacity:0}to{transform:scale(1) rotate(-7deg);opacity:1}}
 @keyframes estFoco{from{box-shadow:0 0 0 rgba(255,176,32,0);transform:scale(.85)}to{box-shadow:0 0 40px rgba(255,176,32,.35);transform:scale(1)}}
 @keyframes estTinta{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+
+/* Botones ya corregidos (clasificar, huecos, señalar): la letra siempre en color de tinta sobre el verde o rojo */
+html:not([data-estilo=clasico]) .gopt.right,html:not([data-estilo=clasico]) .gopt.wrong,html:not([data-estilo=clasico]) .tok.right,html:not([data-estilo=clasico]) .tok.wrong,html:not([data-estilo=clasico]) .slot.right,html:not([data-estilo=clasico]) .slot.wrong{color:var(--ink)!important}
+[data-estilo=teatro] .gopt.right,[data-estilo=teatro] .tok.right{box-shadow:inset 0 0 0 2px var(--ok)}
+[data-estilo=teatro] .gopt.wrong,[data-estilo=teatro] .tok.wrong{box-shadow:inset 0 0 0 2px var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
 </style>
 </head>
 <body>
