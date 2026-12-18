@@ -1,12 +1,12 @@
 {
-  "html": 25,
+  "html": 26,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "b9178c769bec7bc5404b450ea468eec299f36b950e4cce638f7cd9ff625b5d92",
+  "sha256": "bce66119950edfb705d6e3a8e6cf872c303c3550f549f663e99fb784fa4178ca",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Arreglos: tablas completas en el teléfono y botones de «¿Quieres seguir?» sin recuadro punteado",
+  "notas": "La app ya no muestra textos de página web; el aviso de copia cuenta el respaldo automático del teléfono",
   "fecha": "2026-12-18"
 }

@@ -641,6 +641,16 @@ html:not([data-estilo=clasico]) .gopt.right,html:not([data-estilo=clasico]) .gop
 
 /* Tablas en el teléfono: que quepan sin cortarse (las palabras largas parten línea) */
 @media (max-width:640px){html:not([data-estilo=clasico]) table.tbl{display:table;width:100%;font-size:.9rem}html:not([data-estilo=clasico]) table.tbl td,html:not([data-estilo=clasico]) table.tbl th{padding:6px 5px;overflow-wrap:normal;hyphens:manual}}
+
+/* ===== Dentro de la app del teléfono (html.nativo): que se sienta app, no página web ===== */
+.nativo{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.nativo body{overscroll-behavior:none;-webkit-touch-callout:none}
+.nativo button,.nativo .btn,.nativo nav,.nativo #tabbar,.nativo aside,.nativo .kpi,.nativo .pill,.nativo .card.act,.nativo .op,.nativo .gopt,.nativo .tok,.nativo .pday,.nativo .tab,.nativo h1,.nativo h3{-webkit-user-select:none;user-select:none}
+.nativo .op kbd,.nativo #s-hint{display:none}
+.nativo a{-webkit-touch-callout:none}
+.nativo img,.nativo svg{-webkit-user-drag:none}
+@media (hover:none){.nativo .card.act:hover{transform:none}.nativo .btn:hover{filter:none}}
+.nativo .btn:active,.nativo .op:active,.nativo .gopt:active,.nativo .card.act:active{opacity:.85}
 </style>
 </head>
 <body>
@@ -22617,7 +22627,7 @@ function renderExercise(ex, opts = {}) {
         setTimeout(() => Voz.speak(answer), 350);
       } else {
         b2.remove(); b1.textContent = '👁 Ver 4 segundos';
-        info.textContent = 'Tu navegador no tiene voz en español: se mostrará el texto unos segundos y deberás escribirlo de memoria.';
+        info.textContent = (Nativo.has ? 'Tu teléfono' : 'Tu navegador') + ' no tiene voz en español: se mostrará el texto unos segundos y deberás escribirlo de memoria.';
         b1.onclick = () => { const p = H(`<div class="flash">${esc(answer)}</div>`); ctr.appendChild(p); setTimeout(() => p.remove(), 4000); };
       }
       el.appendChild(ctr);
@@ -23935,7 +23945,7 @@ const Views = {
     const T = S.days[today()] || { n: 0, ok: 0 };
     const meta = S.profile.meta || 20; const prog = Math.min(100, pct(T.n, meta));
     const nombre = S.profile.nombre ? ', ' + esc(S.profile.nombre) : '';
-    const backupOld = !Store.fileHandle && Date.now() - (S.backup.lastExport || 0) > 7 * 86400000 && S.log.length > 30;
+    const backupOld = S.log.length > 30 && (Nativo.has ? Date.now() - Math.max(S.backup.lastFile || 0, S.backup.lastExport || 0) > 3 * 86400000 : !Store.fileHandle && Date.now() - (S.backup.lastExport || 0) > 7 * 86400000);
     main.innerHTML = `
       <div class="hero">
         ${Diccio.heroHTML(d)}
@@ -23945,7 +23955,7 @@ const Views = {
           <div class="kpi"><b>${st.acc30 ?? '—'}${st.acc30 != null ? '%' : ''}</b><span>aciertos (30 días)</span></div>
         </div>
       </div>
-      ${backupOld ? `<div class="alert warn">💾 Hace más de una semana que no guardas una copia externa de tu progreso. <button class="btn small" onclick="App.go('ajustes')">Proteger mi progreso</button></div>` : ''}
+      ${backupOld ? (Nativo.has ? `<div class="alert warn">💾 La copia de seguridad en tu teléfono no se ha podido guardar en los últimos días. <button class="btn small" id="h-copia">Guardar copia ahora</button></div>` : `<div class="alert warn">💾 Hace más de una semana que no guardas una copia externa de tu progreso. <button class="btn small" onclick="App.go('ajustes')">Proteger mi progreso</button></div>`) : ''}
       ${Store.fileHandle && !Store.filePerm ? `<div class="alert warn">💾 El respaldo automático en archivo necesita tu permiso otra vez (el navegador lo pide al volver a abrir). <button class="btn small" id="h-recon">Reactivar respaldo</button></div>` : ''}
       ${Racha.html()}
       ${relearnHTML()}
@@ -23978,6 +23988,7 @@ const Views = {
     const go = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
     go('#h-rev', () => startReviewTest());
     go('#h-recon', () => Store.reconnectFile().then(() => App.refresh()));
+    go('#h-copia', () => { Nativo.lastAuto = 0; Store.saveNow(true); App.refresh(); toast(S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'Copia guardada en Descargas › OrtografiaRAE' : 'No se pudo guardar la copia. Revisa el permiso de archivos de la app.', S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'ok' : 'warn'); });
     go('#h-plan', () => startPlanDay(d));
     go('#h-daily', () => dailySession());
     go('#h-dict', () => { if (!doneLessons().length) return toast('Completa primero tu primera lección.', 'warn'); Session.start({ title: 'Dictado del día', items: buildDictados(8), mode: 'practice', ctx: 'dictado' }); });
@@ -24419,8 +24430,15 @@ const Views = {
   ajustes(main) {
     const p = S.profile;
     const fileState = Store.fileHandle ? (Store.filePerm ? `<span class="ok">✔ Conectado: ${esc(S.backup.fileName || Store.fileHandle.name)}</span> · último guardado ${haceCuanto(S.backup.lastFile)}` : '<span class="mal">⚠ Requiere permiso</span>') : '<span class="muted">No conectado</span>';
-    main.innerHTML = `<h1>⚙️ Respaldo y ajustes</h1>
-      <div class="card"><h3>💾 Tu progreso está protegido en varias capas</h3>
+    main.innerHTML = `<h1>⚙️ ${Nativo.has ? 'Ajustes' : 'Respaldo y ajustes'}</h1>
+      ${Nativo.has ? `<div class="card"><h3>💾 Tu progreso se guarda solo</h3>
+        <table class="tbl capas"><tr><th>Dónde</th><th>Estado</th></tr>
+          <tr><td>En la app, con cada respuesta</td><td><span class="ok">✔ activo</span></td></tr>
+          <tr><td>Copia en tu teléfono: <b>Descargas › OrtografiaRAE</b> (se conserva aunque desinstales la app)</td><td>${S.backup.lastFile ? `<span class="ok">✔ ${haceCuanto(S.backup.lastFile)}</span>` : '<span class="muted">se crea con tu primera respuesta</span>'}</td></tr>
+        </table>
+        <div class="row gap wrap"><button class="btn primary" id="aj-nshare">📤 Enviar copia a Drive o WhatsApp</button><button class="btn" id="aj-snap">↩️ Volver a una copia anterior</button><button class="btn" id="aj-npick">📂 Recuperar progreso de un archivo</button></div>
+        <p class="small muted">Si cambias de teléfono, envía la copia a Drive y, en el nuevo, usa «Recuperar progreso de un archivo».</p>
+      </div>` : `<div class="card"><h3>💾 Tu progreso está protegido en varias capas</h3>
         <table class="tbl capas"><tr><th>Capa</th><th>Estado</th><th></th></tr>
           <tr><td>1. Memoria del navegador (localStorage)</td><td>${Store.lsOk ? '<span class="ok">✔ activo · se guarda en cada respuesta</span>' : '<span class="mal">✘ no disponible</span>'}</td><td></td></tr>
           <tr><td>2. Base de datos del navegador (IndexedDB) + instantáneas</td><td>${Store.idbOk ? '<span class="ok">✔ activo · copia espejo y 5 instantáneas</span>' : '<span class="mal">✘ no disponible</span>'}</td><td><button class="btn small" id="aj-snap">Restaurar instantánea</button></td></tr>
@@ -24432,14 +24450,14 @@ const Views = {
         </table>
         <div class="row gap wrap">${Nativo.has ? '<button class="btn" id="aj-npick">📂 Importar progreso (.json o .html)</button>' : '<label class="btn">📂 Importar progreso (.json o .html)<input type="file" id="aj-imp" accept=".json,.html,.htm" hidden></label>'}</div>
         <p class="small muted">Al abrir la página se compara cada capa y se usa siempre la versión más reciente. Consejo: conecta el archivo de respaldo dentro de una carpeta sincronizada (OneDrive, Google Drive, Dropbox) y tendrás también copia en la nube. Evita usar el modo incógnito: al cerrarlo, el navegador borra sus datos.</p>
-      </div>
+      </div>`}
       <div class="card"><h3>⏰ Recordatorios automáticos</h3>
         <div class="row gap wrap"><label>Hora de estudio: <input type="time" id="aj-hora" value="${esc(p.hora)}"></label></div>
         <ol class="steps">
-          <li><b>Al abrir la página</b>: si te toca una prueba de repaso, aparece sola. <span class="ok">✔ Siempre activo</span></li>
+          <li><b>Al abrir la ${Nativo.has ? 'app' : 'página'}</b>: si te toca una prueba de repaso, aparece sola. <span class="ok">✔ Siempre activo</span></li>
           ${Nativo.has ? `<li><b>Notificación diaria del teléfono</b> a tu hora, aunque la app esté cerrada (no avisa si ya cumpliste la meta del día; dice cuántos repasos te esperan): <button class="btn small" id="aj-notif">${p.notif ? '✔ Activada (probar)' : 'Activar'}</button>${p.notif ? ' <button class="btn small ghost" id="aj-noff">Desactivar</button>' : ''}</li>` : `<li><b>Notificaciones del navegador</b> (mientras la página esté abierta o en otra pestaña): <button class="btn small" id="aj-notif">${p.notif && window.Notification && Notification.permission === 'granted' ? '✔ Activadas (probar)' : 'Activar'}</button></li>`}
-          <li><b>Calendario</b> (Google Calendar, Outlook, el móvil): descarga un archivo con un aviso diario a tu hora y una cita en cada fecha de prueba de repaso. <button class="btn small" id="aj-ics">Descargar calendario (.ics)</button> <span class="small muted">Vuelve a descargarlo cada cierto tiempo para incluir las nuevas fechas de repaso.</span></li>
-          <li><b>Apertura automática en Windows</b>: un pequeño archivo que, al ejecutarlo una vez, programa que esta página se abra sola cada día a tu hora. ${Nativo.has ? '<span class="small muted">(no aplica en el teléfono)</span>' : location.protocol === 'file:' ? '<button class="btn small" id="aj-cmd">Descargar programador (.cmd)</button>' : '<span class="small muted">(disponible al abrir el archivo HTML desde tu disco)</span>'}</li>
+          <li><b>Calendario</b> (Google Calendar, Outlook${Nativo.has ? '' : ', el móvil'}): ${Nativo.has ? 'añade' : 'descarga un archivo con'} un aviso diario a tu hora y una cita en cada fecha de prueba de repaso. <button class="btn small" id="aj-ics">${Nativo.has ? '📅 Añadir a mi calendario' : 'Descargar calendario (.ics)'}</button> <span class="small muted">${Nativo.has ? 'Repítelo de vez en cuando' : 'Vuelve a descargarlo cada cierto tiempo'} para incluir las nuevas fechas de repaso.</span></li>
+          ${Nativo.has ? '' : `<li><b>Apertura automática en Windows</b>: un pequeño archivo que, al ejecutarlo una vez, programa que esta página se abra sola cada día a tu hora. ${Nativo.has ? '<span class="small muted">(no aplica en el teléfono)</span>' : location.protocol === 'file:' ? '<button class="btn small" id="aj-cmd">Descargar programador (.cmd)</button>' : '<span class="small muted">(disponible al abrir el archivo HTML desde tu disco)</span>'}</li>`}
         </ol></div>
       ${Avisos.ajustesHTML()}
       <div class="card"><h3>👤 Preferencias</h3>
@@ -24453,7 +24471,7 @@ const Views = {
           <label>Voz de los dictados <select id="aj-voz"><option value="">Automática</option>${Voz.voices.map(v => `<option ${v.name === p.voz ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select> <button class="btn small" id="aj-probar">🔊 Probar</button></label>
           <label>Velocidad del dictado <input type="range" id="aj-vel" min="0.5" max="1.2" step="0.05" value="${p.velocidad}"></label>
         </div>
-        ${!Voz.ok() ? '<p class="small mal">No se detectan voces en español en este navegador; los dictados usarán el modo «memoria visual». En Windows puedes añadir voces en Configuración › Hora e idioma › Voz.</p>' : ''}
+        ${!Voz.ok() ? Nativo.has ? '<p class="small mal">Tu teléfono no tiene una voz en español instalada; los dictados usarán el modo «memoria visual». Puedes instalarla en Ajustes de Android › Idioma › Texto a voz.</p>' : '<p class="small mal">No se detectan voces en español en este navegador; los dictados usarán el modo «memoria visual». En Windows puedes añadir voces en Configuración › Hora e idioma › Voz.</p>' : ''}
       </div>
       ${Actualizar.has() ? (() => { const i = Actualizar.info(); return `<div class="card"><h3>📲 Actualizaciones</h3>
         <p>La app busca versiones nuevas sola cada vez que la abres (si hay internet) y las descarga sin borrar tu progreso.</p>
@@ -24471,8 +24489,8 @@ const Views = {
     const nf = $('#aj-noff', main); if (nf) nf.onclick = () => { S.profile.notif = false; Store.save(); Nativo.setReminder(); App.refresh(); toast('Notificación diaria desactivada'); };
     $('#aj-probar', main).onclick = () => Voz.speak('¿Por qué no vienes? Porque llueve, y además está nublado.');
     const f = $('#aj-file', main); if (f) f.onclick = async () => { if (Store.fileHandle && !Store.filePerm) await Store.reconnectFile(); else await Store.connectFile(); App.refresh(); };
-    $('#aj-exp', main).onclick = () => { Store.exportJSON(); App.refresh(); };
-    $('#aj-html', main).onclick = () => Store.exportHTML();
+    const ae = $('#aj-exp', main); if (ae) ae.onclick = () => { Store.exportJSON(); App.refresh(); };
+    const ah = $('#aj-html', main); if (ah) ah.onclick = () => Store.exportHTML();
     const ai = $('#aj-imp', main); if (ai) ai.onchange = e => e.target.files[0] && Store.importFile(e.target.files[0]);
     $('#aj-snap', main).onclick = async () => {
       const snaps = await Store.listSnapshots(); if (!snaps.length) return toast('Aún no hay instantáneas (se crean cada pocas horas de uso).');
@@ -24510,12 +24528,12 @@ const Views = {
         <li><b>Avisos que aprenden:</b> Don Diccio prueba distintos mensajes (tu lección, tus errores, datos curiosos, retos de 10 segundos que se responden en la notificación) y repite más los que te hacen volver. Aprende tu hora de estudio, respeta tus horas de silencio y deja de insistir si te alejas mucho.</li>
         <li><b>Logros y liga:</b> medallas por constancia y dominio, y cada semana compites contra tu yo de la semana anterior.</li></ul></div>
       <div class="card"><h3>Tu rutina diaria recomendada (20-30 minutos)</h3><ol>
-        <li>Abre la página (o deja que se abra sola a tu hora). Si aparece una <b>prueba de repaso</b>, hazla primero.</li>
+        <li>${Nativo.has ? 'Abre la app (la notificación te avisa a tu hora).' : 'Abre la página (o deja que se abra sola a tu hora).'} Si aparece una <b>prueba de repaso</b>, hazla primero.</li>
         <li>Haz la <b>tarea del día del plan</b> (lección nueva, prueba o integración).</li>
         <li>Completa tu <b>práctica diaria</b> hasta cumplir la meta.</li>
         <li>Si te sobra tiempo: dictado, tarjetas o cuaderno de errores.</li></ol></div>
-      <div class="card"><h3>Atajos</h3><ul><li><kbd>Enter</kbd> comprueba y pasa al siguiente ejercicio.</li><li><kbd>1</kbd>–<kbd>4</kbd> eligen opción en preguntas de opción múltiple.</li><li>La barra de letras (á, é, ñ, ¿, «…) inserta caracteres especiales.</li></ul></div>
-      <div class="card"><h3>Sobre el guardado</h3><p>Tu progreso se guarda solo, en cada respuesta, en varias capas a la vez (ver «Respaldo y ajustes»). Para no perderlo nunca: conecta el <b>archivo de respaldo automático</b> o descarga de vez en cuando el <b>HTML con tu progreso</b>.</p></div>`;
+      ${Nativo.has ? '' : `<div class="card"><h3>Atajos</h3><ul><li><kbd>Enter</kbd> comprueba y pasa al siguiente ejercicio.</li><li><kbd>1</kbd>–<kbd>4</kbd> eligen opción en preguntas de opción múltiple.</li><li>La barra de letras (á, é, ñ, ¿, «…) inserta caracteres especiales.</li></ul></div>`}
+      <div class="card"><h3>Sobre el guardado</h3><p>${Nativo.has ? 'Tu progreso se guarda solo, en cada respuesta, y además en una copia en <b>Descargas › OrtografiaRAE</b> que se conserva aunque desinstales la app. Si cambias de teléfono, envía esa copia a Drive desde Ajustes.' : 'Tu progreso se guarda solo, en cada respuesta, en varias capas a la vez (ver «Respaldo y ajustes»). Para no perderlo nunca: conecta el <b>archivo de respaldo automático</b> o descarga de vez en cuando el <b>HTML con tu progreso</b>.'}</p></div>`;
   },
   session(main) { if (!Session.cur) App.go('hoy'); }
 };
