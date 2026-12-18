@@ -24706,7 +24706,7 @@ const Avisos = {
       const abrio = opens.some(t => t >= h.at && t <= h.at + 2 * 3600000);
       if (abrio || now > h.at + 2 * 3600000) {
         h.rew = abrio ? 1 : 0; cambio = true;
-        [h.cat, 't:' + h.tpl].forEach(k => { const s = N.st[k] || (N.st[k] = { n: 0, r: 0, u: 0 }); s.n++; s.r += h.rew; s.u = h.at; });
+        [h.cat, 't:' + h.tpl].concat(String(h.tpl || '').startsWith('K:') ? h.tpl.slice(2).split('.').map(x => 'p:' + x) : []).forEach(k => { const s = N.st[k] || (N.st[k] = { n: 0, r: 0, u: 0 }); s.n++; s.r += h.rew; s.u = h.at; });
       }
     });
     if (N.hist.length > 200) N.hist = N.hist.slice(-200);
@@ -25561,6 +25561,209 @@ const TuError = {
     });
   }
 };
+
+/* ===== avisos-gen.js — Avisos armados por piezas con tus datos (pedido de Alan, 2026-12-18) =====
+   Cada aviso nuevo se compone en el momento: saludo según la hora y el día + gancho con un dato real tuyo
+   (tu error más repetido, una pregunta a punto de olvidarse, un tema en el que mejoraste o que te cuesta)
+   + una mini-lección de una línea + una invitación. El «bandido» de Avisos puntúa cada pieza por separado
+   (clave «p:<id>»), así que con el tiempo se usan más las que te hacen abrir la app.
+   Además, los avisos de siempre llevan una «regla al paso»: cada notificación enseña algo aunque no la abras. */
+'use strict';
+
+const AvisoGen = {
+  /* ---------- Banco de piezas ({huecos} se rellenan con tus datos) ---------- */
+  P: {
+    // Saludos según la franja horaria y el día
+    sm: ['Buenos días{nom}.', 'Arrancamos el día{nom}.', 'Café en mano{nom}:', 'Antes de que el día se complique:', 'Mente fresca de la mañana:', 'Primera misión del día{nom}:'],
+    st: ['Buenas tardes{nom}.', 'Pausa de media tarde:', 'Entre una cosa y otra{nom}:', 'Un respiro de la tarde:', 'Hora del cafecito ortográfico:', 'Para la tarde{nom}:'],
+    sn: ['Buenas noches{nom}.', 'Antes de dormir:', 'Para cerrar el día{nom}:', 'Última parada del día:', 'Con la luz bajita:', 'Ya de noche{nom}:'],
+    sf: ['Fin de semana tranquilo{nom}:', 'Sin prisas, que es {dia}:', 'Plan de {dia} de Don Diccio:', 'Un {dia} con calma:'],
+    sl: ['Lunes de arranque{nom}:', 'Nueva semana, cuaderno nuevo:'],
+    sv: ['Viernes, casi finde:', 'Antes del finde{nom}:'],
+    // Tu error más repetido
+    te: ['📕 «{ok}», no «{mal}»', '🔍 Tu error más terco: «{mal}»', '🎯 Hoy vamos por «{ok}»', '🧩 El caso «{mal}» sigue abierto', '✏️ Revancha: «{ok}»', '👓 Don Diccio vio un «{mal}»'],
+    ge: ['«{mal}» se te ha escapado {c} veces; lo correcto es «{ok}».', 'Ya van {c} veces que aparece «{mal}» donde va «{ok}».', 'Tu error más repetido: «{mal}» en lugar de «{ok}» ({c} veces).', '«{ok}» y tú tienen una cuenta pendiente: {c} veces salió «{mal}».'],
+    g1: ['La última vez escribiste «{mal}» y era «{ok}».', 'Hace poco se te coló «{mal}»; lo correcto es «{ok}».', 'Don Diccio anotó en su libreta: «{mal}» → «{ok}».', 'Un error tuyo pide revancha: «{mal}», que debía ser «{ok}».'],
+    re: ['Regla: {regla}{ej}.', 'La clave: {regla}{ej}.', 'Truco para no fallar: {regla}{ej}.', 'Lo que manda aquí: {regla}{ej}.'],
+    rx: ['Por qué: {exp}', 'La explicación corta: {exp}', 'Para recordarlo: {exp}'],
+    // Pregunta a punto de olvidarse (se responde desde la notificación)
+    to: ['⏳ Esto se te está por olvidar', '🧠 Repaso exprés de 10 segundos', '🔁 ¿Te acuerdas de esta?', '⌛ Justo a tiempo', '🎯 Una pregunta que ya viste'],
+    go: ['Responde aquí mismo; cuenta como repaso:', 'Según tu curva del olvido, toca ahora:', 'Un toque y queda repasada:', 'Antes de que se escape de la memoria:'],
+    // Mejoraste en un tema
+    tl: ['📈 Vas mejorando en {tema}', '🏅 {tema}: del {b} % al {a} %', '💪 La práctica se nota', '🌟 Buen avance{nom}'],
+    gl: ['Esta semana acertaste el {a} % en {tema}; hace un mes ibas en {b} %.', 'En {tema} pasaste del {b} % al {a} % de aciertos.', 'Subiste {d} puntos en {tema} respecto al mes pasado.'],
+    tw: ['💪 La práctica se nota', '🌟 Semana con ritmo', '📊 Tus números suben{nom}'],
+    gw: ['Esta semana llevas {n} ejercicios, {m} más que la anterior.', 'Ya hiciste {n} ejercicios esta semana: {m} más que la pasada.'],
+    ml: ['Eso no es suerte: es repaso.', 'Así se construye la memoria: poco y seguido.', 'Un empujón más y lo dominas.', 'Don Diccio está orgulloso (y lo dice en serio).'],
+    // Un tema que te cuesta: dato curioso, sin presión
+    tf: ['💡 Un dato sobre {tema}', '🤓 {tema} tiene su historia', '🔦 Una luz sobre {tema}', '📖 Lo que no sabías de {tema}'],
+    gf: ['{tema} es tu tema más difícil ahora ({acc} % de aciertos). Un dato para hacerle las paces:', 'Para {tema}, que se te resiste un poco, un dato curioso:', 'Sin presión con {tema}; solo una curiosidad:'],
+    // Invitaciones
+    ci: ['¿2 minutos?', 'Toca «Practicar 2 min» y listo.', 'Te espero en la app.', 'Un repaso cortito y a otra cosa.', 'Don Diccio ya preparó los ejercicios.', '¿Seguimos hoy?'],
+    ce: ['¿2 minutos para dejarlo resuelto?', 'Hoy lo practicamos y queda fijo.', 'Mañana te lo pregunto, avisado quedas 😉', '¿Lo ganamos hoy?', 'Toca «Practicar 2 min» y le damos la revuelta.'],
+    // Regla al paso en los avisos de siempre
+    rp: ['💡 Regla al paso: {regla} → {ej}.', '💡 Por si acaso: {regla} → {ej}.', '💡 Dato de bolsillo: {regla} → {ej}.', '💡 Para hoy: {regla} → {ej}.']
+  },
+  DIAS: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+
+  /* ---------- Utilidades ---------- */
+  /** Une las piezas: tras dos puntos sigue minúscula (salvo «Don Diccio» o una cita). */
+  unir(partes) {
+    let out = '';
+    partes.filter(Boolean).forEach(p => { p = String(p); if (/:$/.test(out) && !/^(Don Diccio|[«"¿¡])/.test(p)) p = p.charAt(0).toLowerCase() + p.slice(1); out += (out ? ' ' : '') + p; });
+    return out;
+  },
+  fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? o[k] : ''); },
+  /** Piezas usadas en los avisos recientes (para no repetir). */
+  usadas(rec) { const u = new Set(); rec.slice(-12).forEach(r => { if (String(r.tpl || '').startsWith('K:')) r.tpl.slice(2).split('.').forEach(x => u.add(x)); }); return u; },
+  /** Elige una pieza del grupo: favorece las que te funcionan y evita las recién usadas. */
+  pieza(g, rec, ids) {
+    const N = Avisos.st(); const u = this.usadas(rec);
+    let L = this.P[g].map((t, i) => [g + i, t]); const fr = L.filter(([id]) => !u.has(id)); if (fr.length) L = fr;
+    const w = L.map(([id]) => { const s = N.st['p:' + id] || { n: 0, r: 0 }; return Math.exp(((s.r + 1) / (s.n + 2)) / 0.15); });
+    let r = Math.random() * w.reduce((a, b) => a + b, 0), out = L[0];
+    for (let i = 0; i < L.length; i++) { r -= w[i]; if (r <= 0) { out = L[i]; break; } }
+    ids.push(out[0]); return out[1];
+  },
+  saludo(at, rec, ids) {
+    const d = new Date(at), h = d.getHours(), wd = d.getDay();
+    let g = h < 12 ? 'sm' : h < 19 ? 'st' : 'sn';
+    if ((wd === 0 || wd === 6) && Math.random() < 0.5) g = 'sf';
+    else if (wd === 1 && h < 15 && Math.random() < 0.5) g = 'sl';
+    else if (wd === 5 && Math.random() < 0.5) g = 'sv';
+    return this.pieza(g, rec, ids);
+  },
+  /** Regla sin punto final ni HTML, para encajarla en una frase. */
+  limpia(r) { return sinHTML(r).replace(/[.;:\s]+$/, ''); },
+  /** n palabras de ejemplo que no sean de la misma familia (bombero/bombera). */
+  hermanas(words, n) { const out = [], raices = []; for (const x of words) { const w = fillGaps(x.w), r = x.full.slice(0, 5); if (raices.includes(r)) continue; raices.push(r); out.push(w); if (out.length >= n) break; } return out; },
+  datosBase(c, at) { return { nom: c.nombre ? ', ' + c.nombre : '', dia: this.DIAS[new Date(at).getDay()] }; },
+  titulo(u) { const x = (C.units || []).find(y => y.id === u); return x ? '«' + sinHTML(x.titulo).replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ¿¡]+/, '') + '»' : ''; },
+  /** Regla de una palabra y dos palabras hermanas (del índice de TuError). */
+  reglaDe(palabra) {
+    try {
+      const I = TuError.indice(); const p = String(palabra || '').toLowerCase(); const inf = I.idx.get(p); if (!inf) return null;
+      const g = I.grupos.get(inf.key); const otras = g ? this.hermanas(g.words.filter(x => x.full !== p), 2) : [];
+      return { regla: this.limpia(inf.r), ej: otras.length ? '; por ejemplo, ' + otras.join(' y ') : '' };
+    } catch (e) { return null; }
+  },
+
+  /* ---------- Datos tuyos (se calculan una vez por planificación) ---------- */
+  _cache: null,
+  datos() {
+    if (this._cache && Date.now() - this._cache.t < 60000) return this._cache;
+    const ahora = Date.now(), DIA = 86400000;
+    const porTema = (a, b) => { const m = {}; S.log.forEach(r => { if (r[0] < a || r[0] >= b || r[8] === 'notif') return; const x = m[r[2]] || (m[r[2]] = { n: 0, ok: 0 }); x.n++; x.ok += r[5] ? 1 : 0; }); return m; };
+    const sem = porTema(ahora - 7 * DIA, ahora), mes = porTema(ahora - 37 * DIA, ahora - 7 * DIA), m30 = porTema(ahora - 30 * DIA, ahora);
+    // errores sin resolver, el más repetido primero
+    const errores = Object.entries(S.errores || {}).filter(([id, e]) => !e.resuelto && e.given && C.ex[id] && C.ex[id].t !== 'mc' && C.ex[id].t !== 'tf').map(([id, e]) => {
+      const ok = Avisos.correcta(C.ex[id]); return { id, c: e.c || 1, mal: sinHTML(e.given), ok, last: e.last || 0 };
+    }).filter(x => x.ok && x.mal && x.ok.length <= 40 && x.mal.length <= 40 && x.ok !== x.mal).sort((a, b) => b.c - a.c || b.last - a.last).slice(0, 6);
+    // mejora por tema
+    let logro = null;
+    Object.keys(sem).forEach(u => { const a = sem[u], b = mes[u]; if (!b || a.n < 8 || b.n < 8 || u === 'mix') return; const pa = Math.round(a.ok * 100 / a.n), pb = Math.round(b.ok * 100 / b.n); if (pa - pb >= 10 && (!logro || pa - pb > logro.d)) logro = { u, a: pa, b: pb, d: pa - pb }; });
+    if (logro && !this.titulo(logro.u)) logro = null;
+    const nSem = Object.values(sem).reduce((s, x) => s + x.n, 0), nAnt = Object.values(porTema(ahora - 14 * DIA, ahora - 7 * DIA)).reduce((s, x) => s + x.n, 0);
+    const semana = nSem >= 30 && nSem > nAnt ? { n: nSem, m: nSem - nAnt } : null;
+    // tema que más cuesta
+    let flojo = null;
+    Object.keys(m30).forEach(u => { const x = m30[u]; if (x.n < 10 || u === 'mix') return; const acc = Math.round(x.ok * 100 / x.n); if (acc < 75 && (!flojo || acc < flojo.acc)) flojo = { u, acc }; });
+    if (flojo) { flojo.curios = (C.lessons || []).filter(l => l.unit === flojo.u && l.explicaciones && l.explicaciones.curiosidad).map(l => cortar(l.explicaciones.curiosidad, 170)).filter(t => t.length > 30); if (!flojo.curios.length || !this.titulo(flojo.u)) flojo = null; }
+    // reglas al paso: de las unidades que ya estudiaste
+    const hechas = new Set((typeof doneLessons === 'function' ? doneLessons() : []).map(l => l.unit));
+    const reglas = [];
+    try { TuError.indice().grupos.forEach(g => { if (g.words.length >= 3 && g.r.length <= 60 && !/excep/i.test(g.r) && (!hechas.size || hechas.has(g.u))) reglas.push({ regla: this.limpia(g.r), ej: this.hermanas(g.words, 3).join(', ') }); }); } catch (e) { }
+    return this._cache = { t: ahora, errores, logro, semana, flojo, reglas };
+  },
+
+  /** Categorías nuevas que tienen datos para armarse. */
+  disponibles(at, rec) {
+    const d = this.datos(), out = [];
+    if (d.errores.length) out.push('mio-error');
+    const ultimoQuiz = rec.filter(r => r.cat === 'mio-olvido' || r.cat === 'reto').reduce((a, r) => Math.max(a, r.at), 0);
+    if (at - ultimoQuiz > 20 * 3600000 && this.olvido(true)) out.push('mio-olvido');
+    if (d.logro || d.semana) out.push('mio-logro');
+    if (d.flojo) out.push('mio-flojo');
+    return out;
+  },
+  /** Una pregunta a punto de olvidarse que se pueda responder desde la notificación. */
+  olvido(soloMirar) {
+    const N = Avisos.st(); const usados = new Set(N.quiz.slice(-40));
+    const cand = (typeof dueCards === 'function' ? dueCards() : []).slice(0, 60);
+    for (const id of cand) { if (usados.has(id)) continue; const r = Avisos.aReto(id); if (r) { if (!soloMirar) N.quiz.push(id); return r; } }
+    return null;
+  },
+
+  /** Arma el aviso de una categoría nueva. */
+  componer(cat, c, at, rec) {
+    const d = this.datos(), o = this.datosBase(c, at), ids = [];
+    const D = dkey(new Date(at)); const sal = this.saludo(at, rec, ids);
+    let t = '', b = '', quiz = null;
+    if (cat === 'mio-error') {
+      const e = d.errores[parseInt(hash(D + 'mio'), 36) % Math.min(3, d.errores.length)];
+      Object.assign(o, { ok: e.ok, mal: e.mal, c: e.c });
+      t = this.pieza('te', rec, ids);
+      const gancho = this.pieza(e.c >= 2 ? 'ge' : 'g1', rec, ids);
+      let regla = '';
+      const r = /\s/.test(e.ok) ? null : this.reglaDe(e.ok.replace(/[.,;:¿?¡!«»]/g, ''));
+      if (r) regla = this.fmt(this.pieza('re', rec, ids), r);
+      else { const ex = C.ex[e.id]; const exp = ex && ex.exp ? cortar(ex.exp, 140) : ''; if (exp) regla = this.fmt(this.pieza('rx', rec, ids), { exp: /[.!?…]$/.test(exp) ? exp : exp + '.' }); }
+      b = this.unir([sal, this.fmt(gancho, o), regla, this.pieza('ce', rec, ids)]);
+    } else if (cat === 'mio-olvido') {
+      const r = this.olvido(false); if (!r) return null;
+      t = this.pieza('to', rec, ids);
+      b = this.unir([sal, this.pieza('go', rec, ids)]) + '\n' + r.q;
+      quiz = { eid: r.eid, ops: r.ops, ok: r.ok, exp: r.exp };
+    } else if (cat === 'mio-logro') {
+      let partes;
+      if (d.logro) { Object.assign(o, { tema: this.titulo(d.logro.u), a: d.logro.a, b: d.logro.b, d: d.logro.d }); t = this.pieza('tl', rec, ids); partes = [sal, this.pieza('gl', rec, ids)]; }
+      else { Object.assign(o, d.semana); t = this.pieza('tw', rec, ids); partes = [sal, this.pieza('gw', rec, ids)]; }
+      b = this.unir(partes.concat([this.pieza('ml', rec, ids), this.pieza('ci', rec, ids)]));
+    } else if (cat === 'mio-flojo') {
+      Object.assign(o, { tema: this.titulo(d.flojo.u), acc: d.flojo.acc });
+      t = this.pieza('tf', rec, ids);
+      const cur = d.flojo.curios[parseInt(hash(D + 'flojo'), 36) % d.flojo.curios.length];
+      b = this.unir([sal, this.pieza('gf', rec, ids), cur, this.pieza('ci', rec, ids)]);
+    } else return null;
+    const msg = { cat, tpl: 'K:' + ids.join('.'), t: this.fmt(t, o), b: this.fmt(b, o) };
+    if (quiz) msg.quiz = quiz;
+    return msg;
+  },
+
+  /** Avisos de siempre: se les añade una regla al paso para que enseñen algo aunque no se abran. */
+  enriquecer(m, at, rec) {
+    if (!m || m.quiz || !['leccion', 'racha', 'repaso', 'humor', 'progreso', 'vuelve'].includes(m.cat)) return m;
+    const d = this.datos(); if (!d.reglas.length || (m.b || '').length > 140) return m;
+    const D = dkey(new Date(at)); const r = d.reglas[parseInt(hash(D + m.cat + 'rp'), 36) % d.reglas.length];
+    const ids = []; const linea = this.fmt(this.pieza('rp', rec, ids), r);
+    return Object.assign({}, m, { b: m.b + '\n' + linea });
+  }
+};
+
+/* ---------- Enganche con Avisos (avisos.js) ---------- */
+(function () {
+  const plant0 = Avisos.plantillas.bind(Avisos), elegir0 = Avisos.elegir.bind(Avisos);
+  // las categorías nuevas no tienen plantillas fijas: se arman en AvisoGen.componer
+  Avisos.plantillas = function (cat, c) { return String(cat).startsWith('mio-') ? [['K', '', '']] : plant0(cat, c); };
+  Avisos.elegir = function (cats, c, at, rec) {
+    let extra = [];
+    const normal = cats.indexOf('leccion') >= 0, vuelve = cats.indexOf('vuelve') >= 0;   // no en rescate, suave ni despedida
+    if (normal || vuelve) {
+      try {
+        extra = AvisoGen.disponibles(at, rec).filter(k => normal || k !== 'mio-logro');
+        // al principio, un pequeño empujón a lo nuevo; luego decide lo que tú abras
+        const N = Avisos.st(); extra.forEach(k => { if (!N.st[k]) N.st[k] = { n: 2, r: 1.2, u: 0 }; });
+        if (extra.indexOf('mio-error') >= 0) cats = cats.filter(k => k !== 'error');
+      } catch (e) { extra = []; }
+    }
+    const m = elegir0(cats.concat(extra), c, at, rec); if (!m) return m;
+    if (String(m.cat).startsWith('mio-')) {
+      let x = null; try { x = AvisoGen.componer(m.cat, c, at, rec); } catch (e) { x = null; }
+      return x || elegir0(cats, c, at, rec);
+    }
+    try { return AvisoGen.enriquecer(m, at, rec); } catch (e) { return m; }
+  };
+})();
 </script>
 </body>
 </html>
