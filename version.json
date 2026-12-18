@@ -1,12 +1,12 @@
 {
-  "html": 21,
+  "html": 22,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "864181c8f1c07d8a747bf0a7ef1f22afb95f3a24de9cbceab8d9d1fb6ad6d0b1",
+  "sha256": "7702447dd49df93d7a0a13f9b85ff6b6914eea7294f92d153014c7f0225074bd",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Versión 1.9: los avisos llegan a la hora exacta",
+  "notas": "Nuevo: elige el diseño de la app (Imprenta, Mesa del corrector o Teatro de Don Diccio) en Ajustes",
   "fecha": "2026-12-18"
 }
