@@ -304,6 +304,18 @@ label.chk{display:flex;gap:8px;align-items:center}
 .te-pal b,.te-card .te-pal b{color:var(--acc)}
 .te-pasos{margin:0;padding-left:20px}.te-pasos li{margin:3px 0}
 .te-par{margin:4px 0 2px;padding:6px 8px;border-radius:8px;background:var(--card,rgba(127,127,127,.08))}
+/* Tablas de las lecciones en el celular: que quepan en la tarjeta */
+@media (max-width:640px){
+  .facet table,table.ejemplos{width:100%;max-width:100%;table-layout:auto;font-size:.88em}
+  .facet td,.facet th,table.ejemplos td,table.ejemplos th{padding:5px 6px;overflow-wrap:break-word;hyphens:auto}
+  /* 3 columnas o más: cada fila se apila como una ficha */
+  .facet table:has(tr > :nth-child(3)),table.ejemplos:has(tr > :nth-child(3)){display:block;border:0}
+  .facet table:has(tr > :nth-child(3)) :is(thead,tbody,tr,td,th),table.ejemplos:has(tr > :nth-child(3)) :is(thead,tbody,tr,td,th){display:block;width:auto;border:0}
+  .facet table:has(tr > :nth-child(3)) tr:has(th),table.ejemplos:has(tr > :nth-child(3)) tr:has(th){display:none}
+  .facet table:has(tr > :nth-child(3)) tr,table.ejemplos:has(tr > :nth-child(3)) tr{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
+  .facet table:has(tr > :nth-child(3)) td,table.ejemplos:has(tr > :nth-child(3)) td{padding:2px 0}
+  .facet table:has(tr > :nth-child(3)) td:first-child,table.ejemplos:has(tr > :nth-child(3)) td:first-child{font-weight:bold;color:var(--acc)}
+}
 </style>
 </head>
 <body>
@@ -1203,7 +1215,7 @@ window.ORTO = window.ORTO || { units: [] };
           fix("Si bienes mañana, te enseño los vienes que heredé.", "Si vienes mañana, te enseño los bienes que heredé.", `<i>Vienes</i> (de venir) con v; <i>bienes</i> (posesiones, de <i>bien</i>) con b.`, ".2"),
           mc("¿Por qué <i>gravar</i> (impuestos) se escribe con v?", ["Porque es de la familia de grave y gravamen, que significan ‘carga, peso’", "Porque es un verbo en -ar", "Porque se pronuncia distinto de grabar", "Porque lo decide el contexto"], `Un impuesto es una «carga» (<i>gravamen</i>). La familia léxica ayuda a recordar la letra.`, ".2c"),
           cl("¿Con b o con v según el contexto?", ["Con b", "Con v"], [["Un título nobiliario: ba/va-rón", 0], ["Persona de sexo masculino: ba/va-rón", 1], ["Voz de la oveja: ba/va-lido", 0], ["Orilla del río: ri-b/v-era", 0], ["Arroyo pequeño: ri-b/v-era", 1], ["Carrete de hilo: bo-b/v-ina", 0], ["Ganadería de vacas: bo-b/v-ina", 1]], `Barón (nobleza), balido (oveja), ribera (orilla), bobina (carrete) con b; varón, rivera (arroyo), bovina con v.`, ".3"),
-          mc("¿Qué tienen en común <i>vaca</i> y <i>bovina</i>, si una lleva v y otra b… en la primera letra?", ["Nada en la primera letra: ‘bovino’ viene del latín bos, bovis; ‘vaca’ de vacca. Cada una conserva su étimo", "Que las dos deberían ir con v", "Que las dos deberían ir con b", "Que una es un error"], `La analogía funciona dentro de una misma familia; <i>vaca</i> y <i>bovino</i> tienen raíces latinas distintas. Por eso hay que conocer cada palabra.`, ".3c"),
+          mc("¿Por qué <i>vaca</i> se escribe con v y <i>bovina</i> con b, si las dos hablan de vacas?", ["Porque vienen de palabras latinas distintas: vaca de vacca y bovina de bos, bovis; cada una conserva su origen", "Porque bovina está mal escrita y debería ir con v", "Porque vaca está mal escrita y debería ir con b", "Por casualidad: no hay ninguna razón"], `La analogía funciona dentro de una misma familia; <i>vaca</i> y <i>bovino</i> tienen raíces latinas distintas. Por eso hay que conocer cada palabra.`, ".3c"),
           dic("El niño tuvo que grabar un vídeo para votar al mejor proyecto.", `<i>Tuvo</i> (tener: v), <i>grabar</i> (registrar: b), <i>vídeo</i> (v), <i>votar</i> (voto: v), <i>proyecto</i>.`, ".2")
         ]
       }
@@ -4860,11 +4872,11 @@ b("grupos-1", [
   { t: "fix", dif: 2, s: "No preveyeron las consecuencias de la reforma.", a: "No previeron las consecuencias de la reforma.", exp: "Como <i>vieron</i>, de ver: <b>previeron</b>. <i>Prever</i> no es <i>preveer</i>." },
   { t: "fix", dif: 2, s: "El banco es acredor de una gran deuda.", a: "El banco es acreedor de una gran deuda.", exp: "<b>Acreedor</b> deriva del antiguo verbo <i>acreer</i> (‘prestar’) y conserva la -ee-." },
   { t: "spot", dif: 2, s: "Los niños visitaron el [zológico|zoológico] y vieron un [protozo|protozoo] al microscopio.", exp: "El elemento griego <b>zoo-</b> (‘animal’) conserva siempre la doble o: <b>zoológico</b>, <b>protozoo</b>." },
-  { t: "tf", dif: 2, comp: true, q: "«Remplazar» y «reemplazar» son ambas correctas.", a: true, exp: "Verdadero. En el habla se pronuncia una sola e, por lo que la <i>Ortografía</i> admite y recomienda <b>remplazar</b>; <i>reemplazar</i> también es válida." },
+  { t: "tf", dif: 2, comp: true, q: "«Remplazar» y «reemplazar» son ambas correctas.", a: true, exp: "Verdadero. En el habla se pronuncia una sola e, por lo que la <i>Ortografía</i> admite también <b>remplazar</b>; <i>reemplazar</i> sigue siendo la forma más usada." },
   { t: "tf", dif: 2, comp: true, q: "«Microrganismo» es una grafía incorrecta.", a: false, exp: "Falso. Es una reducción admitida (micro- + organismo) porque se pronuncia una sola o; convive con <i>microorganismo</i>." },
   { t: "mc", dif: 2, comp: true, q: "¿Qué condición es necesaria para que se admita reducir dos vocales iguales a una en un compuesto?", ops: ["Que en el habla general ya se pronuncie una sola vocal", "Que la palabra sea muy larga", "Que la vocal repetida sea la a", "Que el autor lo prefiera por estilo"], a: 0, exp: "La ortografía sigue la pronunciación: si en el habla culta se oye una sola vocal, puede escribirse una (<i>portaviones</i>). Además, no debe coincidir con otra palabra ni ocultar un prefijo." },
   { t: "mc", dif: 3, comp: true, q: "¿Por qué se escribe «biooceánico» (‘de la vida en los océanos’) con dos o?", ops: ["Para no confundir bio- ‘vida’ con bi- ‘dos’ (bioceánico ‘de dos océanos’)", "Porque oceánico lleva tilde", "Porque los prefijos griegos nunca se reducen", "Porque es un nombre propio"], a: 0, exp: "Con <b>bio-</b> se mantiene la doble vocal: si se redujera, se leería <i>bi- + oceánico</i>, ‘de dos océanos’." },
-  { t: "classify", dif: 3, q: "Clasifica: ¿es la forma recomendada o la forma (también válida) con doble vocal?", cats: ["Forma recomendada (simple)", "También válida (doble vocal)"], items: [["portaviones", 0], ["portaaviones", 1], ["contratacar", 0], ["contraatacar", 1], ["sobresfuerzo", 0], ["sobreesfuerzo", 1]], exp: "Cuando la reducción vocálica es general en el habla, la <i>Ortografía</i> recomienda las grafías simples, sin considerar incorrectas las dobles." },
+  { t: "classify", dif: 3, q: "Clasifica: ¿es la forma simplificada o la forma con doble vocal? (Las dos son válidas.)", cats: ["Simplificada (una vocal)", "Con doble vocal"], items: [["portaviones", 0], ["portaaviones", 1], ["contratacar", 0], ["contraatacar", 1], ["sobresfuerzo", 0], ["sobreesfuerzo", 1]], exp: "Cuando en el habla se pronuncia una sola vocal, se admite la grafía simple sin que la doble sea incorrecta. En <i>portaviones</i> la simple es incluso la recomendada; en <i>contratacar</i> y <i>sobresfuerzo</i> solo se admite." },
   { t: "match", dif: 3, q: "Relaciona cada palabra con su significado.", pairs: [["aprehender", "captar, capturar"], ["aprender", "adquirir conocimientos"], ["aprensión", "temor infundado"], ["aprehensión", "acción de capturar"]], exp: "<i>Aprehender</i> y <i>aprender</i> fueron variantes de un mismo verbo latino, pero hoy tienen significados distintos; lo mismo <i>aprehensión</i>/<i>aprensión</i>." },
   { t: "mc", dif: 2, q: "¿Cuál es el superlativo correcto de «limpio»?", ops: ["limpísimo", "limpiísimo", "limpíisimo"], a: 0, exp: "<i>Limpio</i> termina en diptongo (-pio), así que el superlativo lleva una sola i: <b>limpísimo</b>. Solo los adjetivos con hiato (<i>frío</i>) dan -iísimo." },
   { t: "mc", dif: 2, q: "Persona que sigue la rama chií del islam:", ops: ["chiita", "chita", "chíita"], a: 0, exp: "<b>Chiita</b> = chií + -ita: la i tónica de la raíz más la i del sufijo dan -ii-." },
@@ -11757,7 +11769,7 @@ Otras siglas se convierten en palabras escribiendo su pronunciación: ${O('oeneg
     { t: "dictado", lec: "siglas-3", dif: 2, a: "Caminamos quince kilómetros y bebimos dos litros de agua.", exp: "Con la cantidad en palabras, las unidades también en palabras." },
     // repaso
     { t: "mc", lec: "siglas-3", dif: 2, q: "¿Qué tienen en común siglas y símbolos?", ops: ["No llevan punto", "Llevan tilde", "Tienen plural", "Van en cursiva"], a: 0, comp: true, exp: "Ni siglas ni símbolos llevan punto; el punto es la marca de las abreviaturas." },
-    { t: "tf", lec: "siglas-2", dif: 2, q: "<i>Fundéu</i> lleva tilde porque es un acrónimo lexicalizado escrito con minúsculas.", a: true, exp: "Al escribirse como nombre propio con mayúscula inicial, sigue las reglas de acentuación: Fun-déu, aguda en vocal." },
+    { t: "tf", lec: "siglas-2", dif: 2, q: "<i>Fundéu</i> lleva tilde porque es un acrónimo que ya se escribe como una palabra (solo con mayúscula inicial).", a: true, exp: "Al escribirse como nombre propio con mayúscula inicial y el resto en minúscula, sigue las reglas de acentuación: Fun-déu, aguda en vocal." },
     { t: "fix", lec: "siglas-1", dif: 2, s: "Trabaja para la U.E. en Bruselas.", a: "Trabaja para la UE en Bruselas.", exp: "Sigla sin puntos." },
     { t: "gap", lec: "siglas-3", dif: 2, w: "Velocidad máxima: {120 km/h|120 Km/h|120 kms/h}.", exp: "Kilómetros por hora: <i>km/h</i>, en minúscula y sin plural." },
     { t: "classify", lec: "siglas-1", dif: 3, q: "¿Abreviatura, sigla o símbolo?", cats: ["Abreviatura", "Sigla", "Símbolo"], items: [["atte.", 0], ["IVA", 1], ["min", 2], ["Avda.", 0], ["OMS", 1], ["kg", 2], ["N (norte)", 2], ["UCI", 1]], exp: "Punto → abreviatura; iniciales en mayúscula → sigla; forma fija internacional → símbolo." },
@@ -11992,7 +12004,7 @@ ORTO.units.push({
     { t: "gap", lec: "extranjerismos-1", dif: 2, w: "Viajó a {Londres|<i>Londres</i>|«Londres»} en verano.", exp: "Topónimo con forma española: sin marca." },
     { t: "gap", lec: "extranjerismos-1", dif: 3, w: "El acuerdo fue, {<i>in extremis</i>|in extremis|<i>ín extremis</i>}, firmado a medianoche.", exp: "Locución latina: cursiva y sin tilde." },
     { t: "fix", lec: "extranjerismos-1", dif: 2, s: "Pidió un «<i>brandy</i>» después de cenar.", a: "Pidió un <i>brandy</i> después de cenar.", exp: "No se acumulan cursiva y comillas." },
-    { t: "fix", lec: "extranjerismos-1", dif: 2, s: "Leímos a <i>Jane Austen</i> en clase.", a: "Leímos a Jane Austen en clase.", exp: "Los nombres propios extranjeros no se marcan." },
+    { t: "mc", lec: "extranjerismos-1", dif: 2, q: "¿Cuál está bien escrita?", ops: ["Leímos a Jane Austen en clase.", "Leímos a <i>Jane Austen</i> en clase.", "Leímos a «Jane Austen» en clase."], a: 0, exp: "Los nombres propios extranjeros no se marcan: ni cursiva ni comillas." },
     { t: "fix", lec: "extranjerismos-1", dif: 3, s: "El <i>sóftware</i> no funciona.", a: "El <i>software</i> no funciona.", exp: "Al ser crudo, no lleva tilde española." },
     { t: "spot", lec: "extranjerismos-1", dif: 2, s: "En [<i>París</i>|París] tomamos un [croissant|<i>croissant</i>].", exp: "París no se marca (nombre propio); <i>croissant</i> crudo va en cursiva (o se usa el adaptado <i>cruasán</i>)." },
     { t: "spot", lec: "extranjerismos-1", dif: 2, s: "Trabaja en la [<i>NASA</i>|NASA] y su [hobby|<i>hobby</i>] es el golf.", exp: "Las siglas no se marcan; <i>hobby</i> sí." },
@@ -12302,7 +12314,7 @@ ORTO.units.push({
     { t: "tf", lec: "nombrespropios-1", dif: 1, q: "<i>Álvaro</i> lleva tilde aunque empiece por mayúscula.", a: true, exp: "Las mayúsculas no están exentas de tilde." },
     { comp: true, t: "tf", lec: "nombrespropios-1", dif: 2, q: "<i>Luís</i> se escribe con tilde.", a: false, exp: "Es monosílabo: Luis." },
     { comp: true, t: "tf", lec: "nombrespropios-1", dif: 2, q: "<i>Maricarmen</i> no lleva tilde.", a: true, exp: "Ma-ri-car-men: llana terminada en -n." },
-    { t: "tf", lec: "nombrespropios-1", dif: 3, q: "El apellido de la tenista <i>Björn Borg</i> o el nombre <i>Ségolène</i> deben escribirse con sus diacríticos originales.", a: true, comp: true, exp: "A los nombres de otras lenguas no se les aplican nuestras reglas: se respetan sus diacríticos." },
+    { t: "tf", lec: "nombrespropios-1", dif: 3, q: "El nombre del tenista <i>Björn Borg</i> o el de <i>Ségolène</i> deben escribirse con sus diacríticos originales.", a: true, comp: true, exp: "A los nombres de otras lenguas no se les aplican nuestras reglas: se respetan sus diacríticos." },
     { t: "tf", lec: "nombrespropios-1", dif: 2, q: "En <i>María José</i>, ambos nombres llevan tilde.", a: true, exp: "Cada nombre de un compuesto separado mantiene su tilde." },
     { t: "gap", lec: "nombrespropios-1", dif: 1, w: "Se casó con {Martín|Martin|Martìn}.", exp: "Aguda en -n: tilde." },
     { t: "gap", lec: "nombrespropios-1", dif: 1, w: "Mi abuela {Lucía|Lucia|Lúcia} cumple noventa.", exp: "Hiato: Lu-cí-a." },
@@ -16824,6 +16836,15 @@ Object.assign(window.ORTO_POR, {
   m("¿Qué suena la w de Wagner en español? ⟨/b/, como en Bágner⟩", {"/u/, como en Uágner":"Esa pronunciación es la de los anglicismos (<i>web</i>). En nombres germánicos como Wagner o Wamba la w se pronuncia /b/."});
 })(window.ORTO_POR = window.ORTO_POR || {});
 
+// Pregunta reformulada (2026-12-18).
+(function (P) {
+  P["¿Por qué vaca se escribe con v y bovina con b, si las dos hablan de vacas? ⟨Porque vienen de palabras latinas distintas: vaca de vacca y bovina de bos, bovis; cada una conserva su origen⟩"] = {
+    "Porque bovina está mal escrita y debería ir con v": "<i>Bovina</i> con b es la forma correcta (y <i>bobina</i>, también con b, es el carrete). La analogía entre familias solo vale si comparten raíz, y estas dos no la comparten.",
+    "Porque vaca está mal escrita y debería ir con b": "<i>Vaca</i> con v es correcta: viene del latín <i>vacca</i>, que ya tenía v. Por eso también se escriben con v <i>vaquero</i> y <i>vacuno</i>.",
+    "Por casualidad: no hay ninguna razón": "Sí hay razón: el origen. <i>Vaca</i> viene de <i>vacca</i> y <i>bovina</i> de <i>bos, bovis</i>. Son dos raíces latinas distintas, y cada palabra conserva la letra de la suya."
+  };
+})(window.ORTO_POR = window.ORTO_POR || {});
+
 /* z-pox-04-h.js */
 // Complemento: explicaciones de opciones cortas — unidad h. Se suman a las de z-por-04.
 (function (P) {
@@ -17159,6 +17180,13 @@ Object.assign(window.ORTO_POR, {
   m("¿Cuál es correcta? ⟨Temperatura: 18 °C⟩", {"Temperatura: 18° C":"El grado va pegado a la <i>C</i> (<i>°C</i>); el espacio va entre la cifra y el símbolo, no dentro del símbolo.","Temperatura: 18ºC":"Falta el espacio tras la cifra, y además <i>º</i> es el indicador ordinal, no el signo de grado <i>°</i>.","Temperatura: 18 ° C":"El grado y la <i>C</i> forman un solo símbolo, <i>°C</i>: no se separan con espacio."});
 })(window.ORTO_POR = window.ORTO_POR || {});
 
+// Pregunta reformulada (2026-12-18).
+(function (P) {
+  P["VF: Fundéu lleva tilde porque es un acrónimo que ya se escribe como una palabra (solo con mayúscula inicial)."] = {
+    mal: "Es verdadero. Un acrónimo que ya se escribe como palabra, con minúsculas salvo la inicial (<i>Fundéu, Unicef</i>), sigue las reglas de acentuación: <i>Fun-déu</i> es aguda y termina en vocal, así que lleva tilde. Las siglas en mayúsculas (<i>ONU, FBI</i>) no la llevan."
+  };
+})(window.ORTO_POR = window.ORTO_POR || {});
+
 /* z-pox-33-extranjerismos.js */
 // Complemento: explicaciones de opciones cortas — unidad extranjerismos. Se suman a las de z-por-33-extranjerismos.
 (function (P) {
@@ -17172,11 +17200,26 @@ Object.assign(window.ORTO_POR, {
   m("¿Cómo se escribe correctamente? ⟨statu quo⟩", {"status quo":"<i>status quo</i> es muy frecuente, pero la forma latina es <i>statu quo</i>, con <i>statu</i> en ablativo.","estatu quo":"No existe <i>estatu</i> como adaptación: la locución se conserva en latín, <i>statu quo</i>."});
 })(window.ORTO_POR = window.ORTO_POR || {});
 
+// Pregunta convertida de «corrige» a opción múltiple (la cursiva no se puede escribir en un cuadro de texto).
+(function (P) {
+  P["¿Cuál está bien escrita? ⟨Leímos a Jane Austen en clase.⟩"] = Object.assign(P["¿Cuál está bien escrita? ⟨Leímos a Jane Austen en clase.⟩"] || {}, {
+    "Leímos a Jane Austen en clase.": "Esa opción pone el nombre en <i>cursiva</i>. La cursiva es para palabras extranjeras comunes (<i>software</i>, <i>show</i>); los nombres propios extranjeros se escriben en letra normal.",
+    "Leímos a «Jane Austen» en clase.": "Las comillas tampoco hacen falta: un nombre propio extranjero no se marca de ninguna forma, se escribe tal cual, con su mayúscula."
+  });
+})(window.ORTO_POR = window.ORTO_POR || {});
+
 /* z-pox-34-nombrespropios.js */
 // Complemento: explicaciones de opciones cortas — unidad nombrespropios. Se suman a las de z-por-34-nombrespropios.
 (function (P) {
   function m(k, o) { P[k] = Object.assign(P[k] || {}, o); }
   m("¿Cómo se escribe el gentilicio de México? ⟨mexicano⟩", {"Mexicano":"Los gentilicios son comunes y van en minúscula: <i>mexicano</i>, como <i>chileno</i> o <i>argentino</i>."});
+})(window.ORTO_POR = window.ORTO_POR || {});
+
+// Pregunta reformulada (2026-12-18).
+(function (P) {
+  P["VF: El nombre del tenista Björn Borg o el de Ségolène deben escribirse con sus diacríticos originales."] = {
+    mal: "Es verdadero. A los nombres propios de otras lenguas no se les aplican las reglas del español: se respetan sus signos originales, como la diéresis de <i>Björn</i> o los acentos de <i>Ségolène</i>, aunque en español no existan."
+  };
 })(window.ORTO_POR = window.ORTO_POR || {});
 
 /* z-pox-35-numeros1.js */
@@ -17697,6 +17740,10 @@ const Acento = {
 };
 
 /* ---------- Utilidades de comparación ---------- */
+/** Texto del contenido como HTML seguro: escapa todo menos cursiva, negrita y salto de línea. */
+function htmlSeguro(s) { return esc(String(s == null ? '' : s)).replace(/&lt;(\/?)(i|b|em|strong|u)&gt;/gi, '<$1$2>').replace(/&lt;br\s*\/?&gt;/gi, '<br>'); }
+/** Quita las marcas de formato (para cuadros de texto y comparaciones). */
+function sinMarcas(s) { return String(s == null ? '' : s).replace(/<br\s*\/?>/gi, '\n').replace(/<\/?(i|b|em|strong|u)>/gi, ''); }
 function norm(s, ci) {
   let x = String(s || '').replace(/…/g, '...').replace(/[   ]/g, ' ').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
   return ci ? x.toLowerCase() : x;
@@ -17821,7 +17868,7 @@ function renderExercise(ex, opts = {}) {
     const parts = parseGapStr(ex.w); const line = document.createElement('div'); line.className = 'gapline' + (ex.gen === 'palabra' ? ' big' : '');
     const sel = [];
     parts.forEach(p => {
-      if (p.txt !== undefined) { line.appendChild(document.createTextNode(p.txt)); return; }
+      if (p.txt !== undefined) { const sp = document.createElement('span'); sp.innerHTML = htmlSeguro(p.txt); line.appendChild(sp); return; }
       const k = sel.length; sel.push(null);
       const g = document.createElement('span'); g.className = 'gap';
       shuffle(p.ops).forEach(o => {
@@ -17837,7 +17884,7 @@ function renderExercise(ex, opts = {}) {
       api.locked = true;
       const ok = correctOps.every((c, i) => sel[i] === c);
       $$('.gap', line).forEach((g, i) => $$('.gopt', g).forEach(b => { const v = b.textContent === '∅' ? '' : b.textContent; if (v === correctOps[i]) b.classList.add('right'); else if (v === sel[i]) b.classList.add('wrong'); }));
-      return { ok, per: correctOps.map((c, i) => sel[i] === c), given: parts.map(p => p.ops ? (sel[parts.filter(x => x.ops).indexOf(p)] ?? '_') : p.txt).join(''), answerHTML: esc(fillGaps(ex.w)), empty: sel.some(x => x === null) };
+      return { ok, per: correctOps.map((c, i) => sel[i] === c), given: sinMarcas(parts.map(p => p.ops ? (sel[parts.filter(x => x.ops).indexOf(p)] ?? '_') : p.txt).join('')), answerHTML: htmlSeguro(fillGaps(ex.w)), empty: sel.some(x => x === null) };
     };
     return api;
   }
@@ -17881,16 +17928,19 @@ function renderExercise(ex, opts = {}) {
 
   if (ex.t === 'fix') {
     q('✏️ Corrige la oración (edita directamente el texto):');
-    const ta = document.createElement('textarea'); ta.className = 'answer'; ta.rows = Math.min(6, Math.max(2, Math.ceil(ex.s.length / 60))); ta.value = ex.s; ta.spellcheck = false;
-    const reset = H('<button type="button" class="btn ghost small">↺ Restaurar texto</button>'); reset.onclick = () => { if (!api.locked) ta.value = ex.s; };
+    const ta = document.createElement('textarea'); ta.className = 'answer'; ta.rows = Math.min(6, Math.max(2, Math.ceil(ex.s.length / 60))); ta.value = sinMarcas(ex.s); ta.spellcheck = false;
+    const reset = H('<button type="button" class="btn ghost small">↺ Restaurar texto</button>'); reset.onclick = () => { if (!api.locked) ta.value = sinMarcas(ex.s); };
     el.appendChild(ta); el.appendChild(accentBar(() => ta)); el.appendChild(reset);
     api.focus = () => ta.focus();
-    const acc = Array.isArray(ex.a) ? ex.a : [ex.a];
+    // En un cuadro de texto no se puede escribir cursiva: se descartan las respuestas que solo se distinguen del original por el formato.
+    const acc0 = Array.isArray(ex.a) ? ex.a : [ex.a];
+    const acc = acc0.filter(a => acc0.length === 1 || norm(sinMarcas(a)) !== norm(sinMarcas(ex.s))).map(sinMarcas);
+    if (/<(i|b|em)>/i.test(ex.s)) el.insertBefore(H(`<p class="small muted">Original: ${htmlSeguro(ex.s)}</p>`), ta);
     api.check = () => {
       api.locked = true; ta.readOnly = true;
       const ok = acc.some(a => norm(a) === norm(ta.value));
       ta.classList.add(ok ? 'right' : 'wrong');
-      return { ok, given: ta.value, answerHTML: esc(acc[0]), diff: ok ? '' : diffHTML(ta.value, acc[0]), empty: norm(ta.value) === norm(ex.s) };
+      return { ok, given: ta.value, answerHTML: esc(acc[0]), diff: ok ? '' : diffHTML(ta.value, acc[0]), empty: norm(ta.value) === norm(sinMarcas(ex.s)) };
     };
     return api;
   }
@@ -17900,7 +17950,7 @@ function renderExercise(ex, opts = {}) {
     const toks = parseSpot(ex.s); const line = document.createElement('div'); line.className = 'spotline';
     const picked = new Set();
     toks.forEach((t, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'tok'; b.textContent = t.show;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tok'; b.innerHTML = htmlSeguro(t.show);
       b.onclick = () => { if (api.locked) return; if (picked.has(i)) { picked.delete(i); b.classList.remove('sel'); } else { picked.add(i); b.classList.add('sel'); } };
       line.appendChild(b); line.appendChild(document.createTextNode(' '));
     });
@@ -17914,8 +17964,8 @@ function renderExercise(ex, opts = {}) {
         else if (t.err) { b.classList.add('missed'); ok = false; }
         else if (picked.has(i)) { b.classList.add('wrong'); ok = false; }
       });
-      const fixed = toks.map(t => t.err ? `<ins>${esc(t.fix)}</ins>` : esc(t.show)).join(' ');
-      return { ok, per: toks.map((t, i) => t.err ? picked.has(i) : null).filter(x => x !== null), given: Array.from(picked).map(i => toks[i].show).join(', '), answerHTML: fixed, empty: picked.size === 0 };
+      const fixed = toks.map(t => t.err ? `<ins>${htmlSeguro(t.fix)}</ins>` : htmlSeguro(t.show)).join(' ');
+      return { ok, per: toks.map((t, i) => t.err ? picked.has(i) : null).filter(x => x !== null), given: Array.from(picked).map(i => sinMarcas(toks[i].show)).join(', '), answerHTML: fixed, empty: picked.size === 0 };
     };
     return api;
   }
@@ -21058,7 +21108,7 @@ const TuError = {
     const P = window.ORTO_POR || {}; const e = P[this.clave(ex)]; if (!e) return null;
     const dada = this.plano(r.given); const txt = ex.t === 'tf' ? e.mal : e[dada];
     if (!txt) return null;
-    return { k: 'error', label: '🎯 Tu error', html: `<p>${ex.t === 'tf' ? 'Respondiste' : 'Elegiste'} <s class="mal">${esc(dada)}</s>. ${txt}</p>` };
+    return { k: 'error', label: '🎯 Tu error', html: `<p>${ex.t === 'tf' ? 'Respondiste' : 'Elegiste'} <s class="mal">${esc(dada)}</s>${/[.!?…:»]$/.test(dada) ? "" : "."} ${txt}</p>` };
   },
   /** HTML del bloque bajo la explicación de la pregunta. */
   bloque(ex, r, lec) {

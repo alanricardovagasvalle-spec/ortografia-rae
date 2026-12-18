@@ -1,12 +1,12 @@
 {
-  "html": 13,
+  "html": 14,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "0c0a613bd67d495197c194f918b1d0da3851ba6d9b01c2a43309ae2d0b039ece",
+  "sha256": "cac021ce69795b4c3d6fc0c1a3ce0beab1e8f6b7a66e0734c9056ff9cf0a39c7",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Nuevo: en las preguntas de teoría, te explica por qué la opción que elegiste no es la correcta",
+  "notas": "Arreglos: la cursiva se ve bien en los ejercicios, las tablas caben en el celular y se corrigieron varias preguntas",
   "fecha": "2026-12-18"
 }
