@@ -16726,12 +16726,17 @@ const Actualizar = {
   },
   check() { if (this.has()) { toast('Buscando actualizaciones…'); OrtoUpdate.check(); } }
 };
+/* Si hay app nueva (APK) e interfaz nueva (HTML) a la vez, manda el aviso de la app:
+   el APK ya trae la interfaz nueva, y antes el aviso de la interfaz tapaba al de la app. */
 window.OrtoUpd = {
+  _apk: null,
   ready(ver, notas) {
+    if (this._apk) return this.apk(this._apk[0], this._apk[1], true);
     Actualizar.banner(`<div><b>✨ Actualización descargada.</b> ${notas ? esc(notas) + ' ' : ''}<span class="small">Se aplicará la próxima vez que abras la app, o ahora mismo (tu progreso ya está guardado).</span></div><button class="btn small primary" data-u="aplicar">Aplicar ahora</button>`);
   },
-  apk(nombre, notas) {
-    Actualizar.banner(`<div><b>📲 Hay una versión nueva de la app${nombre ? ' (' + esc(nombre) + ')' : ''}.</b> ${notas ? esc(notas) : ''} <span class="small">La primera vez Android te pedirá permitir que esta app instale actualizaciones. Tu progreso se conserva.</span></div><button class="btn small primary" data-u="app">Actualizar</button>`);
+  apk(nombre, notas, conHtml) {
+    this._apk = [nombre, notas];
+    Actualizar.banner(`<div><b>📲 Hay una versión nueva de la app${nombre ? ' (' + esc(nombre) + ')' : ''}.</b> ${notas ? esc(notas) : ''} ${conHtml ? '<span class="small">Ya trae también la interfaz nueva.</span> ' : ''}<span class="small">La primera vez Android te pedirá permitir que esta app instale actualizaciones. Tu progreso se conserva.</span></div><button class="btn small primary" data-u="app">Actualizar</button>`);
   },
   status(msg) { toast(esc(msg)); }
 };

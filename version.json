@@ -1,12 +1,12 @@
 {
-  "html": 3,
+  "html": 4,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "c1207afd94ba6b2eadbbd005a07a18a2652505b4670fa760596842b442e36604",
+  "sha256": "123ce1a7d8b7c360e8860804448afd836d3b74924732c21883a1a3ba5ca951be",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "App 1.8: llega Don Diccio — ícono que cambia de ánimo, widget, avisos inteligentes con retos en la notificación, protectores de racha, logros y liga semanal",
+  "notas": "Cuando hay app nueva, el aviso para instalarla ya no queda tapado por el de la interfaz",
   "fecha": "2026-12-18"
 }
