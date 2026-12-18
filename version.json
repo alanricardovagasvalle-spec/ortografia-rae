@@ -3,10 +3,10 @@
   "htmlFile": "Ortografia-RAE.html",
   "sha256": "632eff2140b3bf6db788c9181c7428e2adf1bd71cd675baf7344769956781232",
   "htmlMinApk": 6,
-  "apk": 6,
-  "apkName": "1.5",
+  "apk": 7,
+  "apkName": "1.6",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "480f38f6d737116b3e9688085c1ec5d2f83124c720ca66e48c1dfc981c2f5f84",
-  "notas": "Nueva sección en «Cómo funciona»: ritmo, refuerzo y actualizaciones",
+  "apkSha256": "49a3347c8a8c23aa1de6ca5e010802c2eec584c017fd305811d5f9ea07b3f271",
+  "notas": "App 1.6: la actualización de contenido se aplica correctamente",
   "fecha": "2026-12-18"
 }
