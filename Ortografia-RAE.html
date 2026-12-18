@@ -640,7 +640,7 @@ html:not([data-estilo=clasico]) .gopt.right,html:not([data-estilo=clasico]) .gop
 [data-estilo=teatro] .gopt.wrong,[data-estilo=teatro] .tok.wrong{box-shadow:inset 0 0 0 2px var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
 
 /* Tablas en el teléfono: que quepan sin cortarse (las palabras largas parten línea) */
-@media (max-width:640px){html:not([data-estilo=clasico]) table.tbl{display:table;width:100%;font-size:.9rem}html:not([data-estilo=clasico]) table.tbl td,html:not([data-estilo=clasico]) table.tbl th{padding:6px 5px;overflow-wrap:normal;hyphens:manual}}
+@media (max-width:640px){html:not([data-estilo=clasico]) table.tbl{display:block;width:100%;max-width:100%;overflow-x:auto;font-size:.88rem;-webkit-overflow-scrolling:touch}html:not([data-estilo=clasico]) table.tbl>tbody,html:not([data-estilo=clasico]) table.tbl>thead{display:table;width:100%}html:not([data-estilo=clasico]) table.tbl td,html:not([data-estilo=clasico]) table.tbl th{padding:6px 5px;overflow-wrap:normal;hyphens:manual}}
 
 /* ===== Dentro de la app del teléfono (html.nativo): que se sienta app, no página web ===== */
 .nativo{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -651,6 +651,16 @@ html:not([data-estilo=clasico]) .gopt.right,html:not([data-estilo=clasico]) .gop
 .nativo img,.nativo svg{-webkit-user-drag:none}
 @media (hover:none){.nativo .card.act:hover{transform:none}.nativo .btn:hover{filter:none}}
 .nativo .btn:active,.nativo .op:active,.nativo .gopt:active,.nativo .card.act:active{opacity:.85}
+
+/* Nada puede ensanchar la pantalla: si algo es más ancho, se desliza dentro de su tarjeta (si la página se ensancha, Android baja la barra de abajo) */
+.nativo body,html:not([data-estilo=clasico]) body{overflow-x:hidden}
+html:not([data-estilo=clasico]) main{overflow-x:clip;max-width:100vw}
+.nativo canvas,html:not([data-estilo=clasico]) canvas,html:not([data-estilo=clasico]) .chartwrap svg{max-width:100%}
+
+/* Etiquetas de los indicadores: interlineado normal (antes heredaban el de la cifra grande) */
+.kpi span{display:block;line-height:1.3;margin-top:2px}
+/* Sin hueco sobrante al final de las tarjetas */
+html:not([data-estilo=clasico]) .card>:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -778,7 +788,7 @@ window.ORTO = window.ORTO || { units: [] };
           gap("La ortografía tiene un carácter esencialmente {normativo|descriptivo|opcional}.", `Establece normas que hay que respetar para escribir con corrección. La paleografía, en cambio, es descriptiva.`, ".1"),
           mc("Un hablante de Lima pronuncia [serésa] y uno de Madrid [zeréza]. ¿Cómo deben escribir la palabra?", ["Los dos «cereza»", "El limeño «seresa» y el madrileño «cereza»", "Cada uno como la pronuncie", "Los dos «zereza»"], `La ortografía es <b>común</b> a todos los hispanohablantes, por encima de las diferencias de pronunciación. Esa es su función unificadora.`, ".2c"),
           ty("¿Dónde están, de forma implícita, las reglas particulares que dicen cómo se escribe cada palabra? (una palabra)", ["diccionario", "el diccionario", "en el diccionario"], `Cada entrada del diccionario lleva una regla ortográfica «escondida»: la propia forma de la palabra. Por eso es la consulta definitiva ante una duda.`, ".2"),
-          dic("La ortografía es el conjunto de normas que regulan la correcta escritura de una lengua.", `Fíjate en la tilde de <i>ortografía</i> (hiato í-a) y en la <i>v</i> de <i>conjunto</i>… ¡no hay! Solo <i>regulan</i> con g y <i>escritura</i> sin h.`, ".1"),
+          dic("La ortografía es el conjunto de normas que regulan la correcta escritura de una lengua.", `Fíjate en la tilde de <i>ortografía</i> (hiato í-a), en la <i>g</i> de <i>regulan</i> y en <i>escritura</i>, que va sin h. <i>Correcta</i> se escribe con c.`, ".1"),
           tf("Una misma lengua solo puede escribirse con un único sistema de escritura.", false, `La relación entre lengua y escritura no es forzosa: el serbocroata se escribe con caracteres cirílicos (serbios) y latinos (croatas).`, ".3")
         ]
       },
@@ -22938,7 +22948,7 @@ const Session = {
           <div class="rv">
             <div class="rvq">${reviewQuestion(w.ex)}</div>
             <div><span class="muted">Correcto:</span> ${w.r.answerHTML}</div>
-            ${w.r.given ? `<div><span class="muted">Tú:</span> <span class="mal">${esc(w.r.given)}</span></div>` : ''}
+            ${w.r.given ? tuRespuestaHTML(w.ex, w.r.given) : ''}
             <div class="exp">${w.ex.exp || ''}</div>
           </div>`).join('')}</div>` : '<p class="big">🎉 ¡Sin errores!</p>'}
       </div>`;
@@ -22948,6 +22958,18 @@ const Session = {
     App.updateBadges();
   }
 };
+/** «Tu respuesta»: en ejercicios de escribir, marca solo las palabras mal escritas (tachadas) y la forma correcta; en los demás, la respuesta tal cual. */
+function tuRespuestaHTML(ex, given) {
+  let ok = null;
+  try {
+    if (ex.t === 'dictado') ok = ex.a;
+    else if (ex.t === 'fix') ok = sinMarcas((Array.isArray(ex.a) ? ex.a : [ex.a]).find(a => norm(sinMarcas(a)) !== norm(sinMarcas(ex.s))) || (Array.isArray(ex.a) ? ex.a[0] : ex.a));
+    else if (ex.t === 'type') ok = Array.isArray(ex.a) ? ex.a[0] : ex.a;
+    else if (ex.t === 'gap' && ex.w) ok = sinMarcas(fillGaps(ex.w));
+  } catch (e) { ok = null; }
+  if (ok && typeof ok === 'string' && wordsOf(given).length > 1) return `<div class="diff"><span class="muted">Respondiste:</span> ${diffHTML(given, ok)}</div>`;
+  return `<div><span class="muted">Respondiste:</span> <span class="mal">${esc(given)}</span></div>`;
+}
 function reviewQuestion(ex) {
   if (ex.t === 'gap') return esc(ex.w.replace(/\{([^{}]*)\}/g, '___'));
   if (ex.t === 'fix') return esc(ex.s);
@@ -24392,7 +24414,7 @@ const Views = {
       <div class="review">${list.slice(0, 150).map(([id, e]) => { const ex = C.ex[id]; return `<div class="rv ${e.resuelto ? 'solved' : ''}">
         <div class="row between"><span class="pill">${TIPO_NOMBRE[ex.t]}</span><span class="small muted">${e.c} fallo(s)${e.resuelto ? ' · ✔ resuelto' : ` · aciertos seguidos: ${e.ok || 0}/3`}</span></div>
         <div class="rvq">${reviewQuestion(ex)}</div>
-        ${e.given ? `<div><span class="muted">Respondiste:</span> <span class="mal">${esc(e.given)}</span></div>` : ''}
+        ${e.given ? tuRespuestaHTML(ex, e.given) : ''}
         <div class="exp">${ex.exp}</div>
         <div class="row gap wrap">${C.lessonById[ex.lec] ? `<a class="small" href="#leccion/${ex.lec}">📖 ${esc(C.lessonById[ex.lec].titulo)}</a>` : ''}${!e.resuelto && CCC.objetivos(id).length ? `<button class="btn ghost small" data-ccc="${id}">✍️ Entrenar esta palabra</button>` : ''}</div></div>`; }).join('')}</div>`;
     const eg = $('#er-gen', main); if (eg) eg.onclick = () => genSession('fallos', 'errores');

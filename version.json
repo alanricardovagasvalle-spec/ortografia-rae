@@ -1,12 +1,12 @@
 {
-  "html": 26,
+  "html": 27,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "bce66119950edfb705d6e3a8e6cf872c303c3550f549f663e99fb784fa4178ca",
+  "sha256": "e77b77ba26f9c1649c7e4c0d920ed80e144df170722f93e6f31f67fdbbd8a9ec",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "La app ya no muestra textos de página web; el aviso de copia cuenta el respaldo automático del teléfono",
+  "notas": "Arreglos del paseo: tablas y barra de abajo, errores de dictado marcados palabra por palabra, etiquetas y espacios",
   "fecha": "2026-12-18"
 }
