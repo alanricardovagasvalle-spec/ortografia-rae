@@ -1,12 +1,12 @@
 {
-  "html": 24,
+  "html": 25,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "71d49c1fc0a0c8b97d333ef6fb2e0582077a917e4e51726615dab1fe7586f2b8",
+  "sha256": "b9178c769bec7bc5404b450ea468eec299f36b950e4cce638f7cd9ff625b5d92",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Arreglo: en los diseños nuevos ya se leen las respuestas corregidas al clasificar, completar y señalar",
+  "notas": "Arreglos: tablas completas en el teléfono y botones de «¿Quieres seguir?» sin recuadro punteado",
   "fecha": "2026-12-18"
 }
