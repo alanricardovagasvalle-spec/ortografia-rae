@@ -293,6 +293,17 @@ select{max-width:100%;min-width:0;text-overflow:ellipsis}
 label.chk{display:flex;gap:8px;align-items:center}
 .sfoot #s-sinaudio{margin-left:auto;margin-right:8px}
 @media(max-width:640px){.conf-b .btn{flex:1 1 100%}.sfoot:has(#s-sinaudio) #s-hint{display:none}.sfoot #s-sinaudio{margin-left:0}}
+/* ===== Explicación de tu error ===== */
+.alt.te{margin-top:10px}
+.te-card{border-left:4px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:8px 12px;margin:6px 0}
+.te-card mark{background:transparent;color:var(--warn);font-weight:bold;text-decoration:underline}
+.te-lista{margin:0;padding-left:18px}.te-lista li{margin:4px 0}
+.te-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.te-btns .btn.on{border-color:var(--acc);color:var(--acc)}
+.te-pal{display:flex;flex-wrap:wrap;gap:6px}.te-pal span{border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.te-pal b,.te-card .te-pal b{color:var(--acc)}
+.te-pasos{margin:0;padding-left:20px}.te-pasos li{margin:3px 0}
+.te-par{margin:4px 0 2px;padding:6px 8px;border-radius:8px;background:var(--card,rgba(127,127,127,.08))}
 </style>
 </head>
 <body>
@@ -15942,10 +15953,11 @@ const Session = {
         ${!r.ok ? `<div class="ans"><span class="muted">Respuesta correcta:</span> ${r.answerHTML}</div>` : ''}
         ${r.diff ? `<div class="diff"><span class="muted">Tu respuesta comparada:</span> ${r.diff}</div>` : ''}
         <div class="exp">${ex.exp || ''}</div>
-        ${!r.ok && lec ? `<div class="alt"><span class="muted">¿No terminas de entenderlo? Míralo de otra forma:</span> ${altFacetButtons(lec)} <button class="btn ghost small" data-open="1">📖 Abrir lección</button><div class="altbox"></div></div>` : ''}
+        ${!r.ok ? TuError.bloque(ex, r, lec) : ''}
       </div>`;
-    $$('[data-f]', fb).forEach(b => b.onclick = () => { $('.altbox', fb).innerHTML = `<div class="facet">${lec.explicaciones[b.dataset.f]}</div>`; markFacet(lec.id, b.dataset.f); });
-    const ob = $('[data-open]', fb); if (ob) ob.onclick = () => App.modalLesson(lec.id);
+    if (!r.ok) TuError.enlazar(fb, lec);
+    $$('.alt:not(.te) [data-f]', fb).forEach(b => b.onclick = () => { $('.altbox', fb).innerHTML = `<div class="facet">${lec.explicaciones[b.dataset.f]}</div>`; markFacet(lec.id, b.dataset.f); });
+    const ob = $('.alt:not(.te) [data-open]', fb); if (ob) ob.onclick = () => App.modalLesson(lec.id);
     if (!r.ok && c.retry !== false && !c.requeued.has(ex.id) && (ex.t !== 'dictado' || ex.gen === 'oracion')) {
       c.requeued.add(ex.id); const pos = Math.min(c.items.length, c.i + 3 + rnd(3));
       const again = ex.gen === 'oracion' ? Gen.retryFor(ex) : (ex.t !== 'dictado' ? Object.assign(Object.create(Object.getPrototypeOf(ex)), ex) : null);
@@ -18596,6 +18608,311 @@ const SinAudio = {
     const quitados = antes - c.items.length;
     toast(quitados > 1 ? `🔇 Salté ${quitados} dictados de esta sesión. Sin problema: no cuentan como fallo.` : '🔇 Dictado saltado. No cuenta como fallo.');
     if (c.i < c.items.length) Session.renderItem(); else { Session.cur = null; if (c.res.length) Session.finish(c); else App.go(c.back || 'hoy'); }
+  }
+};
+
+/* ===== tuerror.js — Explicaciones hechas para TU error, no la regla general de la lección =====
+   Tras fallar, en lugar de las tarjetas generales (regla, truco, esquema…) se arman tarjetas sobre esta
+   pregunta y lo que escribiste: qué letra cambiaste, la pauta concreta de esa palabra (de las 2.255 palabras
+   etiquetadas con su subregla), otras palabras de la misma pauta, un truco para ese caso y, en tildes, el
+   paso a paso con la propia palabra. La explicación general de la lección sigue disponible en un botón. */
+'use strict';
+
+const TuError = {
+  _idx: null, _cards: [],
+  low(s) { return String(s || '').toLowerCase(); },
+  sinTilde(s) { return Acento.quitar(this.low(s)); },
+  texto(html) { const t = document.createElement('textarea'); t.innerHTML = sinHTML(String(html || '')); return t.value; },
+  /** Palabra con la letra de la regla en negrita, a partir de su forma con hueco: «ha{b|v}lar» → ha<b>b</b>lar. */
+  resalta(w) { return String(w).split(/(\{[^{}]*\})/).map(p => p[0] === '{' ? '<b>' + esc(p.slice(1, -1).split('|')[0]) + '</b>' : esc(p)).join(''); },
+
+  /** Índice palabra → subregla, y grupos de palabras por subregla. */
+  indice() {
+    if (this._idx) return this._idx;
+    const idx = new Map(), grupos = new Map();
+    const add = (w, r, u, lec, base) => {
+      if (!w || !r) return;
+      const full = this.low(fillGaps(w)); if (!full || /\s/.test(full) || !/[a-záéíóúüñ]/.test(full)) return;
+      const key = u + '|' + r;
+      if (!grupos.has(key)) grupos.set(key, { r, u, words: [], base });
+      const g = grupos.get(key); if (!g.words.some(x => x.full === full)) g.words.push({ w, full });
+      if (!idx.has(full)) idx.set(full, { w, r, u, lec, key });
+    };
+    ((window.ORTO && window.ORTO.units) || []).forEach(u => {
+      let base = null;
+      (u.palabras || []).forEach(p => {
+        if (!p || typeof p === 'string' || !p.r) return;
+        const exc = /excep/i.test(p.r);
+        if (!exc) base = u.id + '|' + p.r;
+        add(p.w, p.r, u.id, p.lec, exc ? base : null);
+      });
+    });
+    const G = (window.ORTO_GEN && window.ORTO_GEN.lex) || {};
+    Object.keys(G).forEach(k => (G[k] || []).forEach(e => {
+      if (!e || typeof e.w !== 'string' || !e.r || !e.u) return;
+      const tok = e.w.split(/\s+/).find(t => t.includes('{')); if (!tok) return;
+      add(tok.replace(/[.,;:¿?¡!]+$/, ''), e.r, e.u, null, null);
+    }));
+    return this._idx = { idx, grupos };
+  },
+  info(word, ex) {
+    const { idx } = this.indice(); const w = this.low(word);
+    if (idx.has(w)) return idx.get(w);
+    if (ex && ex.gen === 'palabra' && ex.w && this.low(fillGaps(ex.w)) === w && ex.r) return { w: ex.w, r: ex.r, u: ex.u };
+    if (ex && Array.isArray(ex.targets)) {
+      const t = ex.targets.find(t => t.r && t.surf && this.low(sinHTML(t.surf)).split(/\s+/).includes(w));
+      if (t) return { w: word, r: sinHTML(t.r), u: t.u };
+    }
+    return null;
+  },
+
+  /** Pares {ok, mal} con lo que escribiste y lo correcto, palabra por palabra. */
+  pares(ex, r) {
+    const out = []; const given = String(r.given || ''); const bien = this.texto(r.answerHTML);
+    const palabras = s => s.split(/\s+/).filter(Boolean);
+    const punt = ex.t === 'punct';
+    const uno = (w, o) => {
+      if (w === o || w.includes('_')) return;
+      if (punt || CCC.limpia(w) === CCC.limpia(o)) out.push({ ok: o, mal: w, punt: true });
+      else out.push({ ok: CCC.limpia(o), mal: CCC.limpia(w) });
+    };
+    const porPalabras = (mal, ok) => {
+      const a = palabras(mal), b = palabras(ok); if (!a.length || !b.length) return false;
+      const key = s => this.sinTilde(CCC.limpia(s));
+      const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      let i = 0, j = 0, ca = [], cb = [];
+      const cierra = () => {
+        if (!ca.length && !cb.length) return;
+        if (ca.length === cb.length) ca.forEach((w, k) => uno(w, cb[k]));
+        else if (ca.length && cb.length) { const x = ca.join(' '), y = cb.join(' '); if (!x.includes('_')) out.push({ ok: CCC.limpia(y), mal: CCC.limpia(x), junto: key(x).replace(/\s/g, '') === key(y).replace(/\s/g, '') }); }
+        ca = []; cb = [];
+      };
+      while (i < n || j < m) {
+        if (i < n && j < m && a[i] === b[j]) { cierra(); i++; j++; }
+        else if (j < m && (i === n || L[i][j + 1] >= L[i + 1][j])) cb.push(b[j++]);
+        else ca.push(a[i++]);
+      }
+      cierra(); return true;
+    };
+    if (ex.t === 'spot') {
+      parseSpot(ex.s).filter(t => t.err).forEach(t => out.push({ ok: CCC.limpia(t.fix), mal: CCC.limpia(t.show), spot: true }));
+    } else if (['gap', 'type', 'dictado', 'fix', 'punct'].includes(ex.t) || (ex.t === 'mc' && given)) {
+      if (!given.trim() || !bien) return [];
+      const g1 = palabras(given), b1 = palabras(bien);
+      if (ex.t === 'mc' && (g1.length > 4 || b1.length > 4)) return [];
+      if (g1.length === 1 && b1.length === 1) out.push({ ok: CCC.limpia(bien), mal: CCC.limpia(given) });
+      else porPalabras(given, bien);
+    }
+    const vistos = new Set();
+    return out.filter(p => {
+      if (!p.ok || p.ok === p.mal || vistos.has(p.ok + '|' + p.mal)) return false;
+      if (!p.punt && !p.junto && !p.spot && !this.par(p) && CCC.dist(this.low(p.ok), this.low(p.mal)) > Math.max(2, Math.ceil(p.ok.length * 0.45))) return false;
+      vistos.add(p.ok + '|' + p.mal); return true;
+    }).slice(0, 3);
+  },
+
+  /** Parejas que se confunden muchísimo: explicación propia. */
+  PARES: {
+    'porque|por que': '<b>«Por qué»</b> (separado y con tilde) pregunta, también de forma indirecta: <i>¿Por qué vienes? · No sé por qué vino</i>. <b>«Porque»</b> (junto, sin tilde) responde o da la causa: <i>porque sí</i>.',
+    'porque|porque': '<b>«Por qué»</b> pregunta (<i>¿por qué?, no sé por qué</i>); <b>«porque»</b> da la causa (<i>porque llovía</i>); <b>«el porqué»</b> es un sustantivo (<i>el porqué de todo</i>).',
+    'a ver|haber': '<b>«A ver»</b> es «ver» con la preposición a: se puede cambiar por «vamos a ver» (<i>a ver si me llamas</i>). <b>«Haber»</b> es el verbo (<i>puede haber, debe haber</i>).',
+    'si no|sino': '<b>«Sino»</b> contrapone (<i>no es rojo, sino azul</i>) o es el destino. <b>«Si no»</b> es condición: «si» + «no» (<i>si no vienes, me voy</i>); entre medias cabe algo: <i>si tú no vienes</i>.',
+    'echo|hecho': '<b>«Echo»</b> es del verbo <i>echar</i> (te echo de menos), <b>sin h</b>. <b>«Hecho»</b> es del verbo <i>hacer</i> (lo he hecho), <b>con h</b> como hacer.',
+    'haber|a ver': '',
+    'hay|ahi|ay': '<b>«Hay»</b> es del verbo haber (<i>hay pan</i>); <b>«ahí»</b> es un lugar (<i>está ahí</i>); <b>«¡ay!»</b> es una queja.',
+    'halla|haya|aya': '<b>«Haya»</b> es del verbo haber (<i>que haya paz</i>); <b>«halla»</b> de hallar, encontrar (<i>se halla en casa</i>).',
+    'tambien|tan bien': '<b>«También»</b> = además. <b>«Tan bien»</b> = muy bien (<i>lo hizo tan bien…</i>).',
+    'demas|de mas': '<b>«Los demás»</b> = los otros. <b>«De más»</b> = de sobra (<i>me cobraron de más</i>).'
+  },
+  DIAC: {
+    que: 'qué', donde: 'dónde', como: 'cómo', cuando: 'cuándo', quien: 'quién', cual: 'cuál', cuanto: 'cuánto', adonde: 'adónde',
+    se: ['sé', '<b>«Sé»</b> con tilde es del verbo <i>saber</i> (yo sé) o <i>ser</i> (sé bueno); <b>«se»</b> sin tilde es el pronombre (<i>se fue, se lo di</i>).'],
+    tu: ['tú', '<b>«Tú»</b> con tilde es la persona (<i>tú vienes</i>); <b>«tu»</b> sin tilde acompaña a una cosa tuya (<i>tu casa</i>).'],
+    el: ['él', '<b>«Él»</b> con tilde es la persona (<i>él canta</i>); <b>«el»</b> es el artículo (<i>el perro</i>).'],
+    mi: ['mí', '<b>«Mí»</b> con tilde va tras preposición (<i>para mí, a mí</i>); <b>«mi»</b> acompaña a una cosa (<i>mi libro</i>) o es la nota musical.'],
+    si: ['sí', '<b>«Sí»</b> con tilde afirma (<i>sí, quiero</i>) o es pronombre (<i>volvió en sí</i>); <b>«si»</b> es condición (<i>si llueve</i>) o la nota.'],
+    te: ['té', '<b>«Té»</b> con tilde es la bebida; <b>«te»</b> es el pronombre (<i>te quiero</i>).'],
+    de: ['dé', '<b>«Dé»</b> con tilde es del verbo <i>dar</i> (<i>que me dé</i>); <b>«de»</b> es la preposición.'],
+    mas: ['más', '<b>«Más»</b> con tilde es cantidad (<i>quiero más</i>); <b>«mas»</b> sin tilde equivale a «pero» y casi no se usa.'],
+    aun: ['aún', '<b>«Aún»</b> con tilde = todavía (<i>aún no llega</i>); <b>«aun»</b> sin tilde = incluso (<i>aun así</i>).']
+  },
+  par(p) {
+    const a = this.sinTilde(CCC.limpia(p.ok)), b = this.sinTilde(CCC.limpia(p.mal));
+    for (const k in this.PARES) { const s = k.split('|'); if (this.PARES[k] && s.includes(a) && s.includes(b) && (a !== b || k === 'porque|porque')) return this.PARES[k]; }
+    if (a === b && this.DIAC[a] !== undefined) {
+      const d = this.DIAC[a];
+      if (typeof d === 'string') return `<b>«${d}»</b> lleva tilde cuando <b>pregunta o exclama</b>, también dentro de una frase (<i>no sé ${d} …, dime ${d} …</i>). Sin pregunta ni exclamación va sin tilde: <i>${a} …</i> como enlace.`;
+      return d[1];
+    }
+    return '';
+  },
+  /** Qué tipo de error es (letra cambiada, tilde, mayúscula, signo…). */
+  tipo(p) {
+    const ok = p.ok, mal = p.mal;
+    const pp = this.par(p); if (pp) return { k: 'par', txt: '', par: pp };
+    if (p.junto) return { k: 'junto', txt: `Es cuestión de <b>juntar o separar</b>${/[áéíóú]/i.test(ok) !== /[áéíóú]/i.test(mal) ? ' (y de la tilde)' : ''}: se escribe «${esc(ok)}».` };
+    if (p.punt || ok.replace(/[^\p{L}\p{N}\s]/gu, '') === mal.replace(/[^\p{L}\p{N}\s]/gu, '')) {
+      const so = ok.replace(/[\p{L}\p{N}\s]/gu, ''), sm = mal.replace(/[\p{L}\p{N}\s]/gu, '');
+      return { k: 'punt', so, sm, txt: !sm ? `Faltó el signo <b>${esc(so)}</b>.` : !so ? `Sobra el signo <b>${esc(sm)}</b>.` : `Va <b>${esc(so)}</b>, no <b>${esc(sm)}</b>.` };
+    }
+    if (this.low(ok) === this.low(mal)) return { k: 'may', txt: ok[0] !== mal[0] && ok[0] === ok[0].toUpperCase() ? 'Lleva <b>mayúscula</b> inicial.' : ok[0] !== mal[0] ? 'Va con <b>minúscula</b>.' : 'Revisa mayúsculas y minúsculas.' };
+    if (this.sinTilde(ok) === this.sinTilde(mal)) {
+      const tOk = /[áéíóú]/i.test(ok), tMal = /[áéíóú]/i.test(mal);
+      return { k: 'tilde', sub: !tMal ? 'falta' : !tOk ? 'sobra' : 'otra', txt: !tMal ? 'Te faltó la <b>tilde</b>.' : !tOk ? 'Le pusiste <b>tilde</b> y no lleva.' : 'La tilde va en <b>otra vocal</b>.' };
+    }
+    const a = this.low(ok), b = this.low(mal);
+    let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    const sa = a.slice(i, a.length - j), sb = b.slice(i, b.length - j);
+    const par = [this.sinTilde(sa), this.sinTilde(sb)].sort().join('/');
+    const fam = { 'b/v': 'bv', 'g/j': 'gj', '/h': 'h', 'll/y': 'lly', 'c/z': 'czs', 's/z': 'czs', 'c/s': 'czs', 's/x': 'x', 'c/cc': 'czs', 'r/rr': 'rr', 'm/n': 'mn', 'c/k': 'ckq', 'k/qu': 'ckq', 'c/qu': 'ckq', 'g/gu': 'gu', 'gu/gü': 'gu', 'i/y': 'lly' }[par] || '';
+    let txt = !sb ? `Te faltó la <b>${esc(sa)}</b>.` : !sa ? `Te sobró la <b>${esc(sb)}</b>.` : `Pusiste <b>${esc(sb)}</b> donde va <b>${esc(sa)}</b>.`;
+    let k1 = fam;
+    if (sa.length === sb.length && sa.length > 1 && !fam) {
+      const d = []; for (let q = 0; q < sa.length; q++) if (sa[q] !== sb[q]) d.push([sa[q], sb[q]]);
+      if (d.length > 1 && d.length < sa.length) {
+        txt = 'Cambiaste ' + d.map(([x, y]) => `<b>${esc(y)}</b> por <b>${esc(x)}</b>`).join(' y ') + '.';
+        const f1 = [d[0][0], d[0][1]].sort().join('/'); k1 = { 'b/v': 'bv', 'g/j': 'gj', 'c/z': 'czs', 's/z': 'czs', 'c/s': 'czs' }[f1] || '';
+      }
+    }
+    return { k: k1 || 'letra', sa, sb, txt };
+  },
+
+  /** Cómo se aplica la subregla a esta palabra concreta. */
+  aplica(word, inf) {
+    const r = inf.r, w = this.sinTilde(word), notas = [];
+    const toks = (r.match(/-?[a-zñáéíóúü]+-?/gi) || []).filter(t => /^-|-$/.test(t) && t.replace(/-/g, '').length >= 2);
+    for (const t of toks) {
+      const s = this.sinTilde(t.replace(/-/g, ''));
+      if (/-$/.test(t) && !/^-/.test(t) && w.startsWith(s)) { notas.push({ k: 'pre', t, html: `empieza por <b>${esc(t)}</b>: <b>${esc(word.slice(0, s.length))}</b>${esc(word.slice(s.length))}` }); break; }
+      if (/^-/.test(t) && !/-$/.test(t) && w.endsWith(s)) { notas.push({ k: 'suf', t, html: `termina en <b>${esc(t)}</b>: ${esc(word.slice(0, word.length - s.length))}<b>${esc(word.slice(-s.length))}</b>` }); break; }
+    }
+    if (/ante consonante/i.test(r) && inf.w) {
+      const k = inf.w.indexOf('{'); const full = fillGaps(inf.w); const letra = fillGaps(inf.w.slice(k, inf.w.indexOf('}') + 1)); const sig = full[k + letra.length];
+      if (sig) notas.push({ k: 'cons', html: `la <b>${esc(letra)}</b> va justo antes de «${esc(sig)}», que es consonante: ${this.resalta(inf.w)}` });
+    }
+    return notas[0] || null;
+  },
+
+  truco(p, tp, inf) {
+    const ok = p.ok;
+    if (tp.k === 'par') return '';
+    if (tp.k === 'punt') {
+      const s = (tp.so || '') + (tp.sm || '');
+      if (/[¿?¡!]/.test(s)) return 'En español los signos de pregunta y exclamación <b>se abren y se cierran</b>: ¿…? ¡…! El de apertura va justo donde empieza la pregunta, aunque no sea al inicio de la frase.';
+      if (tp.sm === '.' && !tp.so) return 'Los <b>títulos, encabezados, rótulos</b> y elementos sueltos (pies de foto, firmas) van <b>sin punto final</b>.';
+      if (tp.so === '.' && !tp.sm) return 'Toda oración completa se cierra con <b>punto</b>; después, mayúscula.';
+      if (/;/.test(s)) return 'El <b>punto y coma</b> separa ideas muy relacionadas que ya llevan comas, o va antes de «pero, aunque, sin embargo» en frases largas.';
+      if (/:/.test(s)) return 'Los <b>dos puntos</b> anuncian lo que viene: una enumeración, una cita o una explicación. En saludos de cartas también: <i>Querida Ana:</i>.';
+      if (/[«»"]/.test(s)) return 'Las <b>comillas</b> encierran citas textuales o palabras usadas con un sentido especial; el punto va <b>después</b> de cerrarlas: «…».';
+    }
+    if (tp.k === 'tilde') {
+      const a = Acento.analizar(ok); if (!a) return '';
+      if (a.silabas === 1) return 'Los monosílabos van <b>sin tilde</b>, salvo los diacríticos que distinguen dos palabras: tú/tu, él/el, sí/si, más/mas, té/te… Pregúntate si hay otra palabra igual con la que se pueda confundir.';
+      if (a.hiato) return `Pronúnciala despacio: ${Acento.marcar(ok)}. La <b>i</b> o la <b>u</b> suenan fuertes y se separan de la vocal de al lado: la tilde está ahí para «romper» el diptongo (dí-a, ba-úl, re-ír). Esta tilde gana siempre, aunque la regla general diga otra cosa.`;
+      if (a.clase === 'aguda') return 'Agudas: llevan tilde solo si acaban en <b>vocal, n o s</b>. Truco: «café, canción, compás» sí; «reloj, papel, feliz» no.';
+      if (a.clase === 'llana') return 'Llanas: justo <b>al revés</b> que las agudas. Si acaba en vocal, n o s, sin tilde (mesa, examen); si acaba en otra letra, con tilde (árbol, lápiz, fácil).';
+      return 'Esdrújulas y sobresdrújulas: <b>siempre</b> con tilde, sin mirar nada más. Si el golpe cae tres sílabas atrás o más, tilde y listo.';
+    }
+    if (inf) {
+      const r = inf.r, ap = this.aplica(ok, inf), g = this.indice().grupos.get(inf.key);
+      const ej = g ? g.words.filter(x => x.full !== this.low(ok)).slice(0, 3).map(x => this.resalta(x.w)).join(', ') : '';
+      if (/excep/i.test(r)) return `Es de las <b>rebeldes</b>: se sale de la regla. Apréndete su grupito entero${ej ? ` (${esc(ok)}, ${ej})` : ''}, que son pocas, y para todas las demás la regla general no te falla.`;
+      if (/ \/ /.test(r)) return `Aquí manda el <b>significado</b>: ${esc(r)}. Antes de escribirla pregúntate qué quieres decir.`;
+      if (ap && ap.k === 'pre') return `Fíjate solo en <b>cómo empieza</b>: con ${esc(ap.t)} la duda se resuelve sola${ej ? ` (${ej})` : ''}.`;
+      if (ap && ap.k === 'suf') return `Tapa el principio y mira <b>el final</b>: ${esc(ap.t)} decide la letra${ej ? ` (${ej})` : ''}.`;
+      if (ap && ap.k === 'cons') return 'Si después de la letra dudosa viene una <b>consonante</b> (bl, br…), es b. Dila despacio y escucha qué sigue.';
+      if (/familia|formas|verbos? /i.test(r)) return `Piensa en la <b>palabra de origen</b>: si la conoces bien escrita, toda su familia sigue igual. Pauta: ${esc(r)}.`;
+      if (/memoriz|sin regla|uso|etimol|intercalada/i.test(r)) return 'Esta <b>no tiene pauta</b> que la salve: hay que fijarla con la vista. Escríbela tres veces mirándola y luego de memoria (lo tienes en «✍️ Copiar, tapar y comparar» del Cuaderno de errores).';
+    }
+    return {
+      bv: 'La b y la v <b>suenan igual</b>: no te fíes del oído. Busca una pauta (br, bl, -aba, -bilidad, bi-…) o una palabra de la familia que sepas escribir.',
+      gj: 'Ante a, o, u no hay duda; ante <b>e, i</b> sí. Busca la familia: si en ella aparece j ante a, o, u (caja → cajero), se conserva la j.',
+      h: 'La <b>h no suena</b>, así que el oído no ayuda. Busca la familia (hacer → hecho, hielo → helado) o la pauta: hue-, hie-, hum-, hidr-…',
+      lly: 'Hoy ll e y suenan igual casi en todas partes. Fíjate en las pautas: -illo/-illa con ll; -yec-, -yer- y los verbos sin ll ni y (oyó, cayó) con y.',
+      czs: '<b>z</b> ante a, o, u; <b>c</b> ante e, i. La z se vuelve c cuando le sigue e o i: lápiz → lápices, cazar → cacé.',
+      x: 'La x suena «ks». Ex- delante de pl, pr casi siempre va con x (explicar, expresar); si dudas, pronuncia despacio: «ek-sa-men».',
+      rr: 'Entre vocales, si suena fuerte, <b>rr</b>; al principio de palabra o tras l, n, s, una sola r aunque suene fuerte (rosa, honra).',
+      mn: 'Antes de <b>b y p</b> siempre <b>m</b> (campo, ambos); antes de v, <b>n</b> (envío, invierno).',
+      may: 'Mayúscula al empezar, tras punto y en nombres propios. Días, meses, estaciones e idiomas van en <b>minúscula</b>.',
+      punt: 'Lee la frase en voz alta: las pausas ayudan, pero <b>nunca</b> va coma entre el sujeto y su verbo.',
+      junto: 'Prueba a meter otra palabra en medio o a cambiar el orden: si se puede, van separadas (a ver / haber, sino / si no).'
+    }[tp.k] || '';
+  },
+
+  pasos(ok) {
+    const a = Acento.analizar(ok); if (!a || a.silabas < 2) return '';
+    const golpe = { aguda: 'la última sílaba', llana: 'la penúltima sílaba', esdrújula: 'la antepenúltima', sobresdrújula: 'antes de la antepenúltima' }[a.clase];
+    const dec = a.hiato ? 'hay <b>hiato</b> con vocal cerrada tónica → tilde siempre' : a.clase === 'aguda' ? (a.debe ? 'aguda terminada en vocal, n o s → <b>tilde</b>' : 'aguda sin terminar en vocal, n o s → <b>sin tilde</b>') : a.clase === 'llana' ? (a.debe ? 'llana que no termina en vocal, n o s → <b>tilde</b>' : 'llana terminada en vocal, n o s → <b>sin tilde</b>') : 'esdrújula → <b>tilde siempre</b>';
+    return `<ol class="te-pasos"><li>Dila en voz alta y busca el golpe de voz: <span class="big">${Acento.marcar(ok)}</span></li><li>El golpe cae en ${golpe}: es <b>${a.clase}</b>.</li><li>Termina ${Acento.terminacion(a)}.</li><li>Decisión: ${dec}.</li><li>Resultado: <b class="big">${esc(ok)}</b></li></ol>`;
+  },
+
+  /** Tarjetas personalizadas para este fallo. */
+  tarjetas(ex, r) {
+    const cards = [];
+    const pares = this.pares(ex, r);
+    // Ejercicios de tilde generados (¿aguda o llana?, ¿por qué lleva tilde?)
+    if (!pares.length && ex.gen === 'acento' && ex.word) {
+      const a = Acento.analizar(ex.word);
+      if (a) {
+        cards.push({ k: 'error', label: '🎯 Tu error', html: `${r.given ? `Elegiste <s class="mal">${esc(r.given)}</s>. ` : ''}${Acento.explicar(ex.word, a)}` });
+        const p = this.pasos(ex.word); if (p) cards.push({ k: 'pasos', label: '🗂️ Paso a paso con esta palabra', html: p });
+        const t = this.truco({ ok: ex.word, mal: '' }, { k: 'tilde' }); if (t) cards.push({ k: 'truco', label: '💡 Truco para tu caso', html: t });
+      }
+      return cards;
+    }
+    if (!pares.length) return cards;
+    const filas = [], reglas = [], familias = [], trucos = [], pasos = [];
+    pares.forEach(p => {
+      const tp = this.tipo(p); const inf = (tp.k !== 'punt' && tp.k !== 'junto') ? this.info(p.ok, ex) : null;
+      const word = p.spot ? `La palabra con error era <s class="mal">${esc(p.mal)}</s> → <b>${CCC.marca(p.ok, p.mal)}</b>.` : `Escribiste <s class="mal">${esc(p.mal)}</s> → va <b>${p.punt || p.junto ? esc(p.ok) : CCC.marca(p.ok, p.mal)}</b>.`;
+      const otra = !p.spot && this.indice().idx.get(this.low(p.mal));
+      filas.push(`<li>${word} ${tp.txt}${tp.par ? `<div class="te-par">${tp.par}</div>` : ''}${otra && otra.key !== (inf && inf.key) ? ` <span class="small">Ojo: «${esc(p.mal)}» también existe, pero es otra palabra (${esc(otra.r)}).</span>` : ''}</li>`);
+      if (tp.k === 'tilde') { const ps = this.pasos(p.ok); if (ps) pasos.push(ps); }
+      if (inf) {
+        const ap = this.aplica(p.ok, inf); const g = this.indice().grupos.get(inf.key);
+        const base = g && g.base && this.indice().grupos.get(g.base);
+        reglas.push(`<p><b>${esc(p.ok)}</b> sigue la pauta <b>«${esc(inf.r)}»</b>${ap ? `: ${ap.html}` : ''}.</p>${base ? `<p class="small">Es una excepción a la pauta general «${esc(base.r)}» (${base.words.slice(0, 4).map(x => this.resalta(x.w)).join(', ')}…).</p>` : ''}`);
+        const otras = g ? g.words.filter(x => x.full !== this.low(p.ok)).slice(0, 8) : [];
+        if (otras.length) familias.push(`<p>Con la misma pauta que <b>${esc(p.ok)}</b> (${esc(inf.r)}):</p><p class="te-pal">${otras.map(x => `<span>${this.resalta(x.w)}</span>`).join('')}</p>`);
+      } else if (tp.k === 'tilde') {
+        const a = Acento.analizar(p.ok); if (a && a.silabas > 1) reglas.push(`<p>${Acento.explicar(p.ok, a)}</p>`);
+      }
+      const t = this.truco(p, tp, inf); if (t && !trucos.includes(t)) trucos.push(t);
+    });
+    cards.push({ k: 'error', label: '🎯 Tu error', html: `<ul class="te-lista">${filas.join('')}</ul>` });
+    if (reglas.length) cards.push({ k: 'regla', label: '📘 La regla en esta palabra', html: reglas.join('') });
+    if (pasos.length) cards.push({ k: 'pasos', label: '🗂️ Paso a paso', html: pasos.join('') });
+    if (familias.length) cards.push({ k: 'familia', label: '🧩 Otras con la misma regla', html: familias.join('') });
+    if (trucos.length) cards.push({ k: 'truco', label: '💡 Truco para tu caso', html: trucos.map(t => `<p>${t}</p>`).join('') });
+    return cards;
+  },
+
+  /** HTML del bloque bajo la explicación de la pregunta. */
+  bloque(ex, r, lec) {
+    let cards = []; try { cards = this.tarjetas(ex, r); } catch (e) { cards = []; }
+    this._cards = cards;
+    const general = lec ? '<button class="btn ghost small" data-te="gen">📖 Explicación general de la lección</button>' : '';
+    if (!cards.length) return lec ? `<div class="alt"><span class="muted">¿No terminas de entenderlo? Míralo de otra forma:</span> ${altFacetButtons(lec)} <button class="btn ghost small" data-open="1">📖 Abrir lección</button><div class="altbox"></div></div>` : '';
+    const [primera, ...resto] = cards;
+    return `<div class="alt te"><div class="te-card">${primera.html}</div>
+      <div class="te-btns"><span class="muted small">Entiéndelo con esta misma pregunta:</span> ${resto.map(c => `<button class="btn ghost small" data-te="${c.k}">${c.label}</button>`).join(' ')} ${general}</div>
+      <div class="altbox"></div></div>`;
+  },
+  /** Botones del bloque. */
+  enlazar(fb, lec) {
+    const box = $('.alt.te .altbox', fb); if (!box) return;
+    $$('[data-te]', fb).forEach(b => b.onclick = () => {
+      $$('[data-te]', fb).forEach(x => x.classList.toggle('on', x === b));
+      if (b.dataset.te === 'gen') {
+        box.innerHTML = `<div class="facet"><p class="small muted">Las explicaciones generales de «${esc(lec.titulo)}»:</p>${altFacetButtons(lec)} <button class="btn ghost small" data-open="1">📖 Abrir lección</button><div class="altbox2"></div></div>`;
+        $$('[data-f]', box).forEach(f => f.onclick = () => { $('.altbox2', box).innerHTML = `<div class="facet">${lec.explicaciones[f.dataset.f]}</div>`; markFacet(lec.id, f.dataset.f); });
+        const ob = $('[data-open]', box); if (ob) ob.onclick = () => App.modalLesson(lec.id);
+        return;
+      }
+      const c = this._cards.find(x => x.k === b.dataset.te); if (c) box.innerHTML = `<div class="facet te-card">${c.html}</div>`;
+    });
   }
 };
 </script>

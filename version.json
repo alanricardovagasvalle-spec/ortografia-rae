@@ -1,12 +1,12 @@
 {
-  "html": 11,
+  "html": 12,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "9966fe8261cbd8c82aee5e5abdae8c84f6fe9d40c26982b62278e36bb9569ca8",
+  "sha256": "17f3d0938c4b70961a594e8f85f5b818d7ba45419c346528046437a90dc11e5d",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Nuevo: «¿Qué tan seguro estás?» y botón para saltar dictados cuando no puedes escuchar",
+  "notas": "Nuevo: al fallar, explicaciones hechas para tu error y esa palabra (no la regla general)",
   "fecha": "2026-12-18"
 }
