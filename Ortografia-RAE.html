@@ -24830,7 +24830,7 @@ const Avisos = {
   /** Cola de avisos de los próximos 14 días. */
   plan() {
     const c = avCfg(), out = [], t = today(), meta = S.profile.meta || 20, now = Date.now();
-    const last = Racha.ultimoVivo(); const hp = this.horaPrincipal().min; const N = this.st();
+    const last = Racha.ultimoVivo(); const hp0 = this.horaPrincipal().min; const N = this.st();
     const s = streak(); const doneHoy = Diccio.hayMeta();
     const recientes = N.hist.slice(-20).map(h => ({ cat: h.cat, tpl: h.tpl, at: h.at }));
     const ajusta = m => { let g = 0; while (enSilencio(m) && g++ < 96) m -= 15; return m; };
@@ -24838,6 +24838,7 @@ const Avisos = {
     let reto = c.reto ? this.elegirReto() : null; let semanal = false;
     for (let k = 0; k < 14; k++) {
       const D = addDays(t, k); const base = parseD(D).getTime();
+      const hp = typeof this.horaDia === 'function' ? this.horaDia(D, hp0) : hp0;   // hora aprendida para ese día de la semana (avisos-gen.js)
       const at = m => base + m * 60000;
       if (k > 0) out.push({ id: D + ':tick0', at: at(5), d: D, k: 'tick' });
       if (c.semanal && !semanal && parseD(D).getDay() === 0 && S.log.length > 20) {
@@ -24920,10 +24921,10 @@ const Avisos = {
   },
   ajustesHTML() {
     const c = avCfg(); const hp = this.horaPrincipal(); const N = this.st();
-    const top = Object.entries(N.st).filter(([k, s]) => !k.startsWith('t:') && s.n >= 2).map(([k, s]) => [k, Math.round(100 * s.r / s.n), s.n]).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    const nombres = { leccion: 'lección del día', racha: 'racha', repaso: 'repasos', error: 'tus errores', curioso: 'datos curiosos', humor: 'humor', progreso: 'progreso', reto: 'retos', rescate: 'rescate', vuelve: 'regreso' };
+    const top = Object.entries(N.st).filter(([k, s]) => !k.startsWith('t:') && !k.startsWith('p:') && s.n >= 2).map(([k, s]) => [k, Math.round(100 * s.r / s.n), s.n]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const nombres = { 'mio-error': 'tu error más repetido', 'mio-olvido': 'preguntas por olvidarse', 'mio-logro': 'tus avances', 'mio-flojo': 'datos del tema que te cuesta', 'mio-serie': 'historias de Don Diccio', 'mio-fecha': 'fechas especiales', leccion: 'lección del día', racha: 'racha', repaso: 'repasos', error: 'tus errores', curioso: 'datos curiosos', humor: 'humor', progreso: 'progreso', reto: 'retos', rescate: 'rescate', vuelve: 'regreso' };
     return `<div class="card" id="av-card"><div class="av-head">${diccioSVG('tranq', 64)}<div><h3>🔔 Don Diccio: avisos, ícono y widget</h3>
-      <p class="small muted">Hora de tus avisos: <b>${min2hm(hp.min)}</b> ${hp.aprendida ? `(aprendida de tus últimos ${hp.muestras} días de práctica)` : '(tu hora de estudio)'}.</p></div></div>
+      <p class="small muted">Hora de tus avisos: <b>${min2hm(hp.min)}</b> ${hp.aprendida ? `(aprendida de tus últimos ${hp.muestras} días de práctica)` : '(tu hora de estudio)'}.${typeof AvisoGen !== 'undefined' ? AvisoGen.horasTexto() : ''}</p></div></div>
       <div class="form">
         <label>Estilo de recordatorios <select id="av-estilo">
           <option value="suave" ${c.estilo === 'suave' ? 'selected' : ''}>Suave · 1 aviso al día</option>
@@ -25684,6 +25685,7 @@ const AvisoGen = {
     if (at - ultimoQuiz > 20 * 3600000 && this.olvido(true)) out.push('mio-olvido');
     if (d.logro || d.semana) out.push('mio-logro');
     if (d.flojo) out.push('mio-flojo');
+    if (this.serie(at, rec)) out.push('mio-serie');
     return out;
   },
   /** Una pregunta a punto de olvidarse que se pueda responder desde la notificación. */
@@ -25708,7 +25710,7 @@ const AvisoGen = {
       const r = /\s/.test(e.ok) ? null : this.reglaDe(e.ok.replace(/[.,;:¿?¡!«»]/g, ''));
       if (r) regla = this.fmt(this.pieza('re', rec, ids), r);
       else { const ex = C.ex[e.id]; const exp = ex && ex.exp ? cortar(ex.exp, 140) : ''; if (exp) regla = this.fmt(this.pieza('rx', rec, ids), { exp: /[.!?…]$/.test(exp) ? exp : exp + '.' }); }
-      b = this.unir([sal, this.fmt(gancho, o), regla, this.pieza('ce', rec, ids)]);
+      b = this.unir([sal, this.fmt(gancho, o), regla, this.cierre(rec, ids, 'ce')]);
     } else if (cat === 'mio-olvido') {
       const r = this.olvido(false); if (!r) return null;
       t = this.pieza('to', rec, ids);
@@ -25718,12 +25720,17 @@ const AvisoGen = {
       let partes;
       if (d.logro) { Object.assign(o, { tema: this.titulo(d.logro.u), a: d.logro.a, b: d.logro.b, d: d.logro.d }); t = this.pieza('tl', rec, ids); partes = [sal, this.pieza('gl', rec, ids)]; }
       else { Object.assign(o, d.semana); t = this.pieza('tw', rec, ids); partes = [sal, this.pieza('gw', rec, ids)]; }
-      b = this.unir(partes.concat([this.pieza('ml', rec, ids), this.pieza('ci', rec, ids)]));
+      b = this.unir(partes.concat([this.pieza('ml', rec, ids), this.cierre(rec, ids, 'ci')]));
     } else if (cat === 'mio-flojo') {
       Object.assign(o, { tema: this.titulo(d.flojo.u), acc: d.flojo.acc });
       t = this.pieza('tf', rec, ids);
       const cur = d.flojo.curios[parseInt(hash(D + 'flojo'), 36) % d.flojo.curios.length];
-      b = this.unir([sal, this.pieza('gf', rec, ids), cur, this.pieza('ci', rec, ids)]);
+      b = this.unir([sal, this.pieza('gf', rec, ids), cur, this.cierre(rec, ids, 'ci')]);
+    } else if (cat === 'mio-serie') {
+      const x = this.serie(at, rec); if (!x) return null;
+      const [txt, sigue] = x.s.eps[x.ep - 1]; const n = x.s.eps.length;
+      return { cat, tpl: 'S:' + x.s.id + '.' + x.ep, t: '📜 ' + x.s.titulo + ' (' + x.ep + '/' + n + ')',
+        b: this.unir([this.fmt(sal, o), txt]) + (sigue ? '\nEn el próximo capítulo: ' + sigue : '\nFin de la historia. ¿Te la sabías? 😉') };
     } else return null;
     const msg = { cat, tpl: 'K:' + ids.join('.'), t: this.fmt(t, o), b: this.fmt(b, o) };
     if (quiz) msg.quiz = quiz;
@@ -25738,6 +25745,88 @@ const AvisoGen = {
     const ids = []; const linea = this.fmt(this.pieza('rp', rec, ids), r);
     return Object.assign({}, m, { b: m.b + '\n' + linea });
   }
+};
+
+/* ---------- Hora aprendida por día de la semana, series, tonos y fechas especiales ---------- */
+Object.assign(AvisoGen, {
+  /** Minuto del día en que sueles empezar a practicar, para cada día de la semana (últimas 8 semanas, mín. 3 días). */
+  _horas: null,
+  horasSemana() {
+    if (this._horas && Date.now() - this._horas.t < 60000) return this._horas.h;
+    const lim = Date.now() - 56 * 86400000, first = {};
+    S.log.forEach(r => { if (r[0] < lim || r[8] === 'notif') return; const k = dkey(new Date(r[0])); if (!first[k] || r[0] < first[k]) first[k] = r[0]; });
+    const por = [[], [], [], [], [], [], []];
+    Object.values(first).forEach(ts => { const d = new Date(ts); por[d.getDay()].push(d.getHours() * 60 + d.getMinutes()); });
+    const h = por.map(l => { if (l.length < 3) return null; l.sort((a, b) => a - b); const m = Math.round(l[Math.floor(l.length / 2)] / 15) * 15; return enSilencio(m) ? null : m; });
+    this._horas = { t: Date.now(), h }; return h;
+  },
+
+  /** Texto para Ajustes con las horas aprendidas por día. */
+  horasTexto() {
+    if (!avCfg().auto) return '';
+    const h = this.horasSemana(), n = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+    const l = [1, 2, 3, 4, 5, 6, 0].filter(i => h[i] != null).map(i => n[i] + ' ' + min2hm(h[i]));
+    return l.length ? ' Por día: ' + l.join(' · ') + '.' : '';
+  },
+
+  /* Historias de Don Diccio: un capítulo cada ~2 días, en orden; avanza cuando el aviso se muestra. */
+  SERIES: [
+    { id: 'enie', titulo: 'La historia de la ñ', eps: [
+      ['En la Edad Media, los copistas escribían a mano y el pergamino era carísimo. Para ahorrar espacio, cuando una letra iba repetida escribían solo una y le ponían una rayita encima.', 'qué letra doble se escondía bajo esa rayita.'],
+      ['Esa letra doble era la nn: «anno» se abreviaba con una sola n y una rayita encima, la virgulilla. Con el tiempo, aquella abreviatura se convirtió en una letra propia: la ñ de «año».', 'el día en que la ñ estuvo en peligro.'],
+      ['En 1991, la Comunidad Europea cuestionó la norma española que obligaba a incluir la ñ en los teclados que se vendían en España. Hubo una gran polémica, escritores y académicos salieron en su defensa, y la ñ se quedó.', 'quién más usa la ñ.'],
+      ['Hoy la ñ es casi un símbolo del español: está en «España» y en «español». Pero no es solo nuestra: también la usan el gallego, el asturiano, el guaraní, el quechua y el aimara.', '']] },
+    { id: 'escoba', titulo: 'La gran limpieza de la ortografía', eps: [
+      ['Hace casi tres siglos se escribía «philosophía», «theatro» y «christiano»: el español copiaba letras del griego y del latín que ya no se pronunciaban así.', 'el año en que la Academia pasó la escoba.'],
+      ['En 1754, la Real Academia Española simplificó esas grafías: ph pasó a f, th a t, y la ch con sonido /k/ a c o qu. Así nacieron «filosofía», «teatro» y «cristiano».', 'dos letras que dejaron de serlo.'],
+      ['La ch y la ll se contaron como letras del abecedario durante mucho tiempo. La Ortografía de 2010 dejó de considerarlas letras: son dígrafos, es decir, combinaciones de dos letras. Por eso el abecedario tiene hoy 27 letras.', 'el nombre nuevo de una letra.'],
+      ['También en 2010 se recomendó un solo nombre para cada letra: la y se llama «ye» (mejor que «i griega»), la b es «be» y la v es «uve». ¿Y la h muda o la b y la v? Siguen ahí, porque la ortografía también respeta el origen y el uso de las palabras.', '']] },
+    { id: 'signos', titulo: 'Los signos que solo tiene el español', eps: [
+      ['El español es casi la única lengua que abre las preguntas y las exclamaciones con un signo: ¿ y ¡. ¿Alguna vez te preguntaste de dónde salieron?', 'el año en que nacieron.'],
+      ['La Real Academia Española propuso los signos de apertura en 1754, en la segunda edición de su Ortografía. Al principio se pensaron para las preguntas largas, en las que el lector no sabía desde el inicio que venía una pregunta.', 'cuánto tardaron en imponerse.'],
+      ['Tardaron décadas en usarse de forma general. Hoy son obligatorios: escribir solo el signo de cierre, como en inglés, es una falta de ortografía.', 'dónde se abren exactamente.'],
+      ['El signo de apertura va donde empieza la pregunta, que no siempre es el principio de la oración: «Si llueve, ¿vienes igual?». Y se pueden combinar: «¡¿Qué dices?!».', '']] }
+  ],
+  /** Capítulo que toca: el siguiente de la primera serie sin terminar, si el último capítulo salió hace más de ~40 h. */
+  serie(at, rec) {
+    const N = Avisos.st(); N.series = N.series || {};
+    const ver = arr => arr.forEach(h => { const m = /^S:(\w+)\.(\d+)$/.exec(h.tpl || ''); if (m) N.series[m[1]] = Math.max(N.series[m[1]] || 0, +m[2]); });
+    ver(N.hist);
+    const plan = {}; let ultimo = 0;
+    N.hist.concat(rec).forEach(h => { const m = /^S:(\w+)\.(\d+)$/.exec(h.tpl || ''); if (m) { ultimo = Math.max(ultimo, h.at || 0); if (rec.indexOf(h) >= 0) plan[m[1]] = Math.max(plan[m[1]] || 0, +m[2]); } });
+    if (at - ultimo < 40 * 3600000) return null;
+    for (const s of this.SERIES) { const vistos = Math.max(N.series[s.id] || 0, plan[s.id] || 0); if (vistos < s.eps.length) return { s, ep: vistos + 1 }; }
+    return null;
+  },
+
+  /** Fechas especiales del día D (Día del Idioma, año nuevo, meses con Don Diccio). */
+  fecha(D, c) {
+    const md = D.slice(5); const nom = c.nombre ? ', ' + c.nombre : '';
+    if (md === '04-23') return { t: '🎉 ¡Feliz Día del Idioma Español!', b: `Hoy se celebra el español, la lengua materna de casi 500 millones de personas. Y tú la escribes cada día un poco mejor${nom}. ¿Lo festejamos con unos ejercicios?` };
+    if (md === '01-01') return { t: '🎆 Un año nuevo de ortografía', b: `Feliz año${nom}. Don Diccio estrena cuaderno: ¿empezamos el año con una racha nueva?` };
+    const ini = Object.keys(S.days || {}).filter(k => S.days[k].n > 0).sort()[0];
+    if (ini && ini.slice(8) === D.slice(8) && D > ini) {
+      const meses = (+D.slice(0, 4) - +ini.slice(0, 4)) * 12 + (+D.slice(5, 7) - +ini.slice(5, 7));
+      if (meses >= 1) { const total = (S.log || []).length; return { t: `🎂 Hoy cumples ${meses === 12 ? 'un año' : meses + (meses === 1 ? ' mes' : ' meses')} con Don Diccio`, b: `Llevas ${total} ejercicios resueltos desde que empezamos${nom}. Gracias por la constancia. ¿Celebramos con una práctica cortita?` }; }
+    }
+    return null;
+  },
+
+  /** Cierre con un tono que rota (neutro, bromista, profe, cómplice); el bandido aprende cuál te funciona. */
+  cierre(rec, ids, base) {
+    const tono = this.pieza('tn', rec, ids);
+    return this.pieza(tono === 'n' ? base : 'c' + tono, rec, ids);
+  }
+});
+Object.assign(AvisoGen.P, {
+  tn: ['n', 'b', 'p', 'c'],
+  cb: ['Si no practicas, la tilde se pone celosa 😏', 'Prometo no corregirte delante de nadie 🤫', 'Don Diccio ya se puso los lentes de las ocasiones especiales 👓', 'Hasta la h, que es muda, te está llamando.'],
+  cp: ['Repasar justo antes de olvidar es lo que fija la memoria.', 'Diez minutos de práctica valen más que una hora de lectura.', 'En ortografía, la constancia le gana al talento.', 'Un ejercicio bien hecho hoy es un error menos mañana.'],
+  cc: ['Tú y yo sabemos que puedes 😉', 'Aquí te espero, sin prisa.', 'Hagámoslo juntos: tú escribes y yo aplaudo.', 'Cuando quieras, aquí estoy.']
+});
+Avisos.horaDia = function (D, hp0) {
+  if (!avCfg().auto) return hp0;
+  const h = AvisoGen.horasSemana()[parseD(D).getDay()]; return h != null ? h : hp0;
 };
 
 /* ---------- Enganche con Avisos (avisos.js) ---------- */
@@ -25755,6 +25844,10 @@ const AvisoGen = {
         const N = Avisos.st(); extra.forEach(k => { if (!N.st[k]) N.st[k] = { n: 2, r: 1.2, u: 0 }; });
         if (extra.indexOf('mio-error') >= 0) cats = cats.filter(k => k !== 'error');
       } catch (e) { extra = []; }
+    }
+    if (normal || vuelve) {
+      const D = dkey(new Date(at));
+      if (!rec.some(r => r.cat === 'mio-fecha' && dkey(new Date(r.at)) === D)) { const f = AvisoGen.fecha(D, c); if (f) return Object.assign({ cat: 'mio-fecha', tpl: 'F:' + D.slice(5) }, f); }
     }
     const m = elegir0(cats.concat(extra), c, at, rec); if (!m) return m;
     if (String(m.cat).startsWith('mio-')) {

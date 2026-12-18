@@ -1,12 +1,12 @@
 {
-  "html": 19,
+  "html": 20,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "7365159d497ecc0ff396ee5475d7275f9908d3d3013cfba0f9e42a5d7bb454f6",
+  "sha256": "55b370a70a74996d4d493fa09d1db9e47b6e714229cc56240fe23180817872fa",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Avisos nuevos: se arman con tus errores, tus avances y preguntas por olvidarse, y cada uno enseña una regla",
+  "notas": "Avisos: hora aprendida por día de la semana, historias de Don Diccio por capítulos, tonos que rotan y fechas especiales",
   "fecha": "2026-12-18"
 }
