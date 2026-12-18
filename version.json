@@ -1,12 +1,12 @@
 {
-  "html": 16,
+  "html": 17,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "16e4ad48e3d8cfdfcaaa791ed9eb52817ee6752954dc1f92783eea7604b0f875",
+  "sha256": "4e49a1892d1fc9e422f394515c91975283358af52e9aadf771ac269404d77d54",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "En «encuentra el error», si marcas una palabra bien escrita, ahora te lo dice",
+  "notas": "Nuevo: en «Clasifica» y «Relaciona», cada elemento que fallas trae su explicación",
   "fecha": "2026-12-18"
 }
