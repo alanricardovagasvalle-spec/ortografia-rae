@@ -1,12 +1,12 @@
 {
-  "html": 5,
+  "html": 6,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "fdaa1febab18a1a1fe73b27ef46527bca5a325190d6e0278bd4d61a6e4c5a2a8",
+  "sha256": "fa2c109d907234702929506a94808f33ebd7403b886113533707d7de8d9c3e88",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Nuevo botón «Probar avisos ahora» en Ajustes",
+  "notas": "Ajustes más limpios: se quitan los botones de prueba de avisos",
   "fecha": "2026-12-18"
 }
