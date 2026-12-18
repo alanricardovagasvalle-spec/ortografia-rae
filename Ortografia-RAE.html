@@ -240,9 +240,17 @@ ul.gexp{margin:6px 0 0 18px;padding:0}ul.gexp li{margin:3px 0}
 .chip{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:.85rem;margin-top:4px}
 #av-card .form{display:block}
 #av-card .form label{display:flex !important;flex-direction:row !important;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;text-align:left;margin:8px 0}
-#av-card .form input[type=time],#av-card .form select{width:auto}
+#av-card .form input[type=time]{width:auto}
+#av-card .form select{width:100%;max-width:100%;min-width:0}
+#av-card,#av-card *{max-width:100%;box-sizing:border-box}
 #av-card .form input[type=checkbox]{width:18px;height:18px;flex:none}
 #av-card>.row{align-items:center}#av-card h3{margin:0 0 4px}
+/* Ningún selector puede ser más ancho que la pantalla (nombres de unidad largos) */
+select{max-width:100%;min-width:0;text-overflow:ellipsis}
+.row.wrap>select{flex:1 1 220px}
+.row.wrap{max-width:100%;min-width:0}
+#av-card .form label:has(input[type=checkbox]){flex-wrap:nowrap;align-items:flex-start}
+#av-card .form label:has(input[type=checkbox]) input{margin-top:3px}
 </style>
 </head>
 <body>
@@ -18246,9 +18254,9 @@ const Avisos = {
       <p class="small muted">Hora de tus avisos: <b>${min2hm(hp.min)}</b> ${hp.aprendida ? `(aprendida de tus últimos ${hp.muestras} días de práctica)` : '(tu hora de estudio)'}.</p></div></div>
       <div class="form">
         <label>Estilo de recordatorios <select id="av-estilo">
-          <option value="suave" ${c.estilo === 'suave' ? 'selected' : ''}>Suave — 1 aviso al día</option>
-          <option value="normal" ${c.estilo === 'normal' ? 'selected' : ''}>Normal — 1 aviso + rescate de racha (recomendado)</option>
-          <option value="insistente" ${c.estilo === 'insistente' ? 'selected' : ''}>Insistente — 2 avisos + rescate de racha</option></select></label>
+          <option value="suave" ${c.estilo === 'suave' ? 'selected' : ''}>Suave · 1 aviso al día</option>
+          <option value="normal" ${c.estilo === 'normal' ? 'selected' : ''}>Normal · aviso + rescate (recomendado)</option>
+          <option value="insistente" ${c.estilo === 'insistente' ? 'selected' : ''}>Insistente · 2 avisos + rescate</option></select></label>
         <label><input type="checkbox" id="av-auto" ${c.auto ? 'checked' : ''}> Aprender mi hora (avisar a la hora en que suelo practicar)</label>
         <label>Rescate de racha a las <input type="time" id="av-rescate" value="${esc(c.rescate)}"></label>
         <label>Horas de silencio: de <input type="time" id="av-sd" value="${esc(c.silDesde)}"> a <input type="time" id="av-sh" value="${esc(c.silHasta)}"></label>

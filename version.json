@@ -1,12 +1,12 @@
 {
-  "html": 6,
+  "html": 7,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "fa2c109d907234702929506a94808f33ebd7403b886113533707d7de8d9c3e88",
+  "sha256": "b573d7d99e512935e1ec392130e1510912602fe5846a176eca11c0a27f11978a",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Ajustes más limpios: se quitan los botones de prueba de avisos",
+  "notas": "Arreglo: en el celular la pantalla ya no se desplaza hacia los lados",
   "fecha": "2026-12-18"
 }
