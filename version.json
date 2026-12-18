@@ -1,12 +1,12 @@
 {
-  "html": 1,
+  "html": 2,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "17800ad0b2d136ea787e21aad70e563593fac0d75502c3106c7c45bdd95c15a6",
+  "sha256": "632eff2140b3bf6db788c9181c7428e2adf1bd71cd675baf7344769956781232",
   "htmlMinApk": 6,
   "apk": 6,
   "apkName": "1.5",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "480f38f6d737116b3e9688085c1ec5d2f83124c720ca66e48c1dfc981c2f5f84",
-  "notas": "Primera versión publicada: actualización automática, refuerzo guiado y control de ritmo",
+  "notas": "Nueva sección en «Cómo funciona»: ritmo, refuerzo y actualizaciones",
   "fecha": "2026-12-18"
 }
