@@ -263,6 +263,24 @@ select{max-width:100%;min-width:0;text-overflow:ellipsis}
   table.capas td .btn{margin-top:6px}
 }
 #av-card .av-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+/* ===== Copiar, tapar y comparar ===== */
+.ccc{text-align:center}
+.ccc-word{font-family:Georgia,"Times New Roman",serif;font-size:2.4rem;letter-spacing:.06em;margin:14px 0;word-break:break-word}
+.ccc-word.sm{font-size:1.6rem;margin:4px 0}
+.ccc-word.tapada{color:var(--muted)}
+.ccc-word mark{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:0 3px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.ccc .answer{text-align:center;font-size:1.4rem;max-width:360px;margin:0 auto}
+.ccc-pasos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.ccc-pasos span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.ccc-pasos span.on{border-color:var(--acc);color:var(--acc);font-weight:bold}
+.ccc-pasos span.ok{color:var(--ok);border-color:var(--ok)}
+.ccc-res{font-size:1.25rem;font-weight:bold;margin:6px 0 10px}.ccc-res.ok{color:var(--ok)}.ccc-res.mal{color:var(--bad)}
+.ccc-comp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.chip.okc{border-color:var(--ok);color:var(--ok)}.chip.badc{border-color:var(--warn);color:var(--warn)}
+.shake{animation:dcShake .35s}
+@keyframes dcShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+@media (max-width:640px){.ccc-word{font-size:2rem}.ccc-comp{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -17400,7 +17418,8 @@ const Views = {
     const byU = {}; open.forEach(([id, e]) => byU[e.u] = (byU[e.u] || 0) + 1);
     main.innerHTML = `<h1>📕 Cuaderno de errores</h1>
       <p class="muted">Aquí se guarda todo lo que fallas. Un error se da por <b>resuelto</b> cuando lo aciertas 3 veces seguidas. Repasar tus propios errores es de lo más eficaz que existe.</p>
-      ${open.length ? `<div class="card"><div class="row gap wrap"><button class="btn primary" id="er-all">Practicar mis ${Math.min(open.length, 25)} errores más frecuentes</button></div>
+      ${open.length ? `<div class="card"><div class="row gap wrap"><button class="btn primary" id="er-all">Practicar mis ${Math.min(open.length, 25)} errores más frecuentes</button>${CCC.lista().length ? '<button class="btn" id="er-ccc">✍️ Copiar, tapar y comparar</button>' : ''}</div>
+        ${CCC.lista().length ? '<p class="small muted">✍️ <b>Copiar, tapar y comparar:</b> miras la palabra con la letra difícil resaltada, la copias, se tapa y la escribes de memoria. Fija la ortografía mucho más que releer.</p>' : ''}
         <p class="small">Por unidad: ${Object.entries(byU).sort((a, b) => b[1] - a[1]).map(([u, n]) => `${C.unitById[u] ? C.unitById[u].icono + ' ' + esc(C.unitById[u].titulo) : u}: <b>${n}</b>`).join(' · ')}</p></div>` : '<div class="card"><p class="big">🎉 No tienes errores pendientes.</p></div>'}
       ${(() => { const g = Gen.tracked().filter(x => x.estado === 'fallada'); return g.length ? `<div class="card"><h3>✨ Fallos en oraciones generadas (${g.length})</h3><p class="small">${g.slice(0, 30).map(x => `<span class="chip bad">${esc(x.lab)}</span>`).join(' ')}</p><button class="btn" id="er-gen">Practicarlos en oraciones nuevas</button></div>` : ''; })()}
       <div class="review">${list.slice(0, 150).map(([id, e]) => { const ex = C.ex[id]; return `<div class="rv ${e.resuelto ? 'solved' : ''}">
@@ -17408,8 +17427,10 @@ const Views = {
         <div class="rvq">${reviewQuestion(ex)}</div>
         ${e.given ? `<div><span class="muted">Respondiste:</span> <span class="mal">${esc(e.given)}</span></div>` : ''}
         <div class="exp">${ex.exp}</div>
-        ${C.lessonById[ex.lec] ? `<a class="small" href="#leccion/${ex.lec}">📖 ${esc(C.lessonById[ex.lec].titulo)}</a>` : ''}</div>`; }).join('')}</div>`;
+        <div class="row gap wrap">${C.lessonById[ex.lec] ? `<a class="small" href="#leccion/${ex.lec}">📖 ${esc(C.lessonById[ex.lec].titulo)}</a>` : ''}${!e.resuelto && CCC.objetivos(id).length ? `<button class="btn ghost small" data-ccc="${id}">✍️ Entrenar esta palabra</button>` : ''}</div></div>`; }).join('')}</div>`;
     const eg = $('#er-gen', main); if (eg) eg.onclick = () => genSession('fallos', 'errores');
+    const ec = $('#er-ccc', main); if (ec) ec.onclick = () => App.go('ccc');
+    $$('[data-ccc]', main).forEach(x => x.onclick = () => App.go('ccc', x.dataset.ccc));
     const b = $('#er-all', main); if (b) b.onclick = () => Session.start({ title: 'Mis errores', items: open.slice(0, 25).map(([id]) => C.ex[id]), mode: 'practice', ctx: 'errores', back: 'errores' });
   },
 
@@ -18313,6 +18334,174 @@ Avisos.probar = function () {
 Views.veravisos = function () { App.go('ajustes'); setTimeout(() => Avisos.vista(), 300); };
 Views.probaravisos = function (main) { App.go('ajustes'); setTimeout(() => Avisos.probar(), 300); };
 Views.rapida = function () { rapidaSession(); };
+
+/* ===== ccc.js — «Copiar, tapar y comparar» con tus propios errores =====
+   Técnica clásica (Cover-Copy-Compare). En adultos, copiar fijándose en la correspondencia sonido-letra
+   rinde tanto como testear con retroalimentación, y recordar la palabra de memoria la fija aún más
+   (Pan, Rubin y Rickard 2015; Pan, Rickard y Bjork 2021). Pasos por palabra:
+   1 Mira (la letra difícil resaltada)  2 Cópiala  3 Tápala y escríbela de memoria  4 Compara letra por letra. */
+'use strict';
+
+const CCC = {
+  limpia(s) { return sinHTML(s).replace(/^[¿¡«"'(\[]+|[.,;:?!»"')\]…]+$/g, ''); },
+  /** Pares {ok, mal} que salen de un error: la palabra bien escrita y cómo la escribiste. */
+  objetivos(id) {
+    const ex = C.ex[id], e = S.errores[id]; if (!ex || !e) return [];
+    const pares = [];
+    const porPalabras = (mal, bien) => {
+      const a = sinHTML(mal).split(/\s+/).filter(Boolean), b = sinHTML(bien).split(/\s+/).filter(Boolean);
+      if (!a.length || a.length !== b.length) return false;
+      a.forEach((w, i) => { if (w !== b[i]) pares.push({ ok: this.limpia(b[i]), mal: this.limpia(w) }); });
+      return true;
+    };
+    try {
+      if (ex.t === 'gap') {
+        const bien = fillGaps(ex.w || '');
+        if (!(e.given && porPalabras(e.given.replace(/_/g, '…'), bien))) {
+          const p = parseGapStr(ex.w || ''); const g = p.filter(x => x.ops);
+          if (g.length === 1) {
+            const MK = '\u0001'; const t = p.map(x => x.ops ? MK : x.txt).join('');
+            const [antes, despues = ''] = t.split(MK);
+            const pre = antes.slice(antes.search(/[^\s.,;:¿?¡!«»"()]*$/)), post = despues.slice(0, despues.search(/[\s.,;:¿?¡!«»"()]|$/));
+            pares.push({ ok: this.limpia(pre + g[0].ops[0] + post), mal: this.limpia(pre + g[0].ops[1] + post) });
+          }
+        }
+      } else if (ex.t === 'type' || ex.t === 'dictado') {
+        const bien = ex.t === 'dictado' ? ex.a : ex.w ? fillGaps(ex.w) : (Array.isArray(ex.a) ? ex.a[0] : ex.a);
+        const g = sinHTML(e.given || '');
+        if (g && !/\s/.test(bien.trim()) && !/\s/.test(g.trim())) pares.push({ ok: this.limpia(bien), mal: this.limpia(g) });
+        else if (g) porPalabras(g, bien);
+        else if (!/\s/.test(bien.trim())) pares.push({ ok: this.limpia(bien), mal: '' });
+      } else if (ex.t === 'fix') {
+        porPalabras(ex.s, Array.isArray(ex.a) ? ex.a[0] : ex.a);
+      } else if (ex.t === 'spot') {
+        parseSpot(ex.s).filter(t => t.err).forEach(t => pares.push({ ok: this.limpia(t.fix), mal: this.limpia(t.show) }));
+      }
+    } catch (err) { return []; }
+    const vistos = new Set();
+    // Solo errores de escritura: la versión mal escrita se parece a la buena (pocas letras de diferencia).
+    // Así quedan fuera las preguntas de concepto («normativo» frente a «descriptivo»).
+    const parecida = p => !p.mal || this.dist(p.ok.toLowerCase(), p.mal.toLowerCase()) <= Math.max(2, Math.ceil(p.ok.length * 0.4));
+    return pares.filter(p => p.ok && p.ok.length <= 30 && p.ok !== p.mal && /[a-záéíóúüñ]/i.test(p.ok) && parecida(p) && !vistos.has(p.ok) && vistos.add(p.ok)).slice(0, 3);
+  },
+  /** Distancia de edición (Levenshtein). */
+  dist(a, b) {
+    const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = d[0]; d[0] = i;
+      for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+    }
+    return d[b.length];
+  },
+  /** Errores sin resolver que se pueden entrenar así, los más fallados primero. */
+  lista() {
+    return Object.entries(S.errores).filter(([id, e]) => !e.resuelto && C.ex[id])
+      .sort((a, b) => b[1].c - a[1].c || (b[1].last || 0) - (a[1].last || 0))
+      .map(([id]) => ({ id, obj: this.objetivos(id) })).filter(x => x.obj.length);
+  },
+  /** La palabra con la parte que la hace difícil resaltada (lo que cambia respecto a tu versión). */
+  marca(ok, mal) {
+    if (!mal) return esc(ok);
+    let i = 0; while (i < ok.length && i < mal.length && ok[i] === mal[i]) i++;
+    let j = 0; while (j < ok.length - i && j < mal.length - i && ok[ok.length - 1 - j] === mal[mal.length - 1 - j]) j++;
+    let a = i, b = ok.length - j; if (a >= b) { a = Math.max(0, i - 1); b = Math.min(ok.length, a + 1); }
+    return esc(ok.slice(0, a)) + '<mark>' + esc(ok.slice(a, b)) + '</mark>' + esc(ok.slice(b));
+  },
+  igual(a, b, ci) { return norm(a, ci) === norm(b, ci); }
+};
+
+Views.ccc = function (main, soloId) {
+  const lista = soloId ? CCC.lista().filter(x => x.id === soloId) : CCC.lista().slice(0, 6);
+  if (!lista.length) {
+    main.innerHTML = `<h1>✍️ Copiar, tapar y comparar</h1><div class="card center">${diccioSVG('feliz', 90)}<p class="big">No tienes errores de escritura pendientes para entrenar así. ¡Bien!</p><button class="btn" id="c-back">Volver al cuaderno</button></div>`;
+    $('#c-back', main).onclick = () => App.go('errores'); return;
+  }
+  const pasos = [];
+  lista.forEach(x => x.obj.forEach((o, k) => pasos.push({ id: x.id, o, ult: k === x.obj.length - 1 })));
+  let n = 0, fase = 'mira', intento = 1, t0 = Date.now(), tEj = Date.now();
+  const res = [], porEj = {}, fallo = {};
+
+  const cab = () => {
+    const P = ['Mira', 'Copia', 'Tapa y escribe', 'Compara'], idx = { mira: 0, copia: 1, tapa: 2, compara: 3 }[fase];
+    return `<div class="row between"><h1>✍️ Copiar, tapar y comparar</h1><button class="btn ghost small" id="c-salir">✕ Salir</button></div>
+      <div class="meter thin"><div style="width:${Math.round(100 * n / pasos.length)}%"></div></div>
+      <p class="small muted">Palabra ${n + 1} de ${pasos.length}${intento > 1 ? ' · segundo intento' : ''}</p>
+      <div class="ccc-pasos">${P.map((p, i) => `<span class="${i === idx ? 'on' : i < idx ? 'ok' : ''}">${i + 1}. ${p}</span>`).join('')}</div>`;
+  };
+  const campo = () => `<input class="answer" id="c-in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escríbela aquí">`;
+  const montarCampo = (onOk) => {
+    const inp = $('#c-in', main); inp.after(accentBar(() => inp));
+    inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); onOk(); } };
+    setTimeout(() => inp.focus(), 50); return inp;
+  };
+  const salir = () => { const b = $('#c-salir', main); if (b) b.onclick = () => App.go('errores'); };
+  const voz = () => Voz.ok() ? `<button class="btn ghost small" id="c-voz">🔊 Escúchala</button>` : '';
+  const bindVoz = w => { const b = $('#c-voz', main); if (b) b.onclick = () => Voz.speak(w); };
+
+  const pinta = () => {
+    if (n >= pasos.length) return fin();
+    const { o, id } = pasos[n]; const ci = !!C.ex[id].ci;
+    if (fase === 'mira') {
+      main.innerHTML = cab() + `<div class="card ccc">
+        <p class="muted">Mírala con calma. Lo resaltado es justo donde estaba la trampa.</p>
+        <div class="ccc-word">${CCC.marca(o.ok, o.mal)}</div>
+        ${o.mal ? `<p class="center">Antes escribiste <s class="mal">${esc(o.mal)}</s></p>` : ''}
+        <div class="row gap center wrap">${voz()}<button class="btn primary" id="c-sig">La tengo: a copiarla →</button></div></div>`;
+      bindVoz(o.ok); salir();
+      $('#c-sig', main).onclick = () => { fase = 'copia'; pinta(); };
+    } else if (fase === 'copia') {
+      main.innerHTML = cab() + `<div class="card ccc">
+        <p class="muted">Cópiala tal cual, letra por letra, mirándola.</p>
+        <div class="ccc-word">${CCC.marca(o.ok, o.mal)}</div>${campo()}<p class="small" id="c-msg"></p>
+        <div class="row gap center"><button class="btn primary" id="c-sig">Comprobar copia</button></div></div>`;
+      salir();
+      const ver = () => {
+        if (CCC.igual(inp.value, o.ok, ci)) { fase = 'tapa'; pinta(); return; }
+        inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+        $('#c-msg', main).innerHTML = `Revisa letra por letra: ${diffHTML(inp.value, o.ok)}`;
+      };
+      const inp = montarCampo(ver); $('#c-sig', main).onclick = ver;
+    } else if (fase === 'tapa') {
+      main.innerHTML = cab() + `<div class="card ccc">
+        <p class="muted">La tapé. Escríbela de memoria${Voz.ok() ? ' (puedes escucharla)' : ''}.</p>
+        <div class="ccc-word tapada">🙈 ${'•'.repeat(Math.min(o.ok.length, 14))}</div>${campo()}
+        <div class="row gap center wrap">${voz()}<button class="btn primary" id="c-sig">Destapar y comparar</button></div></div>`;
+      bindVoz(o.ok); salir();
+      const ver = () => { if (!inp.value.trim()) return inp.focus(); pasos[n].dado = inp.value; fase = 'compara'; pinta(); };
+      const inp = montarCampo(ver); $('#c-sig', main).onclick = ver;
+    } else {
+      const dado = pasos[n].dado || ''; const bien = CCC.igual(dado, o.ok, ci);
+      const otraVez = !bien && intento === 1;
+      main.innerHTML = cab() + `<div class="card ccc">
+        <div class="ccc-res ${bien ? 'ok' : 'mal'}">${bien ? '✔ ¡Exacta!' : otraVez ? '✘ Casi. La copiamos una vez más.' : '✘ Todavía no, pero ya la viste tres veces: volverá en tus repasos.'}</div>
+        <div class="ccc-comp"><div><span class="small muted">Correcta</span><div class="ccc-word sm">${CCC.marca(o.ok, o.mal)}</div></div>
+        <div><span class="small muted">Tú</span><div class="ccc-word sm">${bien ? esc(dado) : diffHTML(dado, o.ok)}</div></div></div>
+        <div class="row gap center"><button class="btn primary" id="c-sig">${otraVez ? 'Copiarla otra vez' : n + 1 < pasos.length ? 'Siguiente palabra →' : 'Terminar'}</button></div></div>`;
+      salir();
+      $('#c-sig', main).onclick = () => {
+        if (otraVez) { intento = 2; fase = 'copia'; pinta(); return; }
+        const p = pasos[n]; const primera = bien && intento === 1;
+        res.push({ ok: o.ok, bien, primera });
+        porEj[p.id] = (porEj[p.id] !== false) && primera;
+        if (!primera && !fallo[p.id]) fallo[p.id] = dado;   // lo que escribiste en la palabra que falló
+        if (p.ult) { recordAnswer(C.ex[p.id], porEj[p.id], Date.now() - tEj, 'ccc', porEj[p.id] ? '' : fallo[p.id] || dado); tEj = Date.now(); }
+        n++; fase = 'mira'; intento = 1; pinta();
+      };
+    }
+  };
+
+  const fin = () => {
+    const ok = res.filter(r => r.primera).length; const min = Math.max(1, Math.round((Date.now() - t0) / 60000));
+    main.innerHTML = `<h1>✍️ Copiar, tapar y comparar</h1><div class="card center">${diccioSVG(ok === res.length ? 'cele' : 'feliz', 110)}
+      <p class="big">${ok} de ${res.length} palabras escritas de memoria a la primera.</p>
+      <p>${res.map(r => `<span class="chip ${r.primera ? 'okc' : 'badc'}">${r.primera ? '✔' : '↺'} ${esc(r.ok)}</span>`).join(' ')}</p>
+      <p class="small muted">${min} min. Cada error se da por resuelto al acertarlo 3 veces seguidas; los que fallaste vuelven pronto en tus repasos.</p>
+      <div class="row gap center wrap">${CCC.lista().length ? '<button class="btn primary" id="c-otra">Otra ronda</button>' : ''}<button class="btn" id="c-back">Volver al cuaderno</button></div></div>`;
+    const a = $('#c-otra', main); if (a) a.onclick = () => App.go('ccc');
+    $('#c-back', main).onclick = () => App.go('errores');
+  };
+  pinta();
+};
 </script>
 </body>
 </html>

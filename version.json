@@ -1,12 +1,12 @@
 {
-  "html": 9,
+  "html": 10,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "aae993d9a6335609d20863aeab6bc094422e3bf3b0d9019ff1232df795cdf562",
+  "sha256": "a06e27c087fe70425270c6de9ecd80c1667f439cc3b08c96eed671580ca1f583",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Detalle visual en la tarjeta de Don Diccio",
+  "notas": "Nuevo: «Copiar, tapar y comparar» en el Cuaderno de errores",
   "fecha": "2026-12-18"
 }
