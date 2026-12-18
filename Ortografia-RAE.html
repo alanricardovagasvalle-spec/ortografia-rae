@@ -262,6 +262,7 @@ select{max-width:100%;min-width:0;text-overflow:ellipsis}
   table.capas td:empty{display:none}
   table.capas td .btn{margin-top:6px}
 }
+#av-card .av-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -18261,7 +18262,7 @@ const Avisos = {
     const c = avCfg(); const hp = this.horaPrincipal(); const N = this.st();
     const top = Object.entries(N.st).filter(([k, s]) => !k.startsWith('t:') && s.n >= 2).map(([k, s]) => [k, Math.round(100 * s.r / s.n), s.n]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const nombres = { leccion: 'lección del día', racha: 'racha', repaso: 'repasos', error: 'tus errores', curioso: 'datos curiosos', humor: 'humor', progreso: 'progreso', reto: 'retos', rescate: 'rescate', vuelve: 'regreso' };
-    return `<div class="card" id="av-card"><div class="row gap">${diccioSVG('tranq', 64)}<div><h3>🔔 Don Diccio: avisos, ícono y widget</h3>
+    return `<div class="card" id="av-card"><div class="av-head">${diccioSVG('tranq', 64)}<div><h3>🔔 Don Diccio: avisos, ícono y widget</h3>
       <p class="small muted">Hora de tus avisos: <b>${min2hm(hp.min)}</b> ${hp.aprendida ? `(aprendida de tus últimos ${hp.muestras} días de práctica)` : '(tu hora de estudio)'}.</p></div></div>
       <div class="form">
         <label>Estilo de recordatorios <select id="av-estilo">
