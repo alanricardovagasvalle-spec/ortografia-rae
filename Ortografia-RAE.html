@@ -18022,7 +18022,7 @@ const Avisos = {
     }
     const opens = S.opens || []; const now = Date.now(); let cambio = false;
     N.hist.forEach(h => {
-      if (h.rew != null || h.k === 'weekly') return;
+      if (h.rew != null || h.k === 'weekly' || h.cat === 'prueba') return;
       const abrio = opens.some(t => t >= h.at && t <= h.at + 2 * 3600000);
       if (abrio || now > h.at + 2 * 3600000) {
         h.rew = abrio ? 1 : 0; cambio = true;
@@ -18225,7 +18225,8 @@ const Avisos = {
     this._ult = Date.now();
     try {
       this.procesarLog();
-      Nativo.call('setAvisos', JSON.stringify(this.plan()));
+      const pr = (this._pruebas || []).filter(s => s.at > Date.now()); this._pruebas = pr;
+      Nativo.call('setAvisos', JSON.stringify(this.plan().concat(pr).sort((a, b) => a.at - b.at)));
       Nativo.call('setMood', JSON.stringify(Diccio.moodJSON()));
     } catch (e) { console.warn('Avisos.sync', e); }
   },
@@ -18257,7 +18258,7 @@ const Avisos = {
         ${Nativo.has ? `<label><input type="checkbox" id="av-icono" ${c.icono ? 'checked' : ''}> El ícono de la app cambia con el ánimo de Don Diccio</label>` : ''}
       </div>
       ${top.length ? `<p class="small muted">Lo que más te hace volver: ${top.map(([k, p, n]) => `${nombres[k] || k} (${p} % de ${n})`).join(' · ')}</p>` : ''}
-      <div class="row gap wrap"><button class="btn small" id="av-ver">👀 Ver próximos avisos</button>
+      <div class="row gap wrap"><button class="btn small" id="av-ver">👀 Ver próximos avisos</button>${Nativo.has && typeof Nativo.b.setAvisos === 'function' ? '<button class="btn small" id="av-probar">🧪 Probar avisos ahora</button>' : ''}
       ${Nativo.has && typeof Nativo.b.pinWidget === 'function' ? '<button class="btn small" id="av-widget">📲 Añadir widget</button><button class="btn small ghost" id="av-bat">🔋 Ajustes de batería de la app</button>' : ''}</div>
       ${Nativo.has ? '<p class="small muted">En teléfonos Xiaomi (MIUI) y similares, el ahorro de batería puede retrasar los avisos y el cambio de ícono. En «Ajustes de batería de la app» elige <b>Sin restricciones</b> y activa el <b>inicio automático</b>.</p>' : ''}
       <p class="small muted">Don Diccio baja la intensidad si te alejas: tras 3 días sin practicar cambia el tono, tras 7 avisa cada 3 días y a los 14 deja de insistir.</p></div>`;
@@ -18270,10 +18271,28 @@ const Avisos = {
     sel('#av-estilo', 'estilo'); sel('#av-rescate', 'rescate'); sel('#av-sd', 'silDesde'); sel('#av-sh', 'silHasta');
     chk('#av-auto', 'auto'); chk('#av-reto', 'reto'); chk('#av-humor', 'humor'); chk('#av-semanal', 'semanal'); chk('#av-icono', 'icono');
     const v = g('#av-ver'); if (v) v.onclick = () => this.vista();
+    const pb = g('#av-probar'); if (pb) pb.onclick = () => this.probar();
     const w = g('#av-widget'); if (w) w.onclick = () => { if (!Nativo.call('pinWidget')) toast('Mantén presionada la pantalla de inicio › Widgets › Ortografía RAE › «Don Diccio».', 'warn'); };
     const b = g('#av-bat'); if (b) b.onclick = () => Nativo.call('openAppSettings');
   }
 };
+/** Prueba real: dos avisos por el mismo camino que los diarios (alarma → Android → notificación).
+    Van separados más de 60 s porque Android agrupa los avisos que vencen juntos y muestra solo el último. */
+Avisos.probar = function () {
+  if (!Nativo.has || typeof Nativo.b.setAvisos !== 'function') { toast('La prueba de avisos funciona en la app de Android 1.8 o superior.', 'warn'); return; }
+  const now = Date.now(), d = today(); const r = this.elegirReto();
+  const pr = [];
+  if (r) pr.push({ id: 'prueba1:' + now, at: now + 20000, d, k: 'extra', skip: false, cat: 'prueba', tpl: 'T1', mood: 'tranq', t: '🧪 Prueba 1 de 2 · Reto de 10 segundos', b: r.q + '\nResponde aquí mismo 👇', quiz: { eid: r.eid, ops: r.ops, ok: r.ok, exp: r.exp } });
+  pr.push({ id: 'prueba2:' + now, at: now + (r ? 110000 : 20000), d, k: 'main', skip: false, cat: 'prueba', tpl: 'T2', mood: 'preo', t: '🧪 Prueba ' + (r ? '2 de 2' : '1 de 1') + ' · Don Diccio te llama', b: 'Así se ve un aviso normal. Prueba los botones «Practicar 2 min» y «En 1 hora».' });
+  this._pruebas = pr; this.sync(true);
+  App.modal(`<div class="cele">${diccioSVG('feliz', 110)}<h2>🧪 Prueba en marcha</h2>
+    <p>Sal a la pantalla de inicio (o apaga la pantalla) y espera:</p>
+    <p>${r ? '<b>~20 segundos:</b> un reto que respondes tocando una opción en la notificación.<br><b>~2 minutos:</b> ' : '<b>~20 segundos:</b> '}un aviso normal con los botones «Practicar 2 min» y «En 1 hora».</p>
+    <p class="small muted">Si tardan más de 5 minutos o no llegan, revisa en Ajustes › 🔋 que la batería esté «Sin restricciones» y que las notificaciones de la app estén activadas.</p>
+    <button class="btn primary" id="cele-ok">Entendido</button></div>`);
+  const b = document.getElementById('cele-ok'); if (b) b.onclick = () => App.closeModal();
+};
+Views.probaravisos = function (main) { App.go('ajustes'); setTimeout(() => Avisos.probar(), 300); };
 Views.rapida = function () { rapidaSession(); };
 </script>
 </body>

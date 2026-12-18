@@ -1,12 +1,12 @@
 {
-  "html": 4,
+  "html": 5,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "123ce1a7d8b7c360e8860804448afd836d3b74924732c21883a1a3ba5ca951be",
+  "sha256": "fdaa1febab18a1a1fe73b27ef46527bca5a325190d6e0278bd4d61a6e4c5a2a8",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Cuando hay app nueva, el aviso para instalarla ya no queda tapado por el de la interfaz",
+  "notas": "Nuevo botón «Probar avisos ahora» en Ajustes",
   "fecha": "2026-12-18"
 }
