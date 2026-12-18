@@ -1,12 +1,12 @@
 {
-  "html": 10,
+  "html": 11,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "a06e27c087fe70425270c6de9ecd80c1667f439cc3b08c96eed671580ca1f583",
+  "sha256": "9966fe8261cbd8c82aee5e5abdae8c84f6fe9d40c26982b62278e36bb9569ca8",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Nuevo: «Copiar, tapar y comparar» en el Cuaderno de errores",
+  "notas": "Nuevo: «¿Qué tan seguro estás?» y botón para saltar dictados cuando no puedes escuchar",
   "fecha": "2026-12-18"
 }

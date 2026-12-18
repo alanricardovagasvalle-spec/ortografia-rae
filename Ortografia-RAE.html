@@ -281,6 +281,18 @@ select{max-width:100%;min-width:0;text-overflow:ellipsis}
 @keyframes dcShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
 @media (max-width:640px){.ccc-word{font-size:2rem}.ccc-comp{grid-template-columns:1fr}}
+/* ===== ¿Qué tan seguro estás? + saltar dictado ===== */
+.conf{border:1px dashed var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.conf-q{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.conf-b .btn{flex:1 1 30%;min-width:0}
+.linkish{background:none;border:0;padding:4px 0;margin-top:6px;cursor:pointer;text-decoration:underline;font:inherit}
+.conf-nota{display:flex;gap:10px;align-items:center;margin:8px 0;padding:8px 10px;border-radius:12px;background:var(--card2,rgba(127,127,127,.08))}
+.conf-nota.alerta{border:2px solid var(--warn);background:var(--warnbg)}
+.conf-nota.ok{color:var(--ok);font-weight:bold}
+.conf-nota svg{flex:0 0 auto}
+label.chk{display:flex;gap:8px;align-items:center}
+.sfoot #s-sinaudio{margin-left:auto;margin-right:8px}
+@media(max-width:640px){.conf-b .btn{flex:1 1 100%}.sfoot:has(#s-sinaudio) #s-hint{display:none}.sfoot #s-sinaudio{margin-left:0}}
 </style>
 </head>
 <body>
@@ -15893,23 +15905,28 @@ const Session = {
           <div id="s-ex"></div>
           <div id="s-fb"></div>
         </div>
-        <div class="sfoot"><span class="muted small" id="s-hint">Enter = comprobar</span><button class="btn primary" id="s-go">Comprobar</button></div>
+        <div class="sfoot"><span class="muted small" id="s-hint">Enter = comprobar</span>${SinAudio.esDictado(ex) && c.mode !== 'test' ? '<button class="btn ghost small" id="s-sinaudio">🔇 Ahora no puedo escuchar</button>' : ''}<button class="btn primary" id="s-go">Comprobar</button></div>
       </div>`;
     $('#s-exit').onclick = () => this.exit();
     const api = renderExercise(ex, { variant: ex._variant, onAnswer: () => { if (api.instant) setTimeout(() => this.check(), c.mode === 'test' ? 250 : 60); } });
     $('#s-ex').appendChild(api.el);
     c.api = api; c.ex = ex; c.tStart = Date.now(); c.checked = false;
     $('#s-go').onclick = () => c.checked ? this.next() : this.check();
+    const sa = $('#s-sinaudio'); if (sa) sa.onclick = () => SinAudio.saltar();
+    c.confPend = false;
     setTimeout(() => api.focus(), 50);
   },
-  check() {
+  check(conf) {
     const c = this.cur; if (!c || c.checked) return;
-    const r = c.api.check(); c.checked = true;
+    if (typeof conf !== 'number') { if (c.confPend) return; if (Confianza.toca(c)) return Confianza.preguntar(c); }
+    const r = c.api.check(); c.checked = true; c.confPend = false;
+    const go0 = $('#s-go'); if (go0) go0.disabled = false; const sa0 = $('#s-sinaudio'); if (sa0) sa0.remove();
     const ms = Date.now() - c.tStart;
     const ex = c.ex;
     recordAnswer(ex, r.ok, ms, c.ctx || 'practica', r.given);
+    if (typeof conf === 'number') Confianza.registrar(ex, r.ok, conf);
     if (ex.gen === 'oracion') Gen.record(ex, r);
-    c.res.push({ ex, ok: r.ok, r, ms });
+    c.res.push({ ex, ok: r.ok, r, ms, conf });
     const fb = $('#s-fb');
     if (c.mode === 'test') {
       fb.innerHTML = `<div class="fb neutral">Respuesta registrada.</div>`;
@@ -15921,6 +15938,7 @@ const Session = {
     fb.innerHTML = `
       <div class="fb ${r.ok ? 'good' : 'bad'}">
         <div class="fbh">${r.ok ? pick(['✔ ¡Correcto!', '✔ ¡Bien hecho!', '✔ ¡Exacto!', '✔ ¡Perfecto!']) : '✘ No es correcto'}</div>
+        ${typeof conf === 'number' ? Confianza.nota(r.ok, conf) : ''}
         ${!r.ok ? `<div class="ans"><span class="muted">Respuesta correcta:</span> ${r.answerHTML}</div>` : ''}
         ${r.diff ? `<div class="diff"><span class="muted">Tu respuesta comparada:</span> ${r.diff}</div>` : ''}
         <div class="exp">${ex.exp || ''}</div>
@@ -16899,6 +16917,7 @@ const App = {
   onKey(e) {
     if (this.view !== 'session' || !Session.cur) return;
     const c = Session.cur; const tag = (e.target.tagName || '').toLowerCase();
+    if (c.confPend && /^[123]$/.test(e.key)) { e.preventDefault(); Session.check(+e.key - 1); return; }
     if (e.key === 'Enter' && !(tag === 'textarea' && e.shiftKey)) { e.preventDefault(); c.checked ? Session.next() : Session.check(); }
     else if (/^[1-9]$/.test(e.key) && tag !== 'input' && tag !== 'textarea' && c.api && c.api.key && !c.checked) c.api.key(e.key);
   },
@@ -17343,6 +17362,7 @@ const Views = {
         <div class="kpi"><b>${st.avgSec}s</b><span>tiempo medio/ejercicio</span></div>
       </div>
       ${Logros.html()}
+      ${Confianza.html()}
       ${Liga.html()}
       <div class="card"><h3>Tasa de error diaria (últimos 60 días)</h3><p class="muted small">Puntos: error de cada día · Línea gruesa: media de 7 días. <b>Lo ideal es que baje.</b></p>
         <div class="chartwrap">${Chart.line(errSer, { cls: 'faint', unit: '%' })}<div class="overlay">${Chart.line(ma, { cls: 'main', unit: '%' })}</div></div></div>
@@ -17492,6 +17512,7 @@ const Views = {
           <label>Ejercicios diarios (meta) <select id="aj-meta">${[10, 15, 20, 30, 40, 60].map(n => `<option ${n === p.meta ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           <label>Ritmo de lecciones nuevas <select id="aj-ritmo"><option value="1" ${(p.ritmo || 1) === 1 ? "selected" : ""}>1 al día (+1 extra si te la ganas) — recomendado</option><option value="2" ${p.ritmo === 2 ? "selected" : ""}>2 al día (+1 extra si te la ganas) — intensivo</option></select></label>
           <label>Tema <select id="aj-tema">${['auto', 'claro', 'oscuro'].map(t => `<option ${t === p.tema ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label class="chk"><input type="checkbox" id="aj-conf" ${p.confianza !== false ? 'checked' : ''}> Preguntarme «¿qué tan seguro estás?» cada 3 ejercicios</label>
           <label>Tamaño de letra <select id="aj-letra">${['normal', 'grande', 'muy grande'].map(t => `<option ${t === p.letra ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
           <label>Voz de los dictados <select id="aj-voz"><option value="">Automática</option>${Voz.voices.map(v => `<option ${v.name === p.voz ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select> <button class="btn small" id="aj-probar">🔊 Probar</button></label>
           <label>Velocidad del dictado <input type="range" id="aj-vel" min="0.5" max="1.2" step="0.05" value="${p.velocidad}"></label>
@@ -17506,6 +17527,7 @@ const Views = {
     const au = $('#aj-upd', main); if (au) au.onclick = () => Actualizar.check();
     Avisos.bindAjustes(main);
     const set =(id, k, f = v => v) => { const e = $(id, main); e.onchange = () => { S.profile[k] = f(e.value); Store.save(); App.applyTheme(); }; };
+    const acf = $('#aj-conf', main); if (acf) acf.onchange = () => { S.profile.confianza = acf.checked; Store.save(); };
     set('#aj-nombre', 'nombre'); set('#aj-meta', 'meta', Number); set('#aj-ritmo', 'ritmo', Number); set('#aj-tema', 'tema'); set('#aj-letra', 'letra'); set('#aj-voz', 'voz'); set('#aj-vel', 'velocidad', Number); set('#aj-hora', 'hora');
     $('#aj-hora', main).addEventListener('change', () => Nativo.setReminder());
     const ns = $('#aj-nshare', main); if (ns) ns.onclick = () => { Store.saveNow(true); const u = Nativo.save('respaldo-automatico.json', JSON.stringify(S), 'application/json'); if (u) Nativo.call('shareFile', u, 'application/json', 'respaldo-automatico.json'); else toast('No se pudo guardar el respaldo', 'warn'); };
@@ -18501,6 +18523,80 @@ Views.ccc = function (main, soloId) {
     $('#c-back', main).onclick = () => App.go('errores');
   };
   pinta();
+};
+
+/* ===== confianza.js — «¿Qué tan seguro estás?» antes de ver si acertaste =====
+   Efecto de hipercorrección (Butterfield y Metcalfe 2001; Metcalfe 2017): los errores cometidos con mucha
+   seguridad se corrigen MEJOR que los dudosos si se señalan con retroalimentación; y un acierto por adivinanza
+   no es dominio, conviene repasarlo pronto. Se pregunta cada 3 ejercicios de práctica (no en pruebas). */
+'use strict';
+
+const Confianza = {
+  ETQ: ['🤔 Adivino', '🙂 Creo que sí', '😎 Muy seguro'],
+  activa() { return S.profile.confianza !== false; },
+  /** ¿Toca preguntar en este ejercicio? */
+  toca(c) {
+    if (!this.activa() || c.mode === 'test' || c.ctx === 'diagnostico' || !c.ex || c.ex._again) return false;
+    return c.i % 3 === 1;
+  },
+  /** Congela la respuesta y muestra los 3 botones de seguridad. */
+  preguntar(c) {
+    c.confPend = true;
+    const el = c.api && c.api.el;
+    if (el) { el.style.pointerEvents = 'none'; $$('input,textarea', el).forEach(i => i.readOnly = true); }
+    const fb = $('#s-fb');
+    fb.innerHTML = `<div class="conf"><div class="conf-q">${diccioSVG('tranq', 40)}<span>Antes de ver si acertaste: <b>¿qué tan seguro estás?</b></span></div>
+      <div class="row gap wrap conf-b">${this.ETQ.map((t, i) => `<button class="btn" data-conf="${i}">${t}</button>`).join('')}</div>
+      <button class="linkish small muted" id="conf-no">No preguntarme más</button></div>`;
+    $$('[data-conf]', fb).forEach(b => b.onclick = () => Session.check(+b.dataset.conf));
+    $('#conf-no', fb).onclick = () => { S.profile.confianza = false; Store.save(); toast('Listo: no te preguntaré más. Puedes volver a activarlo en Respaldo y ajustes.'); Session.check(1); };
+    const go = $('#s-go'); if (go) { go.disabled = true; go.textContent = 'Elige tu seguridad'; }
+    const h = $('#s-hint'); if (h) h.textContent = 'Teclas 1, 2 o 3';
+  },
+  /** Guarda la seguridad declarada y ajusta los repasos. */
+  registrar(ex, ok, conf) {
+    const L = S.log[S.log.length - 1]; if (L) L[9] = conf;
+    const st = S.conf || (S.conf = { n: [0, 0, 0], ok: [0, 0, 0] });
+    st.n[conf]++; if (ok) st.ok[conf]++;
+    if (!ex.id) return;
+    if (!ok && conf === 2 && S.errores[ex.id]) S.errores[ex.id].seguro = (S.errores[ex.id].seguro || 0) + 1;
+    // Acierto adivinando: todavía no está aprendido, vuelve mañana.
+    const card = S.cards[ex.id];
+    if (ok && conf === 0 && card) { card.i = 1; card.due = addDays(today(), 1); card.r = Math.min(card.r, 1); }
+    Store.save();
+  },
+  /** Mensaje de Don Diccio según seguridad y resultado. */
+  nota(ok, conf) {
+    if (!ok && conf === 2) return `<div class="conf-nota alerta">${diccioSVG('preo', 44)}<div><b>😳 ¡Ojo! Estabas muy seguro y no era así.</b><br>Justo estos errores son los que mejor se corrigen si les prestas atención ahora: lee la explicación con calma. Te lo volveré a poner en unos ejercicios y mañana.</div></div>`;
+    if (ok && conf === 0) return `<div class="conf-nota">${diccioSVG('tranq', 40)}<div><b>🎲 Acertaste adivinando.</b> Cuenta, pero te lo repaso mañana para que la próxima vez lo sepas de verdad.</div></div>`;
+    if (!ok && conf === 0) return `<div class="conf-nota">${diccioSVG('tranq', 40)}<div>Tranquilo, ibas adivinando. Con la explicación de abajo ya sabes el porqué.</div></div>`;
+    if (ok && conf === 2) return `<div class="conf-nota ok">😎 Seguro y correcto: eso ya es tuyo.</div>`;
+    return '';
+  },
+  /** Tarjeta en «Mi progreso»: qué tan bien calibrada está tu seguridad. */
+  html() {
+    const st = S.conf; if (!st) return '';
+    const tot = st.n.reduce((a, b) => a + b, 0); if (tot < 9) return '';
+    const fila = i => st.n[i] ? `<tr><td>${this.ETQ[i]}</td><td>${st.n[i]}</td><td><b>${pct(st.ok[i], st.n[i])} %</b></td></tr>` : '';
+    const seg = st.n[2] >= 5 ? pct(st.ok[2], st.n[2]) : null;
+    const msg = seg == null ? 'Sigue respondiendo y verás si tu seguridad acierta.' : seg >= 90 ? 'Tu «muy seguro» es de fiar: cuando lo dices, casi siempre aciertas.' : seg >= 70 ? 'Bastante bien calibrado; aún hay reglas que crees dominar y te traicionan.' : 'Ojo: a veces te sientes seguro y fallas. Esos errores salen marcados con 😳 en tu cuaderno.';
+    return `<div class="card"><h3>🎯 ¿Tu seguridad acierta?</h3><table class="tbl"><tr><th>Dijiste</th><th>Veces</th><th>Acertaste</th></tr>${[0, 1, 2].map(fila).join('')}</table><p class="small">${msg}</p></div>`;
+  }
+};
+
+/* ---------- Saltar dictados cuando no puedes escuchar ---------- */
+const SinAudio = {
+  esDictado(ex) { return !!ex && (ex.t === 'dictado' || ex._variant === 'dictado'); },
+  /** Quita este dictado y los que queden en la sesión, sin contarlos como fallo. */
+  saltar() {
+    const c = Session.cur; if (!c || c.checked) return;
+    Voz.stop();
+    const antes = c.items.length;
+    c.items = c.items.slice(0, c.i).concat(c.items.slice(c.i).filter(x => !this.esDictado(x)));
+    const quitados = antes - c.items.length;
+    toast(quitados > 1 ? `🔇 Salté ${quitados} dictados de esta sesión. Sin problema: no cuentan como fallo.` : '🔇 Dictado saltado. No cuenta como fallo.');
+    if (c.i < c.items.length) Session.renderItem(); else { Session.cur = null; if (c.res.length) Session.finish(c); else App.go(c.back || 'hoy'); }
+  }
 };
 </script>
 </body>
