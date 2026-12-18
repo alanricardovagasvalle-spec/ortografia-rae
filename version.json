@@ -1,12 +1,12 @@
 {
-  "html": 14,
+  "html": 15,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "cac021ce69795b4c3d6fc0c1a3ce0beab1e8f6b7a66e0734c9056ff9cf0a39c7",
+  "sha256": "973a84bc2df6217bd34c39ed8e119a1c5c24bb8a42e4959eae4d678987021c5e",
   "htmlMinApk": 6,
   "apk": 9,
   "apkName": "1.8",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "a557925302204b67b71e3fdfc8b71ed8c1767bcbf815b26292e13bddbe522b46",
-  "notas": "Arreglos: la cursiva se ve bien en los ejercicios, las tablas caben en el celular y se corrigieron varias preguntas",
+  "notas": "Las palabras de las que habla cada pregunta ahora se resaltan",
   "fecha": "2026-12-18"
 }
