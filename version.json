@@ -1,12 +1,12 @@
 {
-  "html": 29,
+  "html": 30,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "dc8b24b543fb72b7f4ebac70659d0ea161a2b1cbf0597cca9f9a01804dd54d9b",
+  "sha256": "8c7fe2f3bf893f4308d3c23a875dc870694d61079756db885bb16ac3254a7d30",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Antes de lo nuevo, lo anterior: calentamiento y repaso primero; práctica diaria pareja; notas que completan 100 lecciones y 32 preguntas fuera de tema retiradas",
+  "notas": "Lección más limpia: datos clave en tarjetitas deslizables, objetivos plegados y pestañas de explicación en una fila",
   "fecha": "2026-12-21"
 }
