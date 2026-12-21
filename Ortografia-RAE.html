@@ -664,6 +664,8 @@ html:not([data-estilo=clasico]) .card>:last-child{margin-bottom:0}
 .pt-unidad{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;margin-bottom:2px}
 [data-estilo=imprenta] .pt-unidad{font-family:"Cormorant SC",Georgia,serif;text-transform:none;font-size:.9rem;font-weight:600}
 [data-estilo=teatro] .pt-unidad{color:#FFE3E8}
+.notas-cob{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent,#FFB020) 14%,transparent);border-left:4px solid var(--accent,#FFB020)}
+.notas-cob ul{margin:6px 0 0;padding-left:20px}.notas-cob li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -15420,6 +15422,459 @@ ORTO_GEN.plantillas.push(
     exp: "Los dos puntos unen dos oraciones cuando la segunda explica la causa de la primera, sin conjunción." }
 );
 
+/* 99-cobertura.js */
+/* Revisión de cobertura (2026-12): notas que completan cada lección y preguntas retiradas por ser de otro tema o dudosas. */
+window.ORTO = window.ORTO || { units: [] };
+window.ORTO.cobertura = {
+ "notas": {
+  "fundamentos-1": [
+   "Caligrafía es la belleza del trazo a mano; tipografía, los tipos de imprenta, espacios y márgenes; ortología, las normas de la pronunciación culta; paleografía, el estudio de escrituras antiguas.",
+   "La pronunciación culta varía más de una zona a otra que la ortografía, y una escritura común ayuda a frenar que el español se fragmente en variedades distintas.",
+   "Cada lengua tiene sus convenciones: el sonido /ñ/ se escribe ñ en español, ny en catalán, gn en francés e italiano y nh en portugués.",
+   "El alemán escribe con mayúscula todos los sustantivos; el español, solo los nombres propios. Son convenciones propias de cada lengua.",
+   "Una misma lengua puede escribirse con sistemas distintos: el serbio, por ejemplo, usa el alfabeto latino y el cirílico."
+  ],
+  "fundamentos-2": [
+   "La h de hueso y huevo no es etimológica: se añadió ante el diptongo ue inicial; por eso óseo y óvulo, que no lo tienen, se escriben sin h.",
+   "Ante b o p se escribe m, nunca n; por eso tan + bien da también.",
+   "Bailaor, cantaor y tablao se escriben sin -d- porque reflejan la pronunciación andaluza propia del flamenco, que la RAE admite.",
+   "Aún hay hablantes, sobre todo en España, que distinguen /s/ y /z/; por eso la escritura mantiene c/z y s. Cuzco y Cusco son un raro caso de seseo llegado a la escritura.",
+   "Algunos grupos cultos difíciles se simplificaron al adaptarse al español: sancto > santo, psalmo > salmo."
+  ],
+  "fundamentos-3": [
+   "El alfabeto latino del siglo I a. C. tenía 23 letras: no tenía ñ, j, u ni w. La u y la j nacieron como variantes de la v y la i (la j conserva el punto de la i).",
+   "En latín una sola letra valía por u y por v. La ñ nació como abreviatura de nn, y la w entró por préstamos de otras lenguas.",
+   "En español b y v suenan igual (baca y vaca se pronuncian igual) y no se pronuncian con los dientes; por eso «ve dentilabial», «ve chica» o «be larga» no sirven para distinguirlas.",
+   "La h no representa ningún sonido en el español estándar; la x suele representar dos sonidos seguidos, /ks/ (examen).",
+   "El dígrafo rr se llama erre doble o doble erre."
+  ],
+  "bv-1": [
+   "Las excepciones de -bilidad llevan v porque derivan de adjetivos con v: civilidad (civil), movilidad (móvil)."
+  ],
+  "bv-2": [
+   "El imperfecto de los verbos en -er e -ir termina en -ía (comía, vivía): no tiene sonido /b/, así que no hay duda entre b y v.",
+   "Vice-, viz- y vi- (‘en lugar de’) llevan v: vicepresidente, vizconde, virrey; no son el prefijo bi- (‘dos’).",
+   "El elemento -fobia, -fobo significa ‘temor o rechazo’ (claustrofobia, xenófobo) y se escribe con b."
+  ],
+  "bv-4": [
+   "Gravar es de la familia de grave y gravamen (‘carga, peso’): de ahí la v, frente a grabar (‘marcar, registrar’).",
+   "Vaca y bovina vienen de palabras latinas distintas (vacca y bos, bovis) y cada una conserva su origen: por eso llevan v y b."
+  ],
+  "gj-1": [
+   "Ante e, i la g sola suena /j/ (gente, gigante); por eso, para el sonido suave se escribe gu: guerra, guiso."
+  ],
+  "gj-2": [
+   "Muchas palabras en -aje vienen del francés, el provenzal o el catalán (-age, -atge) y se adaptaron con j: viaje, garaje, homenaje."
+  ],
+  "gj-3": [
+   "Significado de los elementos cultos: geo- ‘tierra’, -logía ‘estudio, ciencia’, -algia ‘dolor’, gine(co)- ‘mujer’, -rragia ‘flujo, derrame’."
+  ],
+  "h-1": [
+   "En algunos préstamos recientes, como hámster o hachís, la h puede pronunciarse aspirada (como una j suave).",
+   "Juerga procede de la pronunciación andaluza de huelga.",
+   "Muchas palabras con h tienen un pariente culto con f: hijo-filial, hierro-férreo, humo-fumar, hilo-filamento, hambre-famélico.",
+   "Ombligo, umbral e invierno se escriben sin h."
+  ],
+  "h-3": [
+   "Se escribe armonía, sin h.",
+   "Echar (‘lanzar, tirar’) no es del verbo hacer: se escribe sin h (echo, echas); no lo confundas con hecho."
+  ],
+  "h-4": [
+   "Truco para ha/a: si puedes cambiar la palabra por «había» o «ha» por «han», es ha de haber (ha llegado); si no, es la preposición a (voy a casa).",
+   "Tras un artículo o un determinante (un hecho, el hecho) va el sustantivo hecho; echo es siempre una forma del verbo echar.",
+   "Yerro (‘error’, de errar) se escribe con y; hierro es el metal."
+  ],
+  "lly-1": [
+   "La conjunción y interior de compuestos pasa a i: vaivén (va y ven), dieciocho (diez y ocho), calicanto (cal y canto), correveidile (corre, ve y dile).",
+   "La conjunción se mantiene como y al comenzar una pregunta (¿Y Irene?) y ante palabras que empiezan por sonido consonante aunque se escriban con h, como Hitler."
+  ],
+  "lly-2": [
+   "Muchas palabras con ll proceden de grupos latinos como cl-, pl- y fl-: clamare > llamar, pluvia > lluvia, flamma > llama."
+  ],
+  "czs-1": [
+   "Pocas palabras llevan z ante e, i: zeta, zigzag, enzima, nazi, zepelín. Cinc es la forma preferida, aunque zinc también es válida.",
+   "Ante e, i el español escribe c por tradición histórica, y reserva la z para a, o, u, consonante y final de palabra."
+  ],
+  "czs-2": [
+   "Excepciones frecuentes: mozo, pozo, cilindro (sil-), nocivo (-sivo), dulzura (-sura) y dulcísimo (-ísimo con c si la base la tiene).",
+   "Atender da atención y los derivados de verbos en -venir llevan -ción: intervención, convención."
+  ],
+  "czs-3": [
+   "Los verbos en -isar (improvisar, divisar, alisar) no llevan el sufijo -izar: su s viene de la palabra base (improviso, divisa, liso).",
+   "Idiosincrasia se escribe con s: no contiene el elemento -cracia ('gobierno'), así que no es una excepción de democracia.",
+   "En diminutivos como bolsillo la s es de la raíz (bolsa); no hay interfijo -c-, así que no se considera excepción."
+  ],
+  "czs-4": [
+   "En el centro y norte de España s y c/z suenan distinto; en el seseo suenan igual. El seseo es válido en la norma culta, y la escritura mantiene la distinción por tradición."
+  ],
+  "ckq-1": [
+   "Ce y ci no suenan /k/ sino /z/ o /s/ (cena, cine); por eso, para /k/ ante e, i hace falta el dígrafo qu."
+  ],
+  "ckq-2": [
+   "Desde 1815 las voces latinas con qu + vocal sonora se escriben con cu: quadro pasó a cuadro y quota a cuota."
+  ],
+  "ckq-3": [
+   "Entre 1815 y 1869 la k no estaba en el abecedario académico; por eso canguro, disquete o esmoquin entraron adaptados con c o qu.",
+   "Las grafías adaptadas con c o qu (biquini, quiosco) son válidas y no censurables; la k solo conserva la forma original.",
+   "Okupa (y bakalao) se escriben con k en ámbitos juveniles o contestatarios.",
+   "Telequinesia se prefiere a telekinesia, igual que queroseno a keroseno."
+  ],
+  "rrmn-1": [
+   "La rr es un solo dígrafo (un único sonido): no se separa al partir una palabra a final de renglón (pe-rro).",
+   "En pelirrojo y pelirrubio la o de pelo pasa a i, y la r queda entre vocales: por eso se escribe rr.",
+   "Al unir palabras, la tilde se decide en la palabra resultante: contrarréplica (esdrújula) o hazmerreír (hiato)."
+  ],
+  "rrmn-2": [
+   "M, p y b son bilabiales (se pronuncian juntando los labios); por eso ante p y b la nasal que suena es m.",
+   "Si un topónimo extranjero se adapta al español, sigue la regla: Brandenburg pasa a Brandemburgo; los apellidos, como Gutenberg, no se adaptan."
+  ],
+  "rrmn-3": [
+   "Inocente y enorme llevan una sola n; de inocuo se prefiere esa forma, aunque innocuo también es válida."
+  ],
+  "x-1": [
+   "Quedan restos de la x antigua con sonido /j/ en gentilicios como guadijeño (Guadix) o sajeño (Sax).",
+   "En 1815 la Academia reservó la x para /ks/ y pasó a escribir con j el sonido /j/ (exemplo, ejemplo); México conservó la grafía antigua.",
+   "En español no hay palabras que empiecen por /ks/, por eso la x inicial suena /s/; viene de la letra griega xi (xeno-, xilo-, xero-).",
+   "Con el prefijo ex- ('que fue') ante s, como en exsenador, se escriben las dos letras y suenan juntas como /ks/."
+  ],
+  "x-2": [
+   "La e- de escribir, escuela o espléndido es solo vocal de apoyo ante s + consonante; ex- es un prefijo con sentido: 'fuera' (exportar) o 'que fue' (exalumno).",
+   "Tras ex- ante ce o ci se escriben x y c: excelente, excepción, exceso, excitar.",
+   "Llevan x por su familia: experto, experiencia, experimentar, exterior, externo y exportar."
+  ],
+  "x-3": [
+   "Esotérico es 'oculto, para iniciados' y exotérico, lo contrario ('accesible a todos'); exótico significa 'extranjero, raro'.",
+   "Escusado es la forma etimológica y excusado la más usada hoy; por eso conviven las dos para 'retrete'."
+  ],
+  "grupos-1": [
+   "Azahar (flor del naranjo) conserva la h para no confundirse con azar (casualidad).",
+   "Aprehender es 'capturar' y aprender, 'adquirir conocimientos'; aprehensión es 'captura' y aprensión, 'temor infundado'.",
+   "Restablecerse es recuperarse de una enfermedad; reestablecerse, volver a establecerse. Revaluar es subir el valor; reevaluar, volver a evaluar."
+  ],
+  "grupos-2": [
+   "Inocente, inocuo y enorme llevan una sola n; innocuo es variante válida, pero se prefiere inocuo.",
+   "Fláccido y flácido son válidas, pero se prefiere flácido."
+  ],
+  "grupos-3": [
+   "Monstruo conserva el grupo -ns- del latín monstrum; no existe una variante simplificada (mostruo es error).",
+   "La preposición tras procede de trans- por simplificación.",
+   "Con pos- ante s saldría -ss-, ajeno al español, o se perdería la base; por eso se mantiene postsoviético.",
+   "Gánster (de gangster) y bistec (de beefsteak) son extranjerismos adaptados que simplificaron su grupo de consonantes."
+  ],
+  "silabas-1": [
+   "Los adverbios en -mente tienen dos sílabas tónicas, pero solo conservan la tilde del adjetivo: fácilmente (fácil), amablemente (amable).",
+   "Principio de economía: solo se marca con tilde lo que se aparta del patrón más frecuente, para usar el menor número posible de tildes.",
+   "En un diptongo de vocal abierta y cerrada, la abierta es la más perceptible y recibe la tilde: canción, también, adiós."
+  ],
+  "silabas-2": [
+   "Separar sílabas sirve para cortar palabras a final de renglón y para acentuar, porque las reglas de la tilde dependen de la sílaba tónica.",
+   "Si un prefijo acaba en consonante y la base empieza por r, la r suena fuerte y no forma grupo con ella: sub-ra-yar."
+  ],
+  "silabas-3": [
+   "La norma fija diptongos y hiatos según la pronunciación más general del mundo hispánico, para que todos escriban igual."
+  ],
+  "silabas-4": [
+   "Nombres técnicos: aguda es oxítona; llana, grave o paroxítona; esdrújula, proparoxítona; sobresdrújula, superproparoxítona.",
+   "El patrón llano es el más frecuente en español: muchas voces extranjeras se adaptan a él (canguro), y las agudas suelen venir de perder la vocal final.",
+   "Las palabras átonas se apoyan en la tónica vecina y forman con ella un grupo acentual: de mi MAdre.",
+   "Si mencionamos una palabra átona como palabra (el artículo LA), se pronuncia tónica, pero se escribe sin tilde."
+  ],
+  "tildegeneral-1": [
+   "Fue, fui, dio y vio llevan décadas sin tilde; la Ortografía de 2010 fijó lo mismo para guion, truhan, crio, etc., aunque alguien los pronuncie en dos sílabas."
+  ],
+  "tildegeneral-2": [
+   "Si la sílaba tónica lleva diptongo (ie, ue, io, ei, ai…), la tilde va sobre la vocal abierta: camión, después, coméis, habláis.",
+   "Las llanas suelen acabar en vocal, -n o -s (casa, cantan, mesas); por eso solo se marca la aguda con esas terminaciones, que es la menos frecuente."
+  ],
+  "tildegeneral-3": [
+   "Con -l, -r o -z lo normal es la palabra aguda (papel, amor, feliz); la llana con esas terminaciones (fácil, azúcar, lápiz) es rara y por eso se marca.",
+   "Algunas palabras cambian de sílaba tónica en el plural: carácter → caracteres, régimen → regímenes. Acentúa cada forma según su propia pronunciación."
+  ],
+  "tildegeneral-4": [
+   "Dos vocales juntas como ai, ei, ie o ue suelen formar diptongo y cuentan como una sola sílaba (plan-ta-bais, ha-blas-teis); la tilde va en la vocal abierta (murciélago, miércoles).",
+   "Las mayúsculas llevan tilde igual que las minúsculas: ÁFRICA, MÚSICA."
+  ],
+  "tildevocales-1": [
+   "La diéresis de güe y güi se mantiene aunque la palabra lleve tilde: lingüística (lin-GÜÍS-ti-ca), con la tilde en la segunda vocal de ui."
+  ],
+  "tildevocales-2": [
+   "En un mismo verbo la sílaba tónica cambia según la forma: prohibir (i átona, diptongo, sin tilde) frente a prohíbo (i tónica, hiato, con tilde); igual reunir y reúne."
+  ],
+  "diacritica-1": [
+   "Hay más parejas con tilde diacrítica que verás en la próxima lección: sé (de saber o ser) frente a se, y más (cantidad o comparación) frente a mas (= pero)."
+  ],
+  "diacritica-2": [
+   "La lista de palabras con tilde diacrítica es cerrada y corta: la RAE la considera una excepción y recomienda no ampliarla."
+  ],
+  "diacritica-3": [
+   "Una aclaración de 2023 indica que quien escribe puede tildar solo si ve ambigüedad, pero no es obligatorio: la norma general sigue siendo escribirlo sin tilde."
+  ],
+  "interrogativos-1": [
+   "La conjunción que no pregunta ni pondera: va sin tilde en ¿A que no sabes…? (apuesta) o ¡Que te mejores! (deseo), aunque haya signos de interrogación o exclamación.",
+   "También llevan tilde cuando la pregunta va dentro de otra frase (Dime por qué; No sé dónde estás): son las preguntas indirectas, que verás en la siguiente lección."
+  ],
+  "interrogativos-2": [
+   "Si la palabra no encierra una incógnita, es relativo o conjunción y va sin tilde: Te llamo cuando llegue; Quien llegue, que abra; Dice que vendrá.",
+   "Otras locuciones llevan la forma átona y van sin tilde: cada cual, tal cual, de vez en cuando, unos cuantos, cada quien, quien más, quien menos."
+  ],
+  "interrogativos-3": [
+   "Cuan (forma corta de cuanto ante adjetivo o adverbio) va sin tilde si es relativo comparativo (se tumbó cuan largo era) y con tilde si exclama o pregunta (¡Cuán lejos!).",
+   "En para que (finalidad), que es átono: Te dejé un mensaje para que me llamaras. Solo la lleva si preguntas: ¿Para qué?"
+  ],
+  "tildecompuestos-1": [
+   "Los adverbios en -mente conservan la tilde del adjetivo (fácil → fácilmente), igual que las partes de un compuesto con guion; lo verás en la siguiente lección."
+  ],
+  "tildecompuestos-2": [
+   "Las mayúsculas también llevan tilde: Últimamente, Ángel. Solo se omite en las siglas escritas enteramente en mayúsculas (CIA)."
+  ],
+  "tildecompuestos-3": [
+   "Las abreviaturas conservan la tilde de la palabra completa (pág., núm.), a diferencia de las siglas.",
+   "Omitir la tilde en mayúsculas venía de limitaciones técnicas de imprentas y máquinas de escribir, nunca de una norma.",
+   "Los extranjerismos se adaptan según su pronunciación: croissant → cruasán, by-pass → baipás, scooter → escúter, gangster → gánster, paddle → pádel."
+  ],
+  "punto-1": [
+   "Hay puntos que no cierran enunciados: el abreviativo (Sra., pág., EE. UU.), el de cifras u horas (10.30) y el que separa sílabas en transcripciones (at.lán.ti.ko).",
+   "Un enunciado es una unidad de sentido y no necesita verbo: ¡Cuidado!, De acuerdo o Ni idea se escriben y se cierran como cualquier otro.",
+   "Cuanto más largo y complejo es un enunciado, más necesario resulta el punto frente a otros signos.",
+   "Varias ideas completas e independientes no se encadenan con comas: se separan con puntos (o con punto y coma o dos puntos si están muy ligadas)."
+  ],
+  "punto-3": [
+   "Los signos ? y ! (y los puntos suspensivos) marcan además la modalidad; las comillas, los paréntesis y las rayas abren un segundo discurso dentro del principal, que se cierra antes de cerrar el enunciado con punto."
+  ],
+  "coma1-1": [
+   "Un gerundio inicial que enmarca la acción (Ayudándose de un destornillador, abrió la caja) lleva coma detrás; si se intercala entre sujeto y verbo, va entre dos comas.",
+   "Una oración de relativo explicativa (que es médico, en Mi padre, que es médico, lo atendió) también es un inciso y necesita sus dos comas.",
+   "Con «como», la coma cambia el sentido: Me he vestido como me indicaron (modo, tal como dijeron) frente a Me he vestido, como me indicaron (me indicaron que me vistiera)."
+  ],
+  "coma1-3": [
+   "En el encabezamiento de cartas y correos, tras el saludo van dos puntos y no coma: Estimada señora López:; la coma solo aparece como vocativo tras «Hola»: Hola, Ana:."
+  ],
+  "coma2-1": [
+   "Tema anticipado: en «Los grandes almacenes, casi todos abren», el sujeto real es «casi todos». Si se antepone un complemento para enfatizarlo (Vergüenza debería darte), no se escribe coma."
+  ],
+  "coma2-2": [
+   "Un circunstancial intercalado entre el verbo y su complemento, como inciso, va entre dos comas: Carlos fue expulsado, aquel mes de diciembre, de la asociación."
+  ],
+  "coma3-1": [
+   "Si el antecedente es un pronombre personal (yo, tú, él), la relativa es explicativa y lo preferible es encerrarla entre comas: Yo, que siempre lo defendí, no voto en contra."
+  ],
+  "coma3-2": [
+   "«Si» no siempre es condicional: en la copulativa enfática (Si alguien lo sabía era ella, es decir, ella era quien lo sabía) no hay condición real y no se escribe coma."
+  ],
+  "coma3-3": [
+   "Algunas palabras son conector solo con comas: «a propósito» (dicho sea de paso) frente a «a propósito» (adrede); «en cambio» (por el contrario) frente a «en cambio» (a cambio); «entonces» (por tanto) frente a «entonces» (en ese momento).",
+   "Ante un conector que une dos oraciones se usa coma si son cortas, punto y coma si son largas y punto si son muy extensas."
+  ],
+  "puntoycoma-1": [
+   "El punto y coma no es prescindible: jerarquiza la información y muestra el grado de vinculación entre ideas; la duración de la pausa no es un criterio fiable para elegirlo.",
+   "El punto y coma, como la coma, nunca separa el sujeto del verbo ni el verbo de su complemento."
+  ],
+  "puntoycoma-2": [
+   "Se admiten dos veces los dos puntos en un enunciado cuando uno pertenece a una cita entre comillas, porque son discursos distintos."
+  ],
+  "puntoycoma-3": [
+   "En el saludo con vocativo, la coma separa el nombre de la fórmula inicial y los dos puntos cierran el saludo: «Hola, Ana:» o «Querido amigo:».",
+   "Tras un conector enfático (es decir, pues bien) puede escribirse coma en lugar de dos puntos; con coma el énfasis es menor.",
+   "Los conectores como «a saber» se separan con coma de lo anterior y se cierran con dos puntos: «dos sentidos, a saber: piedra y enfermedad»."
+  ],
+  "parentesis-1": [
+   "Las comas aíslan el inciso menos, las rayas algo más y los paréntesis son lo que más lo separa; si el inciso lleva comas dentro, mejor usar paréntesis o rayas.",
+   "Los signos ?, ! y los puntos suspensivos van dentro del paréntesis si pertenecen al inciso, y fuera si afectan a toda la oración; el punto final siempre va fuera."
+  ],
+  "parentesis-2": [
+   "Al suprimir texto con […] se conservan los signos que la cita necesita: «¡Qué extraña familia […]!» o «las luces del muelle […], David sintió».",
+   "No hace falta marcar con […] la omisión al principio o al final de una cita; si se quiere indicar, se usan puntos suspensivos sin corchetes.",
+   "La transcripción fonética se escribe entre corchetes [ˈkasa] y la fonológica entre barras /ˈkasa/."
+  ],
+  "parentesis-3": [
+   "Un inciso se escribe entre comas o entre rayas, nunca con ambos signos a la vez: «La muerte —sea cual sea— duele».",
+   "Si el comentario del narrador interrumpe una frase aún sin terminar, empieza con minúscula y no añade más puntuación que la que ya había.",
+   "En una cita, el comentario del transcriptor va entre rayas si está en medio; si va al final, fuera de las comillas, se separa con coma.",
+   "Dentro de un inciso entre rayas, un dato intercalado va entre paréntesis: «Venezuela —avistada por Colón (1498)— tenía pocos habitantes».",
+   "El guion (-), el signo menos (−) y el guion bajo (_) son signos distintos de la raya (—), más larga, con otras funciones."
+  ],
+  "comillas-1": [
+   "Las comillas angulares derivan de la diple y por eso se llaman también españolas; van centradas en la línea, y las inglesas y simples, en la parte alta.",
+   "Hoy las citas largas se escriben sangradas y en letra menor, sin comillas; antes se repetía » al inicio de cada párrafo, y aún se hace con pensamientos largos."
+  ],
+  "comillas-2": [
+   "Las canciones y las secciones de una publicación van entre comillas como partes de una obra; el título de un poema suelto puede ir entre comillas o en cursiva.",
+   "Un título dentro de otro título va entre comillas si el principal está en cursiva: El tiempo en «Cien años de soledad». Las leyes de nombre corto van sin comillas, con mayúsculas.",
+   "En titulares de prensa, un extranjerismo puede ir entre comillas simples en vez de cursiva: ‘hat-trick’.",
+   "Las comillas no sirven para dar énfasis: sugieren ironía o rareza. Para destacar se usa negrita o cursiva."
+  ],
+  "comillas-3": [
+   "El punto de una abreviatura forma parte de la palabra y se queda dentro de las comillas («Vivo en EE. UU.»); el punto final de la oración va igualmente fuera."
+  ],
+  "interrogacion-1": [
+   "Los signos de interrogación pueden omitirse en títulos de obras o capítulos, y los de exclamación en expresiones claramente exclamativas (Ah, caramba, mil disculpas); nunca ante una capitular.",
+   "Las interjecciones como ¡Ay! o ¡Chist! llevan signos, y con eh cambian el sentido: ¿eh? pide repetir o asentir; ¡eh! llama la atención."
+  ],
+  "interrogacion-2": [
+   "Para pregunta y exclamación a la vez se admite abrir con un signo y cerrar con el otro (¡Cómo te has atrevido?), pero se prefiere ¿¡…!? o ¡¿…?!.",
+   "Si la y inicial va seguida de una expresión introductoria, esta queda fuera y el signo se abre después: «Y, hablando de Estefanía, ¿cuándo viene?»."
+  ],
+  "interrogacion-3": [
+   "Para indicar que una cita no empieza desde el principio, se escriben puntos suspensivos al inicio, sin corchetes y con un espacio: «… un confesor que me confiese».",
+   "En la oralidad corresponden a una entonación suspendida; antiguamente las palabras malsonantes se ocultaban con asteriscos (***), hoy se prefieren los puntos suspensivos."
+  ],
+  "interrogacion-4": [
+   "Tras una abreviatura, el punto de esta, los tres suspensivos y el signo de cierre pueden convivir: «—¿Viste a ese Sr.…?»."
+  ],
+  "signosaux-1": [
+   "El grupo tl se divide según la pronunciación: at-/leta o atle-/ta. Los acrónimos que ya son palabras sí se dividen (ov-/ni, Unes-/co)."
+  ],
+  "signosaux-2": [
+   "Los nombres de pila compuestos no llevan guion (Juan Luis, Ana Belén); en los apellidos compuestos sí se usa (Sánchez-Cano), para distinguirlos de dos apellidos.",
+   "Las duplicaciones intensivas no llevan guion (listo listo), y las onomatopeyas por repetición usadas como sustantivo se escriben juntas: tictac, zigzag.",
+   "Al coordinar prefijos sobre la misma base se puede omitir la base solo si todos están prefijados: pre- y posoperatorio, no «pre- y cancerosas».",
+   "Si el prefijo y un nombre propio forman otro nombre propio, no hay guion: Sudamérica, Prepirineo. El guion une pero cada parte conserva su tilde o mayúscula."
+  ],
+  "signosaux-3": [
+   "Entre la cifra y el símbolo de la unidad se deja un espacio (120 km/h); la barra, en cambio, va sin espacios.",
+   "La pleca (|) se usa en contextos técnicos, por ejemplo para el valor absoluto en matemáticas: |x|."
+  ],
+  "signosaux-4": [
+   "No debe usarse el acento agudo (´) en lugar del apóstrofo (’): se escribe O’Donnell, no O´Donnell."
+  ],
+  "mayus1-2": [
+   "Las siglas se escriben sin puntos ni espacios (ONU, no O.N.U.).",
+   "Que las mayúsculas no llevaran tilde fue un mito por las limitaciones de imprentas y máquinas de escribir; hoy la norma exige tilde. No se mezclan mayúsculas y minúsculas dentro de una palabra (HoLa), salvo algunas marcas y siglas."
+  ],
+  "mayus1-3": [
+   "También llevan el artículo con mayúscula, como parte del nombre, La Haya, Los Ángeles, Las Palmas y El Cairo; en cambio, los Andes o la Patagonia lo llevan en minúscula.",
+   "Si el artículo es parte del nombre y va en mayúscula, no se contrae con a ni de: viajo a El Salvador, vuelo de El Cairo.",
+   "En los mapas el genérico suele ir con mayúscula (Río Orinoco) por ser una etiqueta; en un texto corrido va en minúscula: el río Orinoco."
+  ],
+  "mayus1-4": [
+   "Pista: si una palabra aparece en la sigla, forma parte del nombre. OMS incluye Organización, pero Amnistía Internacional es AI; por eso «la organización Amnistía Internacional» lleva minúscula."
+  ],
+  "mayus2-4": [
+   "Cuando «guerra civil» y su adjetivo solo describen, todo va en minúscula: la guerra civil española, las guerras púnicas.",
+   "Los nombres de impuestos y de documentos van en minúscula; solo su sigla va en mayúsculas: impuesto sobre la renta, documento nacional de identidad (DNI)."
+  ],
+  "prefijos-1": [
+   "Significado de algunos prefijos: ex- «que fue y ya no es», vice- «que hace las veces de», pos- «después de», semi- «medio o a medias», anti- «contrario a»."
+  ],
+  "prefijos-2": [
+   "Excepcionalmente puede usarse guion tras el prefijo para destacar su sentido literal: re-presentar significa «volver a presentar», frente a representar."
+  ],
+  "prefijos-3": [
+   "Ante un sustantivo masculino, veintiuno se apocopa y lleva tilde por ser aguda acabada en -n: veintiún años; ante femenino, sin tilde: veintiuna casas.",
+   "Los millares se escriben aparte de lo que sigue, como numerales yuxtapuestos: mil doscientos, dos mil quinientos."
+  ],
+  "juntosep1-1": [
+   "Muchos verbos y adjetivos piden la preposición por seguida de que: luchar por que, votar por que, velar por que, ansioso por que. Ahí se escribe por que, separado y sin tilde.",
+   "Recuerda: «sé» (del verbo saber) lleva tilde y el pronombre «se» no; por eso se escribe «No sé por qué…»."
+  ],
+  "juntosep1-3": [
+   "Donde sigue la misma pauta que adonde: dónde con tilde si pregunta o exclama, también en indirectas (No sé dónde vive); donde sin tilde si es relativo (la casa donde vivo)."
+  ],
+  "juntosep1-4": [
+   "Aparte nació de la fusión de a + parte, igual que aunque (aun + que); hoy se escribe en una sola palabra."
+  ],
+  "juntosep2-3": [
+   "Pista: si admite «alguno/alguna» detrás (sin vergüenza alguna), es preposición + sustantivo y va separado; si funciona como nombre con artículo (un sinvergüenza), va junto."
+  ],
+  "juntosep2-4": [
+   "Recuerda: «siéntate» es una palabra esdrújula y por eso lleva tilde, aunque sea un verbo con pronombre."
+  ],
+  "abreviaturas-1": [
+   "Sigla: iniciales en mayúsculas, sin punto (ONU, DVD, CIA). Símbolo: forma fija internacional, sin punto ni plural (km, kg, €, %). Solo la abreviatura lleva punto o barra.",
+   "Si la abreviatura va ante un paréntesis de cierre, conserva su punto, y el punto final del enunciado va después: (quemaduras, mutaciones, etc.).",
+   "Las mayúsculas también llevan tilde, y las iniciales de un nombre son abreviaturas: M. Á. (Miguel Ángel), con punto y espacio.",
+   "Algunas abreviaturas que se leen deletreando, como S. A., hoy pueden escribirse ya como siglas, sin puntos: SA.",
+   "Una buena abreviatura debe suprimir al menos dos letras: si solo quitas una, el punto ocupa su lugar y no ahorras nada."
+  ],
+  "abreviaturas-2": [
+   "También es válida nro. para «número» (uso americano). La o volada de n.º es º, no el signo de grado ° ni una o normal."
+  ],
+  "abreviaturas-3": [
+   "Evita que una abreviatura quede sola en la última línea de un párrafo: en ese caso es mejor escribir la palabra completa.",
+   "En et al. (et alii) solo al. es abreviatura y lleva punto; et es la palabra latina completa, sin punto.",
+   "Para las doce del mediodía se usa m. (de meridies): 12 m.; a. m. y p. m. son antes y después del mediodía."
+  ],
+  "siglas-1": [
+   "Si una sigla empieza por s + consonante (SGAE), al leerla se añade una e de apoyo: [esgáe].",
+   "Las siglas de títulos de libros o revistas van en cursiva, como el título que representan: BRAE (Boletín de la Real Academia Española)."
+  ],
+  "siglas-2": [
+   "ONGs se desaconseja porque mezcla mayúsculas con una s minúscula (y una S mayúscula parecería otra inicial); además, la s y el apóstrofo son calcos del inglés.",
+   "Los acrónimos que imitan a propósito una palabra común, como AVE (Alta Velocidad Española), suelen mantenerse en mayúsculas.",
+   "Las siglas en mayúsculas no se dividen a final de línea, pero los acrónimos lexicalizados (radar, Unesco) son palabras plenas y se dividen como cualquier otra: ra-dar."
+  ],
+  "siglas-3": [
+   "Los puntos cardinales se escriben N, S, E y O (oeste); los elementos químicos, con inicial mayúscula (Au es oro, Fe es hierro); el símbolo de segundo es s.",
+   "Se admite L mayúscula para el litro (además de l) porque la l minúscula se confunde fácilmente con el número 1."
+  ],
+  "extranjerismos-1": [
+   "Cada lengua aporta sus voces: pizza es italiana, ballet francesa, software inglesa, geisha japonesa y apartheid afrikáans (lengua de Sudáfrica).",
+   "Basta una sola marca: o cursiva o comillas, nunca las dos a la vez (no «<i>rock</i>»).",
+   "En manuscritos se prefieren las comillas latinas « »; también valen las inglesas “ ”. Una cita breve en otra lengua, si no lleva comillas, va en cursiva.",
+   "Los nombres de marca (iPad, Google) son nombres propios: no se ponen en cursiva y conservan su grafía propia.",
+   "Las voces ya adaptadas (golf, fútbol, champú, bufé) van en redonda; la forma original (buffet) va en cursiva. A veces una voz se adapta en un país (beis) y se usa cruda en otro (beige)."
+  ],
+  "extranjerismos-2": [
+   "Otras adaptaciones habituales: leader → líder, sweater → suéter, gangster → gánster, ghetto → gueto, yogourt → yogur y paddle → pádel."
+  ],
+  "extranjerismos-3": [
+   "Significados: a priori es 'antes de examinar el asunto'; in situ, 'en el lugar'; sine die, 'sin fecha fijada'; ad hoc, 'hecho para un fin'; rara avis, 'persona o cosa excepcional'.",
+   "Significados: ipso facto es 'inmediatamente'; alter ego, 'otro yo'; grosso modo, 'a grandes rasgos'; motu proprio, 'por propia iniciativa'; statu quo, 'estado actual de las cosas'; sui generis, 'singular'.",
+   "Statu quo viene de la fórmula latina «in statu quo ante», donde statu es la forma latina de status; por eso no se escribe status quo.",
+   "Otros dobletes en -o: pódium/podio y ultimátum/ultimato, junto a currículum/currículo, memorándum/memorando y referéndum/referendo."
+  ],
+  "nombrespropios-3": [
+   "Cambios oficiales de nombre: Ghana se llamó antes Costa de Oro, Burkina Faso era Alto Volta y San Petersburgo fue Leningrado en la época soviética.",
+   "Prueba del artículo: si se puede intercalar un adjetivo («el caudaloso Amazonas»), el artículo no forma parte del nombre; si el adjetivo va delante de todo («el caótico El Cairo»), sí.",
+   "Más gentilicios: de Texas, texano; de Oaxaca, oaxaqueño; de Kenia, keniano o keniata. Los acabados en -í hacen el plural en -íes o -ís (cataríes, pakistaníes)."
+  ],
+  "numeros1-3": [
+   "Con un número decimal, el sustantivo va en plural aunque la cifra sea menor que uno: 0,5 millones y 1,5 millones."
+  ],
+  "numeros2-2": [
+   "Los cargos y títulos (papa, rey, reina) van en minúscula aunque lleven nombre detrás: el papa Juan Pablo II, el rey Felipe VI."
+  ],
+  "numeros2-3": [
+   "Los días de la semana, como los meses, se escriben en minúscula: lunes, martes.",
+   "a. m. es 'ante meridiem' (antes del mediodía) y p. m. es 'post meridiem' (después del mediodía); ambas se escriben con puntos y espacio."
+  ]
+ },
+ "quitar": [
+  "e1s1urvz",
+  "eaaellr",
+  "emgikvy",
+  "e1q9fm5t",
+  "e1wvkhc",
+  "ejcakcd",
+  "e1uv0sdu",
+  "e1lgjh1z",
+  "e1e5e2v",
+  "e1q4te6v",
+  "e15zgdus",
+  "e1210vl6",
+  "ello7gn",
+  "e89xees",
+  "egpkee4",
+  "e1d4ufh8",
+  "ezuwh2h",
+  "e6p5ova",
+  "esssjgd",
+  "e1oghi7q",
+  "edide2l",
+  "e14hhfjq",
+  "e1dxujh7",
+  "e1bjb1ny",
+  "e1ij5hhs",
+  "e1hk928u",
+  "euisx6x",
+  "e1uc9wp5",
+  "e1qdcixx",
+  "e1lfxv9t",
+  "e1xxi4e8",
+  "e1s8yrjd"
+ ]
+};
+
 /* z-cl-01-fundamentos.js */
 // Explicaciones por elemento (clasificar / relacionar) — unidad fundamentos.
 (function (P) {
@@ -22351,6 +22806,15 @@ function buildIndex() {
     }
   }
   C.bloques = bset;
+  // Revisión de cobertura: cada pregunta debe poder responderse con lo que enseña la lección.
+  // Las notas completan la lección; las preguntas de otro tema (o dudosas) se retiran.
+  const cob = (window.ORTO && window.ORTO.cobertura) || {};
+  C.notas = cob.notas || {};
+  (cob.quitar || []).forEach(id => {
+    const e = C.ex[id]; if (!e) return;
+    [C.practice, C.byLesson, C.genByLesson].forEach(m => { const a = m[e.lec]; if (a) { const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); } });
+    delete C.ex[id];
+  });
 }
 
 function fillGaps(w) { return w.replace(/\{([^{}]*)\}/g, (m, g) => g.split('|')[0]); }
@@ -23081,9 +23545,14 @@ function buildDaily(n) {
   const done = doneLessons(); if (!done.length) return [];
   const due = dueCards().slice(0, Math.round(n * 0.6));
   const chosen = new Set(due);
-  // nuevos: priorizar lecciones recientes
-  const recent = done.slice().sort((a, b) => S.lessons[b.id].done - S.lessons[a.id].done);
-  const weights = recent.map((l, i) => ({ l: l.id, w: 1 / (1 + i * 0.35) }));
+  // cada lección aprendida sale al menos una vez al día (lo antiguo no se queda atrás)
+  done.slice().sort(() => Math.random() - 0.5).forEach(l => {
+    if (chosen.size >= Math.round(n * 0.85) || Array.from(chosen).some(id => C.ex[id] && C.ex[id].lec === l.id)) return;
+    const pool = lessonPool(l.id).filter(id => !chosen.has(id)); if (!pool.length) return;
+    chosen.add(pool.slice().sort((a, b) => lastSeen(a) - lastSeen(b))[0]);
+  });
+  // nuevos: todas las lecciones pesan parecido; un poco más las que se te están olvidando
+  const weights = done.map(l => ({ l: l.id, w: 1 + (100 - lessonMastery(l.id)) / 100 }));
   let guard = 0;
   while (chosen.size < Math.round(n * 0.85) && guard++ < 400) {
     let r = Math.random() * weights.reduce((a, x) => a + x.w, 0), lec = weights[0].l;
@@ -23257,6 +23726,29 @@ function ritmoInfo() {
   }
   const ganada = extra && conds.every(c => c.ok);
   return { base, max, n, hoy, libre, extra, ganada, puede: libre || ganada, tope: n >= max, conds };
+}
+/* ---------- Antes de lo nuevo, recordar lo anterior ---------- */
+function repasoHoy() { const t = today(); return Object.values(S.lrev).some(r => r.hist && r.hist.length && r.hist[r.hist.length - 1][0] === t); }
+/** La lección nueva espera si hay una prueba de repaso pendiente (basta con hacerla, no hace falta aprobarla). */
+function repasoAntes(lecId) { const L = S.lessons[lecId]; return !(L && L.done) && dueReviews().length > 0; }
+/** Calentamiento: unas preguntas de lecciones anteriores antes de estudiar una nueva. */
+function calentamientoAntes(lecId) {
+  const L = S.lessons[lecId]; if ((L && L.done) || !doneLessons().length) return false;
+  return !((S.flags.calent || {})[lecId]) && !repasoHoy();
+}
+function buildCalentamiento(n = 6) {
+  const done = doneLessons(); if (!done.length) return [];
+  const rapido = e => e && !['dictado', 'fix', 'texto', 'punct'].includes(e.t);   // 2 minutos: nada de dictados ni textos largos
+  const due = dueCards().map(exObj).filter(rapido).slice(0, 3);
+  const flojas = done.slice().sort((a, b) => lessonMastery(a.id) - lessonMastery(b.id) || S.lessons[a.id].done - S.lessons[b.id].done).slice(0, 3).map(l => l.id);
+  const resto = pickFromLessons(flojas, n * 2, { noPractice: true, genShare: 0, filter: rapido }).filter(e => !due.some(d => d.id === e.id));
+  return interleave(due.concat(resto).slice(0, n));
+}
+function startCalentamiento(lecId, back) {
+  const items = buildCalentamiento(); const fin = () => { S.flags.calent = S.flags.calent || {}; S.flags.calent[lecId] = today(); Store.save(); };
+  if (!items.length) { fin(); return App.go('leccion', lecId); }
+  Session.start({ title: '🔥 Calentamiento: recuerda lo anterior', items, mode: 'practice', ctx: 'calentamiento', back: back || 'leccion/' + lecId, onFinish: fin,
+    afterHTML: () => '<p>Tu cerebro ya trajo de vuelta lo anterior. Ahora lo nuevo se engancha mejor a lo que ya sabes.</p>' });
 }
 function puedeLeccionNueva(lecId) { const L = S.lessons[lecId]; return !!(L && L.done) || ritmoInfo().puede; }
 function miniPrueba() {
@@ -24000,7 +24492,7 @@ const Views = {
       </div>
       ${d.kind === 'leccion' && !puedeLeccionNueva(d.lec) ? ritmoHTML(d) : `<div class="card plan-today">
         <div class="pt-left"><div class="daynum">Día<br><b>${d.n}</b></div></div>
-        <div class="pt-mid">${unidadDe(d) ? `<div class="pt-unidad small muted">${esc(unidadDe(d))}</div>` : ''}<h3>${planTitle(d)}</h3><p class="muted">${d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>${d.kind === 'leccion' && ritmoInfo().ganada ? '<p class="small ok">⭐ Lección extra desbloqueada: cumpliste todo lo de hoy.</p>' : ''}</div>
+        <div class="pt-mid">${unidadDe(d) ? `<div class="pt-unidad small muted">${esc(unidadDe(d))}</div>` : ''}<h3>${planTitle(d)}</h3><p class="muted">${d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>${d.kind === 'leccion' && repasoAntes(d.lec) ? '<p class="small"><b>🔁 Antes:</b> tu prueba de repaso pendiente.</p>' : d.kind === 'leccion' && calentamientoAntes(d.lec) ? '<p class="small"><b>🔥 Antes:</b> 2 minutos de calentamiento con lo anterior.</p>' : ''}${d.kind === 'leccion' && ritmoInfo().ganada ? '<p class="small ok">⭐ Lección extra desbloqueada: cumpliste todo lo de hoy.</p>' : ''}</div>
         <div class="pt-right"><button class="btn primary big" id="h-plan">${d.kind === 'leccion' ? 'Estudiar la lección' : 'Empezar'}</button></div>
       </div>`}
       ${seguirHTML()}
@@ -24073,9 +24565,12 @@ const Views = {
     main.innerHTML = `
       <div class="crumbs"><a href="#temario">Temario</a> › ${esc(u.bloque)} › ${u.icono} ${esc(u.titulo)}</div>
       <h1>${esc(l.titulo)}</h1>
+      ${(() => { const ok = !L.done && puedeLeccionNueva(l.id); if (ok && repasoAntes(l.id)) { const n = dueReviews().length; return `<div class="card antes"><h3>🔁 Primero, tu prueba de repaso</h3><p>Tienes <b>${n}</b> lección(es) por repasar. Antes de aprender algo nuevo, recuerda lo anterior: así no se te va borrando. <b>No hace falta aprobarla</b>, solo hacerla.</p><button class="btn primary big" id="lx-rev">Hacer el repaso</button></div>`; }
+        if (ok && calentamientoAntes(l.id)) return `<div class="card antes"><h3>🔥 Calentamiento (2 minutos)</h3><p>6 preguntas rápidas de lo que ya estudiaste, empezando por lo que más se te está olvidando. Recordar antes de aprender ayuda a que lo nuevo se quede.</p><button class="btn primary big" id="lx-cal">Empezar el calentamiento</button></div>`; return ''; })()}
+      <div class="lx-cuerpo" ${!L.done && puedeLeccionNueva(l.id) && (repasoAntes(l.id) || calentamientoAntes(l.id)) ? 'style="display:none"' : ''}>
       ${l.n === 1 ? `<div class="card intro">${u.intro}</div>` : ''}
       <div class="card"><h3>🎯 Al terminar sabrás…</h3><ul>${l.objetivos.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
-      <div class="resumen"><b>La regla en una frase:</b> ${esc(l.resumen)}</div></div>
+      <div class="resumen"><b>La regla en una frase:</b> ${esc(l.resumen)}</div>${(C.notas[l.id] || []).length ? `<div class="notas-cob"><b>📌 También vas a necesitar</b><ul>${C.notas[l.id].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>
       <div class="card"><div id="lx"></div></div>
       <div class="card"><h3>📋 Ejemplos</h3><table class="ejemplos"><tr><th>✔ Correcto</th><th>✘ Incorrecto</th><th>Por qué</th></tr>
         ${l.ejemplos.map(e => `<tr><td class="ok">${esc(e.ok)}</td><td class="mal">${esc(e.mal || '')}</td><td>${e.nota ? e.nota : ''}</td></tr>`).join('')}</table></div>
@@ -24088,8 +24583,11 @@ const Views = {
           ${L.done ? `<button class="btn${necesitaRefuerzo(l.id) ? ' primary' : ''}" id="lx-ref">🔄 Refuerzo guiado${necesitaRefuerzo(l.id) ? ' (pendiente)' : ''}</button>` : ''}
         </div>
       </div>
+      </div>
       <div class="row between"><span>${prev ? `<a href="#leccion/${prev.id}">← ${esc(prev.titulo)}</a>` : ''}</span><span>${next ? `<a href="#leccion/${next.id}">${esc(next.titulo)} →</a>` : ''}</span></div>`;
     lessonExplainer($('#lx', main), l);
+    const lr = $('#lx-rev', main); if (lr) lr.onclick = () => startReviewTest('leccion/' + l.id);
+    const lc = $('#lx-cal', main); if (lc) lc.onclick = () => startCalentamiento(l.id);
     $('#lx-prac', main).onclick = () => {
       Session.start({
         title: 'Práctica: ' + l.titulo, items: shuffle(C.practice[l.id].map(exObj)), mode: 'practice', ctx: 'leccion', back: 'leccion/' + l.id,

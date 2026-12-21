@@ -1,12 +1,12 @@
 {
-  "html": 28,
+  "html": 29,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "ba7bb23196f1973bf366901d837b83f1141156bd58c0df04967d1356208ebbe8",
+  "sha256": "dc8b24b543fb72b7f4ebac70659d0ea161a2b1cbf0597cca9f9a01804dd54d9b",
   "htmlMinApk": 6,
   "apk": 10,
   "apkName": "1.9",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "El título del día ya no repite palabras: unidad pequeña arriba y la lección como título",
-  "fecha": "2026-12-18"
+  "notas": "Antes de lo nuevo, lo anterior: calentamiento y repaso primero; práctica diaria pareja; notas que completan 100 lecciones y 32 preguntas fuera de tema retiradas",
+  "fecha": "2026-12-21"
 }
