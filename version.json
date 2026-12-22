@@ -1,12 +1,12 @@
 {
-  "html": 30,
+  "html": 31,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "8c7fe2f3bf893f4308d3c23a875dc870694d61079756db885bb16ac3254a7d30",
+  "sha256": "ed184e778027c28bf5e9241c9cdca888809ecb4b69182f0f1ef0b1c0ca1c6aab",
   "htmlMinApk": 6,
-  "apk": 10,
-  "apkName": "1.9",
+  "apk": 11,
+  "apkName": "2.0",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "ece76ec03db1d390f2ea5bf8754a4df2f60eb29179cc481911b465da612fdbcf",
-  "notas": "Lección más limpia: datos clave en tarjetitas deslizables, objetivos plegados y pestañas de explicación en una fila",
-  "fecha": "2026-12-21"
+  "apkSha256": "3b9d40ae491c9e3e5a55a0334435c7596e9f20067fb3387d6ccb7130d93a2300",
+  "notas": "Las actualizaciones ahora se instalan solas",
+  "fecha": "2026-12-22"
 }

@@ -24256,19 +24256,60 @@ const Actualizar = {
       if (u === 'app') { b.remove(); OrtoUpdate.installApp(); }
     };
   },
-  check() { if (this.has()) { toast('Buscando actualizaciones…'); OrtoUpdate.check(); } }
+  manual: 0, pendiente: false,
+  check() { if (this.has()) { this.manual = Date.now(); toast('Buscando actualizaciones…'); OrtoUpdate.check(); } },
+  /* El contenido nuevo se aplica solo al salir de la app, y nunca a mitad de una lección, un ejercicio,
+     una ventana abierta o los ajustes (allí se puede estar eligiendo un archivo). */
+  VISTAS: ['hoy', 'plan', 'temario', 'progreso', 'ayuda', 'practica', 'pruebas'],
+  puedeAplicar() {
+    const m = document.getElementById('modal');
+    return this.pendiente && document.visibilityState === 'hidden' && !Session.cur && this.VISTAS.includes(App.view) && !(m && m.classList.contains('show'));
+  },
+  aplicarSiPuede() {
+    if (!this.puedeAplicar()) return;
+    this.pendiente = false;
+    try { Store.saveNow(true); } catch (x) { }
+    OrtoUpdate.apply();
+  },
+  init() {
+    if (!this.has()) return;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') setTimeout(() => this.aplicarSiPuede(), 800);   // primero se guarda el progreso
+      else this.novedades();
+    });
+    this.novedades();
+  },
+  /** Tras cambiar de versión, cuenta una sola vez y en corto qué hay de nuevo. */
+  novedades() {
+    if (document.visibilityState !== 'visible') return;
+    try {
+      const i = this.info(), ver = i.pagina || i.html || 0, antes = +(localStorage.getItem('orto_upd_vista') || 0);
+      if (!ver || ver === antes) return;
+      localStorage.setItem('orto_upd_vista', ver);
+      if (!antes || ver < antes) return;
+      const notas = i.notas || localStorage.getItem('orto_upd_notas') || '';
+      this.banner(`<div><b>✨ App actualizada.</b> ${esc(notas)}</div>`);
+      const b = document.getElementById('upd-banner'); setTimeout(() => { if (b && /App actualizada/.test(b.textContent)) b.remove(); }, 9000);
+    } catch (e) { }
+  }
 };
 /* Si hay app nueva (APK) e interfaz nueva (HTML) a la vez, manda el aviso de la app:
    el APK ya trae la interfaz nueva, y antes el aviso de la interfaz tapaba al de la app. */
 window.OrtoUpd = {
   _apk: null,
   ready(ver, notas) {
+    Actualizar.pendiente = true;
+    try { localStorage.setItem('orto_upd_notas', notas || ''); } catch (e) { }
+    if (document.visibilityState === 'hidden') return Actualizar.aplicarSiPuede();
     if (this._apk) return this.apk(this._apk[0], this._apk[1], true);
-    Actualizar.banner(`<div><b>✨ Actualización descargada.</b> ${notas ? esc(notas) + ' ' : ''}<span class="small">Se aplicará la próxima vez que abras la app, o ahora mismo (tu progreso ya está guardado).</span></div><button class="btn small primary" data-u="aplicar">Aplicar ahora</button>`);
+    // solo si la persona la buscó a mano se ofrece aplicarla ya; si no, se aplica sola al salir
+    if (Date.now() - Actualizar.manual < 120000) Actualizar.banner(`<div><b>✨ Actualización descargada.</b> ${notas ? esc(notas) + ' ' : ''}<span class="small">Se aplicará sola cuando salgas de la app, o ahora mismo (tu progreso ya está guardado).</span></div><button class="btn small primary" data-u="aplicar">Aplicar ahora</button>`);
   },
   apk(nombre, notas, conHtml) {
+    // app 2.0+: se instala sola en segundo plano; el aviso solo sale si se buscó a mano o si el teléfono no lo permite
+    if (Actualizar.info().auto && Date.now() - Actualizar.manual > 120000) return;
     this._apk = [nombre, notas];
-    Actualizar.banner(`<div><b>📲 Hay una versión nueva de la app${nombre ? ' (' + esc(nombre) + ')' : ''}.</b> ${notas ? esc(notas) : ''} ${conHtml ? '<span class="small">Ya trae también la interfaz nueva.</span> ' : ''}<span class="small">La primera vez Android te pedirá permitir que esta app instale actualizaciones. Tu progreso se conserva.</span></div><button class="btn small primary" data-u="app">Actualizar</button>`);
+    Actualizar.banner(`<div><b>📲 Hay una versión nueva de la app${nombre ? ' (' + esc(nombre) + ')' : ''}.</b> ${notas ? esc(notas) : ''} ${conHtml ? '<span class="small">Ya trae también la interfaz nueva.</span> ' : ''}<span class="small">Si Android te lo pide, permite que esta app instale actualizaciones. Tu progreso se conserva.</span></div><button class="btn small primary" data-u="app">Actualizar</button>`);
   },
   status(msg) { toast(esc(msg)); }
 };
@@ -24363,6 +24404,7 @@ const App = {
     this.fromHash();
     Store.renderStatus(); setInterval(() => Store.renderStatus(), 15000);
     Reminders.init();
+    try { Actualizar.init(); } catch (e) { console.warn('Actualizar', e); }
     if (Nativo.has) { Nativo.setReminder(); setInterval(() => Nativo.syncText(), 120000); }
     if (src && src !== 'navegador' && src !== 'base de datos') toast(`Progreso cargado desde: ${src}`);
     if (!S.flags.onboarded) setTimeout(() => Onboarding.show(), 300);
@@ -25012,11 +25054,12 @@ const Views = {
         ${!Voz.ok() ? Nativo.has ? '<p class="small mal">Tu teléfono no tiene una voz en español instalada; los dictados usarán el modo «memoria visual». Puedes instalarla en Ajustes de Android › Idioma › Texto a voz.</p>' : '<p class="small mal">No se detectan voces en español en este navegador; los dictados usarán el modo «memoria visual». En Windows puedes añadir voces en Configuración › Hora e idioma › Voz.</p>' : ''}
       </div>
       ${Actualizar.has() ? (() => { const i = Actualizar.info(); return `<div class="card"><h3>📲 Actualizaciones</h3>
-        <p>La app busca versiones nuevas sola cada vez que la abres (si hay internet) y las descarga sin borrar tu progreso.</p>
+        <p>Las lecciones y mejoras nuevas se descargan solas y se aplican cuando sales de la app, sin borrar tu progreso. ${i.auto ? 'Las versiones nuevas de la app también se instalan solas, con wifi y cuando no la estás usando.' : i.auto === false ? i.permiso === false ? 'Para que las versiones nuevas de la app también se instalen solas, permite a esta app instalar aplicaciones.' : 'Las versiones nuevas de la app te pedirán confirmar con un toque.' : ''}</p>${i.permiso === false && i.sdk >= 31 ? '<p><button class="btn small" id="aj-perm">Dar permiso</button></p>' : ''}
         <p class="small muted">App ${esc(i.apkName || '')} · contenido v${i.html || '?'} · última comprobación: ${i.lastCheck ? haceCuanto(i.lastCheck) : 'nunca'}</p>
         <button class="btn" id="aj-upd">Buscar actualizaciones ahora</button></div>`; })() : ''}
       <div class="card danger"><h3>Zona peligrosa</h3><button class="btn bad" id="aj-reset">Borrar todo mi progreso</button></div>`;
     const au = $('#aj-upd', main); if (au) au.onclick = () => Actualizar.check();
+    const ap = $('#aj-perm', main); if (ap) ap.onclick = () => { try { OrtoUpdate.askInstall(); } catch (e) { } };
     Avisos.bindAjustes(main);
     const set =(id, k, f = v => v) => { const e = $(id, main); e.onchange = () => { S.profile[k] = f(e.value); Store.save(); App.applyTheme(); }; };
     const acf = $('#aj-conf', main); if (acf) acf.onchange = () => { S.profile.confianza = acf.checked; Store.save(); };
@@ -25059,7 +25102,7 @@ const Views = {
       <div class="card"><h3>Ritmo, refuerzo y actualizaciones</h3><ul>
         <li><b>Una lección nueva al día</b> (o dos, si te ganas la extra): la memoria fija lo aprendido mientras duermes. Lo ya aprendido puedes practicarlo sin límite.</li>
         <li><b>Refuerzo guiado:</b> si una lección te sale por debajo del 60 %, al día siguiente vuelve explicada de otra forma, a partir de tus propios errores.</li>
-        <li><b>La app se actualiza sola</b> cuando hay contenido nuevo, sin borrar tu progreso. Puedes buscar actualizaciones en Respaldo y ajustes.</li></ul></div>
+        <li><b>La app se actualiza sola</b> cuando hay contenido nuevo, al salir de ella y sin borrar tu progreso. Puedes buscar actualizaciones en Respaldo y ajustes.</li></ul></div>
       <div class="card"><h3>📖 Don Diccio, tu compañero</h3><ul>
         <li><b>Su cara cambia contigo:</b> tranquilo, feliz cuando cumples tu meta, preocupado si tu racha peligra, triste o dormido si te alejas. En el teléfono también cambia el ícono de la app y el widget.</li>
         <li><b>Racha con red de seguridad:</b> cada 7 días seguidos ganas un <b>protector</b> (máximo 2) que cubre un día que faltes. Si se rompe una racha de 3 días o más, tienes 48 horas para recuperarla haciendo el doble de tu meta. Nunca se paga nada.</li>
@@ -25475,7 +25518,8 @@ const Liga = {
 /* ---------- Don Diccio: ánimo, saludos, celebraciones ---------- */
 const Diccio = {
   init() {
-    S.opens = S.opens || []; S.opens.push(Date.now()); if (S.opens.length > 300) S.opens = S.opens.slice(-300);
+    S.opens = S.opens || []; if (document.visibilityState !== 'hidden') S.opens.push(Date.now());   // una recarga por actualización no es una visita
+    if (S.opens.length > 300) S.opens = S.opens.slice(-300);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
       S.opens.push(Date.now()); Racha.revisar(); Liga.cierre(); Avisos.procesarLog(); this.irNativo();
