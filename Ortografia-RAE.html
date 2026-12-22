@@ -22515,6 +22515,7 @@ function freshState() {
     tests: [],          // {ts, kind, title, score, n, ok, units}
     errores: {},        // exId -> {c, last, u, l, given}
     planDone: {},       // diaPlan -> dkey
+    sesiones: {},       // prácticas y pruebas a medias: clave -> {i, items, res…} (ver Session.guardar)
     snooze: 0,
     backup: { lastExport: 0, lastFile: 0, fileName: '' },
     gen: { w: {}, n: 0, ok: 0, made: 0 }, // motor de oraciones: palabra/regla -> {n, ok, st, i, due, fails, u, lab}
@@ -23306,19 +23307,77 @@ const Session = {
   cur: null,
   start(cfg) {
     // cfg: {title, items:[ex], mode:'practice'|'test', ctx, onFinish, subtitle, retry:true}
-    const items = cfg.items.filter(Boolean);
+    // clave: identifica la actividad; si quedó a medias, se continúa donde estaba. lan: cómo volver a armar onFinish al reanudar.
+    const clave = cfg.clave || (cfg.ctx || '') + '|' + cfg.title;
+    const g = cfg.clave || cfg.reanuda ? this.pendiente(clave) : null;
+    if (g) {
+      const viejo = this.hidratar(g);
+      if (viejo.items.length) {
+        this.cur = Object.assign({ requeued: new Set(g.req || []), t0: Date.now() - (g.ms || 0) }, cfg, viejo, { clave });
+        if (viejo.i >= viejo.items.length) { const c = this.cur; this.cur = null; return this.finish(c); }
+        App.setView('session'); this.renderItem();
+        toast(`Continúas donde te quedaste: ${viejo.i + 1} de ${viejo.items.length}`);
+        return;
+      }
+    }
+    const items = (cfg.items || []).filter(Boolean);
     if (!items.length) { toast('No hay ejercicios disponibles para esto todavía. Completa primero alguna lección.', 'warn'); return; }
-    this.cur = Object.assign({ i: 0, res: [], requeued: new Set(), t0: Date.now() }, cfg, { items: items.slice() });
+    this.cur = Object.assign({ i: 0, res: [], requeued: new Set(), t0: Date.now() }, cfg, { items: items.slice(), clave });
     App.setView('session');
     this.renderItem();
   },
   exit() {
     if (!this.cur) return App.go('hoy');
     const done = this.cur.res.length;
-    if (done && !confirm('¿Salir de la sesión? Las respuestas que ya diste quedan guardadas.')) return;
     Voz.stop();
+    this.guardar();
     const c = this.cur; this.cur = null;
-    if (done && c.mode === 'test') this.finish(c, true); else App.go(c.back || 'hoy');
+    App.go(c.back || 'hoy');
+    if (done) toast('Avance guardado. Puedes continuar desde «Hoy» cuando quieras.', 'ok');
+  },
+
+  /* ----- Sesiones a medias: se guardan tras cada respuesta, para que salir o cerrar la app no pierda nada ----- */
+  /** Los ejercicios del curso se guardan por id; los generados, enteros. */
+  empacar(ex) { return ex.id && C.ex[ex.id] ? { id: ex.id, a: ex._again ? 1 : undefined, v: ex._variant } : { ex }; },
+  desempacar(p) {
+    if (p.ex) return p.ex;
+    const b = C.ex[p.id]; if (!b) return null;   // una actualización pudo quitarlo
+    if (!p.a && !p.v) return b;
+    const c = Object.assign({}, b); if (p.a) c._again = true; if (p.v) c._variant = p.v; return c;
+  },
+  guardar() {
+    const c = this.cur; if (!c || !c.res.length) return;
+    S.sesiones = S.sesiones || {};
+    S.sesiones[c.clave] = JSON.parse(JSON.stringify({
+      title: c.title, mode: c.mode, ctx: c.ctx, kind: c.kind, back: c.back, lan: c.lan, at: Date.now(), ms: Date.now() - c.t0,
+      i: c.checked ? c.i + 1 : c.i, req: Array.from(c.requeued), items: c.items.map(e => this.empacar(e)),
+      res: c.res.map(x => ({ e: this.empacar(x.ex), ok: x.ok, ms: x.ms, conf: x.conf, r: { ok: x.r.ok, given: x.r.given, answerHTML: x.r.answerHTML } }))
+    }));
+    const ks = Object.keys(S.sesiones).sort((a, b) => S.sesiones[b].at - S.sesiones[a].at);
+    ks.slice(6).forEach(k => delete S.sesiones[k]);
+    Store.save();
+  },
+  hidratar(g) {
+    let i = g.i; const items = [];
+    g.items.forEach((p, k) => { const e = this.desempacar(p); if (e) items.push(e); else if (k < g.i) i--; });
+    const res = g.res.map(x => ({ ex: this.desempacar(x.e), ok: x.ok, ms: x.ms, conf: x.conf, r: x.r })).filter(x => x.ex);
+    return { i, items, res };
+  },
+  /** Las lecciones y pruebas del plan esperan 14 días; lo demás, 24 horas (mañana conviene material nuevo). */
+  vigente(g) { return Date.now() - g.at < (g.lan && ['leccion', 'refuerzo', 'plan'].includes(g.lan[0]) ? 14 : 1) * 86400000; },
+  pendiente(clave) { const g = (S.sesiones || {})[clave]; return g && this.vigente(g) ? g : null; },
+  pendientes() { return Object.entries(S.sesiones || {}).filter(([, g]) => this.vigente(g)).sort((a, b) => b[1].at - a[1].at); },
+  olvidar(clave) { if (S.sesiones && S.sesiones[clave]) { delete S.sesiones[clave]; Store.save(); } },
+  reanudar(clave) {
+    const g = this.pendiente(clave); if (!g) { this.olvidar(clave); return App.refresh(); }
+    const [f, a] = g.lan || [];
+    if (f === 'leccion' && C.lessonById[a]) return this.start(practicaCfg(C.lessonById[a]));
+    if (f === 'refuerzo' && C.lessonById[a]) return this.start(refuerzoCfg(C.lessonById[a]));
+    if (f === 'repaso') return startReviewTest(g.back, a);
+    if (f === 'calent') return startCalentamiento(a, g.back);
+    if (f === 'mini') return startMini(g.back, a);
+    if (f === 'plan') { const d = PLAN.days.find(x => x.n === a); if (d) return startPlanDay(d); }
+    this.start({ title: g.title, mode: g.mode, ctx: g.ctx, kind: g.kind, back: g.back, clave, reanuda: true });
   },
   renderItem() {
     const c = this.cur; const ex = c.items[c.i];
@@ -23347,6 +23406,7 @@ const Session = {
     $('#s-go').onclick = () => c.checked ? this.next() : this.check();
     const sa = $('#s-sinaudio'); if (sa) sa.onclick = () => SinAudio.saltar();
     c.confPend = false;
+    this.guardar();
     setTimeout(() => api.focus(), 50);
   },
   check(conf) {
@@ -23364,7 +23424,8 @@ const Session = {
     if (c.mode === 'test') {
       fb.innerHTML = `<div class="fb neutral">Respuesta registrada.</div>`;
       $('#s-go').textContent = c.i + 1 < c.items.length ? 'Siguiente →' : 'Ver resultados';
-      setTimeout(() => this.next(), 450);
+      this.guardar();
+      setTimeout(() => { if (this.cur === c) this.next(); }, 450);
       return;
     }
     const lec = C.lessonById[ex.lec];
@@ -23388,6 +23449,7 @@ const Session = {
     }
     $('#s-go').textContent = c.i + 1 < c.items.length ? 'Siguiente →' : 'Ver resultados';
     $('#s-hint').textContent = 'Enter = continuar';
+    this.guardar();
     $('#s-go').focus();
   },
   next() {
@@ -23396,6 +23458,7 @@ const Session = {
     else { this.cur = null; this.finish(c); }
   },
   finish(c, aborted) {
+    if (S.sesiones) delete S.sesiones[c.clave];
     const res = c.res; const n = res.length; const ok = res.filter(x => x.ok).length;
     const first = res.filter(x => !x.ex._again); const okFirst = first.filter(x => x.ok).length;
     const score = pct(okFirst, first.length);
@@ -23605,13 +23668,14 @@ function applyReviewResult(lecIds, res) {
   });
   Store.save();
 }
-function startReviewTest(back) {
-  const lecs = dueReviews(); if (!lecs.length) { toast('No tienes pruebas de repaso pendientes hoy ✔', 'ok'); return; }
+function startReviewTest(back, fijas) {   // fijas: lecciones de una prueba a medias
+  const lecs = fijas || dueReviews(); if (!lecs.length) { toast('No tienes pruebas de repaso pendientes hoy ✔', 'ok'); return; }
   const titles = lecs.map(l => C.lessonById[l].titulo);
   Session.start({
     title: lecs.length === 1 ? `Prueba de repaso: ${titles[0]}` : `Prueba de repaso (${lecs.length} lecciones)`,
     items: buildReviewTest(lecs), mode: 'test', ctx: 'repaso', kind: 'repaso', back: back || 'hoy',
-    onFinish: r => applyReviewResult(lecs, r.res),
+    clave: 'repaso|' + lecs.slice().sort().join(), lan: ['repaso', lecs],
+    onFinish: r => { applyReviewResult(lecs, r.res); Object.keys(S.sesiones || {}).forEach(k => { if (k.startsWith('repaso|')) delete S.sesiones[k]; }); Store.save(); },
     afterHTML: () => `<div class="small">${lecs.map(l => { const rv = S.lrev[l]; return `<div>${esc(C.lessonById[l].titulo)}: próxima prueba el <b>${fechaCorta(rv.due)}</b>${rv.relearn ? ' — <span class="mal">conviene releer la lección con otra explicación</span>' : ''}</div>`; }).join('')}</div>`
   });
 }
@@ -23648,31 +23712,31 @@ function startPlanDay(d) {
     case 'leccion': return App.go('leccion', d.lec);
     case 'diagnostico': {
       const items = []; C.units.forEach(u => items.push(...pickFromLessons(u.lecciones.map(l => l.id), 1, { noPractice: true, filter: e => (e.dif || 2) <= 2 && e.t !== 'dictado', gen: false })));
-      return Session.start({ title: 'Prueba inicial (diagnóstico)', items: interleave(items).slice(0, 36), mode: 'test', ctx: 'diagnostico', kind: 'diagnostico', back, onFinish: fin,
+      return Session.start({ title: 'Prueba inicial (diagnóstico)', items: interleave(items).slice(0, 36), mode: 'test', ctx: 'diagnostico', kind: 'diagnostico', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin,
         afterHTML: () => '<p>Este resultado es tu punto de partida. No te preocupes por la nota: es normal fallar en temas que aún no estudiaste. Al final del curso harás un examen comparable.</p>' });
     }
     case 'semanal': {
       const recent = doneLessons().filter(l => Date.now() - S.lessons[l.id].done < 8 * 86400000).map(l => l.id);
       const older = done.filter(l => !recent.includes(l));
       const items = pickFromLessons(recent.length ? recent : done, older.length ? 12 : 20, { noPractice: true }).concat(older.length ? pickFromLessons(older, 8, { noPractice: true }) : []);
-      return Session.start({ title: 'Prueba semanal', items: interleave(items), mode: 'test', ctx: 'semanal', kind: 'semanal', back, onFinish: fin });
+      return Session.start({ title: 'Prueba semanal', items: interleave(items), mode: 'test', ctx: 'semanal', kind: 'semanal', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
     }
     case 'repaso-bloque': {
       const lecs = bloqueLessons(d.bloque).filter(l => done.includes(l));
-      return Session.start({ title: `Repaso del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs.length ? lecs : bloqueLessons(d.bloque), 25)), mode: 'practice', ctx: 'repaso-bloque', back, onFinish: fin });
+      return Session.start({ title: `Repaso del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs.length ? lecs : bloqueLessons(d.bloque), 25)), mode: 'practice', ctx: 'repaso-bloque', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
     }
     case 'examen-bloque': {
       const lecs = bloqueLessons(d.bloque).filter(l => done.includes(l));
       if (!lecs.length) return toast('Primero completa las lecciones de este bloque.', 'warn');
-      return Session.start({ title: `Examen del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'examen-bloque', back, onFinish: fin });
+      return Session.start({ title: `Examen del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'examen-bloque', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
     }
-    case 'dictado': return Session.start({ title: 'Día de dictados', items: buildDictados(10), mode: 'practice', ctx: 'dictado', back, onFinish: fin });
-    case 'texto': return Session.start({ title: 'Corrección de textos', items: buildTextos(6).concat(pickFromLessons(done, 6, { filter: e => e.t === 'spot' })), mode: 'practice', ctx: 'texto', back, onFinish: fin });
-    case 'debilidades': return Session.start({ title: 'Tus puntos débiles', items: interleave(pickFromLessons(weakLessons(5), 16).concat(Gen.make(8))), mode: 'practice', ctx: 'debilidades', back, onFinish: fin });
-    case 'simulacro': return Session.start({ title: 'Simulacro de examen', items: interleave(pickFromLessons(done, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'simulacro', back, onFinish: fin });
+    case 'dictado': return Session.start({ title: 'Día de dictados', items: buildDictados(10), mode: 'practice', ctx: 'dictado', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
+    case 'texto': return Session.start({ title: 'Corrección de textos', items: buildTextos(6).concat(pickFromLessons(done, 6, { filter: e => e.t === 'spot' })), mode: 'practice', ctx: 'texto', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
+    case 'debilidades': return Session.start({ title: 'Tus puntos débiles', items: interleave(pickFromLessons(weakLessons(5), 16).concat(Gen.make(8))), mode: 'practice', ctx: 'debilidades', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
+    case 'simulacro': return Session.start({ title: 'Simulacro de examen', items: interleave(pickFromLessons(done, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'simulacro', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
     case 'final': {
       const items = []; C.units.forEach(u => items.push(...pickFromLessons(u.lecciones.map(l => l.id), 2, { noPractice: true, gen: false })));
-      return Session.start({ title: 'Examen final', items: interleave(items).slice(0, 60), mode: 'test', ctx: 'examen', kind: 'final', back, onFinish: fin,
+      return Session.start({ title: 'Examen final', items: interleave(items).slice(0, 60), mode: 'test', ctx: 'examen', kind: 'final', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin,
         afterHTML: r => { const dg = S.tests.find(t => t.kind === 'diagnostico'); return dg ? `<p class="big">Diagnóstico inicial: <b>${dg.score}%</b> → Examen final: <b>${r.score}%</b> (${r.score - dg.score >= 0 ? '+' : ''}${r.score - dg.score} puntos)</p>` : ''; } });
     }
   }
@@ -23758,7 +23822,7 @@ function buildCalentamiento(n = 6) {
 function startCalentamiento(lecId, back) {
   const items = buildCalentamiento(); const fin = () => { S.flags.calent = S.flags.calent || {}; S.flags.calent[lecId] = today(); Store.save(); };
   if (!items.length) { fin(); return App.go('leccion', lecId); }
-  Session.start({ title: '🔥 Calentamiento: recuerda lo anterior', items, mode: 'practice', ctx: 'calentamiento', back: back || 'leccion/' + lecId, onFinish: fin,
+  Session.start({ title: '🔥 Calentamiento: recuerda lo anterior', items, mode: 'practice', ctx: 'calentamiento', clave: 'calent|' + lecId, lan: ['calent', lecId], back: back || 'leccion/' + lecId, onFinish: fin,
     afterHTML: () => '<p>Tu cerebro ya trajo de vuelta lo anterior. Ahora lo nuevo se engancha mejor a lo que ya sabes.</p>' });
 }
 function puedeLeccionNueva(lecId) { const L = S.lessons[lecId]; return !!(L && L.done) || ritmoInfo().puede; }
@@ -23767,9 +23831,9 @@ function miniPrueba() {
   const at = Math.min(...hoy.map(l => S.lessons[l.id].done)) + MINI_HORAS * 3600000;
   return { lecs: hoy.map(l => l.id), lista: Date.now() >= at, hora: new Date(at).toTimeString().slice(0, 5), hecha: S.flags.mini === today() };
 }
-function startMini(back) {
-  const m = miniPrueba(); if (!m) return;
-  Session.start({ title: 'Mini-prueba de lo de hoy', items: interleave(pickFromLessons(m.lecs, 8, { noPractice: true, genShare: 0.3 })), mode: 'test', ctx: 'mini', kind: 'mini-prueba', back: back || 'hoy',
+function startMini(back, fijas) {
+  const m = fijas ? { lecs: fijas } : miniPrueba(); if (!m) return;
+  Session.start({ title: 'Mini-prueba de lo de hoy', items: interleave(pickFromLessons(m.lecs, 8, { noPractice: true, genShare: 0.3 })), mode: 'test', ctx: 'mini', kind: 'mini-prueba', clave: 'mini|' + today(), lan: ['mini', m.lecs], back: back || 'hoy',
     onFinish: () => { S.flags.mini = today(); Store.save(); },
     afterHTML: r => `<p>${r.score >= 80 ? '🧠 Lo de hoy se está quedando: unas horas después y sin mirar, lo recuerdas.' : 'Unas horas después ya se te olvidó una parte: es normal. Mañana la prueba de repaso lo afianza.'}</p>` });
 }
@@ -24529,6 +24593,7 @@ const Views = {
       </div>
       ${backupOld ? (Nativo.has ? `<div class="alert warn">💾 La copia de seguridad en tu teléfono no se ha podido guardar en los últimos días. <button class="btn small" id="h-copia">Guardar copia ahora</button></div>` : `<div class="alert warn">💾 Hace más de una semana que no guardas una copia externa de tu progreso. <button class="btn small" onclick="App.go('ajustes')">Proteger mi progreso</button></div>`) : ''}
       ${Store.fileHandle && !Store.filePerm ? `<div class="alert warn">💾 El respaldo automático en archivo necesita tu permiso otra vez (el navegador lo pide al volver a abrir). <button class="btn small" id="h-recon">Reactivar respaldo</button></div>` : ''}
+      ${sesionesHTML()}
       ${Racha.html()}
       ${relearnHTML()}
       ${Diccio.widgetPromo()}
@@ -24558,12 +24623,13 @@ const Views = {
       ${Gen.ready ? (() => { const dk = Gen.dueKeys().length; return `<div class="card act gencard" id="h-gen"><div class="huge">✨</div><div><h3>Oraciones para ti</h3><p class="muted">${dk ? `<b>${dk}</b> palabra(s) o regla(s) que fallaste vuelven hoy en oraciones nuevas.` : 'Oraciones que nunca viste, armadas con lo que más te cuesta.'}</p></div></div>`; })() : ''}
       `;
     const go = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
+    bindSesiones(main);
     go('#h-rev', () => startReviewTest());
     go('#h-recon', () => Store.reconnectFile().then(() => App.refresh()));
     go('#h-copia', () => { Nativo.lastAuto = 0; Store.saveNow(true); App.refresh(); toast(S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'Copia guardada en Descargas › OrtografiaRAE' : 'No se pudo guardar la copia. Revisa el permiso de archivos de la app.', S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'ok' : 'warn'); });
     go('#h-plan', () => startPlanDay(d));
     go('#h-daily', () => dailySession());
-    go('#h-dict', () => { if (!doneLessons().length) return toast('Completa primero tu primera lección.', 'warn'); Session.start({ title: 'Dictado del día', items: buildDictados(8), mode: 'practice', ctx: 'dictado' }); });
+    go('#h-dict', () => { if (!doneLessons().length) return toast('Completa primero tu primera lección.', 'warn'); Session.start({ title: 'Dictado del día', items: buildDictados(8), mode: 'practice', ctx: 'dictado', clave: 'dictado|' + today() }); });
     go('#h-err', () => App.go('errores'));
     go('#h-gen', () => App.go('oraciones'));
     bindSeguir(main);
@@ -24632,7 +24698,8 @@ const Views = {
         ${L.done ? `<p>✅ Lección completada el ${new Date(L.done).toLocaleDateString()} con ${L.score}% en la práctica. Dominio actual: <b>${lessonMastery(l.id)}%</b>.</p>` : '<p>Cuando hayas leído al menos una explicación, practica: aprender es <b>recordar activamente</b>, no solo leer.</p>'}
         ${!L.done && !puedeLeccionNueva(l.id) ? `<div class="alert warn">🔒 Puedes <b>leer</b> esta lección, pero practicarla y darla por aprendida queda para <b>mañana</b>: hoy ya avanzaste lo que tu memoria puede fijar bien. ${ritmoInfo().extra ? 'O desbloquéala hoy cumpliendo lo que falta en «Hoy».' : ''} <a href="#hoy">Ver qué puedo hacer ahora</a></div>` : ''}
         <div class="row gap" ${!L.done && !puedeLeccionNueva(l.id) ? 'style="display:none"' : ''}>
-          <button class="btn primary big" id="lx-prac">${L.done ? '🔁 Practicar de nuevo' : '✍️ Practicar ahora'} (${C.practice[l.id].length})</button>
+          <button class="btn primary big" id="lx-prac">${(() => { const g = Session.pendiente('leccion|' + l.id); return g ? `▶ Continuar la práctica (${Math.min(g.i + 1, g.items.length)} de ${g.items.length})` : `${L.done ? '🔁 Practicar de nuevo' : '✍️ Practicar ahora'} (${C.practice[l.id].length})`; })()}</button>
+          ${Session.pendiente('leccion|' + l.id) ? '<button class="btn ghost" id="lx-cero">Empezar de nuevo</button>' : ''}
           ${L.done ? `<button class="btn" id="lx-more">➕ Más ejercicios de esta lección (${lessonPool(l.id).length})</button>` : ''}
           ${L.done ? `<button class="btn${necesitaRefuerzo(l.id) ? ' primary' : ''}" id="lx-ref">🔄 Refuerzo guiado${necesitaRefuerzo(l.id) ? ' (pendiente)' : ''}</button>` : ''}
         </div>
@@ -24643,22 +24710,8 @@ const Views = {
     bindNotas(main);
     const lr = $('#lx-rev', main); if (lr) lr.onclick = () => startReviewTest('leccion/' + l.id);
     const lc = $('#lx-cal', main); if (lc) lc.onclick = () => startCalentamiento(l.id);
-    $('#lx-prac', main).onclick = () => {
-      Session.start({
-        title: 'Práctica: ' + l.titulo, items: shuffle(C.practice[l.id].map(exObj)), mode: 'practice', ctx: 'leccion', back: 'leccion/' + l.id,
-        onFinish: r => {
-          const LL = S.lessons[l.id] || (S.lessons[l.id] = { views: {} });
-          LL.tries = (LL.tries || 0) + 1;
-          if (!LL.done) { LL.done = Date.now(); LL.score = r.score; scheduleLesson(l.id); if (!S.plan.start) S.plan.start = today(); }
-          else LL.score = Math.max(LL.score || 0, r.score);
-          if (r.score < 60) marcarRefuerzo(l.id, r.score);
-          else if (r.score >= 70) quitarRefuerzo(l.id);
-          Store.save();
-        },
-        afterHTML: r => r.score < 60 ? `<div class="alert warn">🔄 Esta lección quedó marcada <b>para reforzar</b>. Mañana te aparecerá en «Hoy» un <b>Refuerzo guiado</b>: una forma distinta de aprenderla, a partir de tus propios errores. <div class="row gap" style="margin-top:8px"><a class="btn small primary" href="#refuerzo/${l.id}">Hacer el refuerzo ahora</a></div></div><p class="small muted">🗓️ Tu primera prueba de repaso también será mañana.</p>`
-          : r.score < 70 ? `<div class="alert warn">Te recomiendo releer la lección con otra explicación (por ejemplo «En sencillo» o «Con una comparación») o hacer el <a href="#refuerzo/${l.id}">Refuerzo guiado</a>, y repetir la práctica.</div>` : `<p>🗓️ Tu primera prueba de repaso de esta lección será <b>mañana</b>; después, a los 3, 7, 16, 35 y 75 días.</p>`
-      });
-    };
+    $('#lx-prac', main).onclick = () => Session.start(practicaCfg(l));
+    const lz = $('#lx-cero', main); if (lz) lz.onclick = () => { Session.olvidar('leccion|' + l.id); Session.start(practicaCfg(l)); };
     const rf = $('#lx-ref', main); if (rf) rf.onclick = () => App.go('refuerzo', l.id);
     const mb = $('#lx-more', main); if (mb) mb.onclick = () => Session.start({ title: 'Más práctica: ' + l.titulo, items: pickFromLessons([l.id], 15), mode: 'practice', ctx: 'leccion', back: 'leccion/' + l.id });
   },
@@ -24780,17 +24833,7 @@ const Views = {
       const mine = errs.map(([eid]) => C.ex[eid]);
       const extra = pickFromLessons([l.id], 10 - Math.min(mine.length, 4), { genShare: 0.3 }).filter(e => !fallados.has(e.id));
       const items = shuffle(mine.slice(0, 4).concat(extra)).slice(0, 10);
-      Session.start({
-        title: 'Refuerzo: ' + l.titulo, items, mode: 'practice', ctx: 'refuerzo', back: 'hoy',
-        onFinish: r => {
-          const LL = S.lessons[l.id] || (S.lessons[l.id] = { views: {} });
-          LL.refHist = (LL.refHist || []).concat([[today(), r.score]]).slice(-10);
-          if (r.score >= 70) quitarRefuerzo(l.id); else marcarRefuerzo(l.id, r.score, true);
-          Store.save();
-        },
-        afterHTML: r => r.score >= 70 ? `<div class="alert">✅ ¡Reforzada! «${esc(l.titulo)}» ya no está marcada. Seguirá apareciendo en tus pruebas de repaso para que no se olvide.</div>`
-          : `<div class="alert warn">Todavía cuesta, y es normal. Te la volveré a proponer <b>mañana</b>, con otros ejemplos y otros casos. Mientras tanto, mira la pestaña <a href="#leccion/${l.id}">${esc((FACETAS.find(f => f[0] === Aprende.bestFacet()) || FACETAS[3])[1])}</a> de la lección.</div>`
-      });
+      Session.start(refuerzoCfg(l, items));
     };
     render();
   },
@@ -25159,6 +25202,46 @@ function seguirHTML() {
     <p class="muted small">Practicar lo que ya aprendiste no tiene límite y es lo que de verdad lo fija. Cada ejercicio cuenta para tu meta y tus métricas.</p>
     <div class="row gap wrap">${opts.join('')}</div></div>`;
 }
+/* ---------- Prácticas y pruebas a medias ---------- */
+function practicaCfg(l) {
+  return {
+    title: 'Práctica: ' + l.titulo, items: shuffle(C.practice[l.id].map(exObj)), mode: 'practice', ctx: 'leccion', back: 'leccion/' + l.id, clave: 'leccion|' + l.id, lan: ['leccion', l.id],
+    onFinish: r => {
+      const LL = S.lessons[l.id] || (S.lessons[l.id] = { views: {} });
+      LL.tries = (LL.tries || 0) + 1;
+      if (!LL.done) { LL.done = Date.now(); LL.score = r.score; scheduleLesson(l.id); if (!S.plan.start) S.plan.start = today(); }
+      else LL.score = Math.max(LL.score || 0, r.score);
+      if (r.score < 60) marcarRefuerzo(l.id, r.score);
+      else if (r.score >= 70) quitarRefuerzo(l.id);
+      Store.save();
+    },
+    afterHTML: r => r.score < 60 ? `<div class="alert warn">🔄 Esta lección quedó marcada <b>para reforzar</b>. Mañana te aparecerá en «Hoy» un <b>Refuerzo guiado</b>: una forma distinta de aprenderla, a partir de tus propios errores. <div class="row gap" style="margin-top:8px"><a class="btn small primary" href="#refuerzo/${l.id}">Hacer el refuerzo ahora</a></div></div><p class="small muted">🗓️ Tu primera prueba de repaso también será mañana.</p>`
+      : r.score < 70 ? `<div class="alert warn">Te recomiendo releer la lección con otra explicación (por ejemplo «En sencillo» o «Con una comparación») o hacer el <a href="#refuerzo/${l.id}">Refuerzo guiado</a>, y repetir la práctica.</div>` : `<p>🗓️ Tu primera prueba de repaso de esta lección será <b>mañana</b>; después, a los 3, 7, 16, 35 y 75 días.</p>`
+  };
+}
+function refuerzoCfg(l, items) {
+  return {
+    title: 'Refuerzo: ' + l.titulo, items: items || [], mode: 'practice', ctx: 'refuerzo', back: 'hoy', clave: 'refuerzo|' + l.id, lan: ['refuerzo', l.id],
+    onFinish: r => {
+      const LL = S.lessons[l.id] || (S.lessons[l.id] = { views: {} });
+      LL.refHist = (LL.refHist || []).concat([[today(), r.score]]).slice(-10);
+      if (r.score >= 70) quitarRefuerzo(l.id); else marcarRefuerzo(l.id, r.score, true);
+      Store.save();
+    },
+    afterHTML: r => r.score >= 70 ? `<div class="alert">✅ ¡Reforzada! «${esc(l.titulo)}» ya no está marcada. Seguirá apareciendo en tus pruebas de repaso para que no se olvide.</div>`
+      : `<div class="alert warn">Todavía cuesta, y es normal. Te la volveré a proponer <b>mañana</b>, con otros ejemplos y otros casos. Mientras tanto, mira la pestaña <a href="#leccion/${l.id}">${esc((FACETAS.find(f => f[0] === Aprende.bestFacet()) || FACETAS[3])[1])}</a> de la lección.</div>`
+  };
+}
+function sesionesHTML() {
+  const p = Session.pendientes().slice(0, 2); if (!p.length) return '';
+  return p.map(([k, g]) => `<div class="card a-medias"><h3>▶ Lo dejaste a medias</h3>
+    <p><b>${esc(g.title)}</b><br><span class="small muted">Vas en ${Math.min(g.i + 1, g.items.length)} de ${g.items.length}. Tus respuestas están guardadas.</span></p>
+    <div class="row gap wrap"><button class="btn primary" data-reanudar="${esc(k)}">Continuar</button><button class="btn ghost" data-olvidar="${esc(k)}">Descartar</button></div></div>`).join('');
+}
+function bindSesiones(main) {
+  $$('[data-reanudar]', main).forEach(b => b.onclick = () => Session.reanudar(b.dataset.reanudar));
+  $$('[data-olvidar]', main).forEach(b => b.onclick = () => { if (!confirm('¿Descartar esta actividad a medias? Tendrás que empezarla desde el principio.')) return; Session.olvidar(b.dataset.olvidar); App.refresh(); });
+}
 function bindSeguir(main) {
   $$('[data-go]', main).forEach(a => a.onclick = e => { e.preventDefault(); const g = a.dataset.go; if (g === 'repaso') return startReviewTest(); const [v, x] = g.split('/'); App.go(v, x); });
   $$('[data-sg]', main).forEach(b => b.onclick = () => {
@@ -25169,7 +25252,7 @@ function bindSeguir(main) {
       case 'mas': return Session.start({ title: 'Más práctica: ' + ri.hoy[0].titulo, items: pickFromLessons(ri.hoy.map(l => l.id), 15), mode: 'practice', ctx: 'leccion', back: 'hoy' });
       case 'daily': return dailySession();
       case 'gen': return App.go('oraciones');
-      case 'dict': return Session.start({ title: 'Dictado del día', items: buildDictados(8), mode: 'practice', ctx: 'dictado' });
+      case 'dict': return Session.start({ title: 'Dictado del día', items: buildDictados(8), mode: 'practice', ctx: 'dictado', clave: 'dictado|' + today() });
     }
   });
 }
@@ -25223,7 +25306,7 @@ function queSePide(ex) {
 function dailySession() {
   const items = buildDaily();
   if (!items.length) { toast('Completa primero tu primera lección del plan para activar la práctica diaria.', 'warn'); return; }
-  Session.start({ title: 'Práctica diaria', items, mode: 'practice', ctx: 'diaria' });
+  Session.start({ title: 'Práctica diaria', items, mode: 'practice', ctx: 'diaria', clave: 'diaria|' + today() });
 }
 
 /* ---------- Recordatorios ---------- */
