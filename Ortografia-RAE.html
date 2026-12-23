@@ -677,6 +677,14 @@ html:not([data-estilo=clasico]) .card>:last-child{margin-bottom:0}
 .lx-cabeza .resumen{margin-top:0}
 /* En el teléfono, las 9 formas de explicar van en una fila que se desliza (antes ocupaban 4 filas) */
 @media (max-width:640px){#lx .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}#lx .tabs::-webkit-scrollbar{display:none}#lx .tabs .tab{flex:0 0 auto;white-space:nowrap}}
+
+/* ===== Contraste y huecos largos (revisión 2026-12-23) ===== */
+[data-estilo=clasico][data-theme=dark] :is(.btn.primary,.tab.on,.gopt.sel,.est-op .est-ok),[data-estilo=clasico][data-theme=dark] .tab.on .seen,html:not([data-estilo])[data-theme=dark] :is(.btn.primary,.tab.on,.gopt.sel){color:#10162b}
+[data-estilo=clasico][data-theme=dark] .pday.done .pn{color:#0f2417}
+[data-estilo=teatro] .est-op .est-ok{color:#18234A}
+[data-estilo=teatro] .pday.done .pn{color:#18234A}
+.gap{flex-wrap:wrap;max-width:100%}
+.gopt{max-width:100%;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -14912,6 +14920,10 @@ window.ORTO_GEN = window.ORTO_GEN || { lex: {}, plantillas: [] };
     { w: "la {v|b}{í|i}spera del viaje", u: "bv", r: "Víspera se escribe con v (y es esdrújula, con tilde)." }
   ]);
 
+  // verbos de movimiento, para «adonde» y «adónde»
+  add("vmov_3s", ["fue", "llegó", "volvió", "regresó", "viajó", "se mudó", "se dirigió"]);
+  add("vmov_3p", ["fueron", "llegaron", "volvieron", "regresaron", "viajaron", "se mudaron", "se dirigieron"]);
+
   add("vi_3s", [
     { w: "se quej{ó|o}", u: "tildegeneral", r: PRET },
     { w: "se a{rr|r}odi{ll|y}ó", u: "rrmn", r: RR },
@@ -15196,15 +15208,15 @@ ORTO_GEN.plantillas.push(
     exp: "Aquí hay una pregunta indirecta con la conjunción «si» seguida de la negación «no»: se escribe separado. «Sino» contrapone ideas (no A, sino B)." },
   { p: "Ya [[vi_3s]] [[nombre_f|nombre_m]], {conque|con que|con qué} podemos empezar.", tipo: "regla", u: "juntosep1",
     exp: "«Conque», en una palabra, es una conjunción consecutiva equivalente a ‘así que’. «Con que» es preposición + relativo o conjunción, y «con qué», interrogativo." },
-  { p: "Esa es la casa {adonde|adónde|a dónde} [[vi_3s]] [[nombre_m|nombre_f]].", tipo: "regla", u: "juntosep1",
+  { p: "Esa es la casa {adonde|adónde|a dónde} [[vmov_3s]] [[nombre_m|nombre_f]].", tipo: "regla", u: "juntosep1",
     exp: "Con antecedente expreso (la casa) se escribe el relativo «adonde», junto y sin tilde. «Adónde» o «a dónde», con tilde, son interrogativos." },
-  { p: "¿{Adónde|Adonde|A donde} [[vi_3p]] [[persona_mp|persona_fp]] [[tiempo]]?", tipo: "regla", u: "juntosep1",
+  { p: "¿{Adónde|Adonde|A donde} [[vmov_3p]] [[persona_mp|persona_fp]] [[tiempo]]?", sin: ["fix", "dictado"], tipo: "regla", u: "juntosep1",
     exp: "En las preguntas el adverbio de destino es tónico y lleva tilde: «adónde» (también vale «a dónde»). Sin tilde es relativo." },
   { p: "[[persona_ms|persona_fs]] guardó [[objeto_ms]] {tan bien|también} que nadie lo encontró.", tipo: "regla", u: "juntosep1",
     exp: "«Tan bien» (separado) significa ‘de un modo tan bueno’ y va seguido de «que». «También», junto, significa ‘además, igualmente’." },
   { p: "[[nombre_f|nombre_m]] {también|tan bien} [[vt_3s]] [[objeto_mp]] [[lugar]].", tipo: "regla", u: "juntosep1",
     exp: "«También», en una palabra, es el adverbio que significa ‘además, igualmente’. «Tan bien» significa ‘de manera tan buena’." },
-  { p: "{Aparte de|A parte de} [[objeto_ms]], [[nombre_f|nombre_m]] [[vt_3s]] [[objeto_fp]].", tipo: "regla", u: "juntosep1",
+  { p: "{Aparte de|A parte de} [[objeto_fs|objeto_mp]], [[nombre_f|nombre_m]] [[vt_3s]] [[objeto_fp]].", tipo: "regla", u: "juntosep1",
     exp: "«Aparte de» (‘además de, excepto’) se escribe en una sola palabra. «A parte» solo es correcto como preposición + sustantivo (de una parte a otra parte)." },
   { p: "[[persona_ms|persona_fs]] [[vt_3s]] [[objeto_ms]] y los {demás|de más} [[vt_3p]] [[objeto_fp]].", tipo: "regla", u: "juntosep1",
     exp: "«Los demás», junto, significa ‘los otros’. «De más», separado, significa ‘de sobra, en exceso’ (me cobraron de más)." },
@@ -22604,6 +22616,7 @@ const Store = {
       const snaps = this.idbOk ? await IDB.get('snapshots') : null;
       if (snaps && snaps.length) { S = this.migrate(snaps[snaps.length - 1].state); src = 'instantánea de seguridad'; }
     }
+    this.listo = true;
     if (navigator.storage && navigator.storage.persist) { try { this.persisted = await navigator.storage.persist(); } catch (e) { } }
     window.addEventListener('storage', e => {
       if (e.key === APP_KEY && e.newValue) {
@@ -22629,6 +22642,7 @@ const Store = {
   },
 
   saveNow(sync) {
+    if (!this.listo) return;   // todavía se está cargando: guardar ahora pisaría tu progreso con un estado vacío
     clearTimeout(this.pendingTimer);
     if (!S.updated) S.updated = Date.now();
     this.trimLog();
@@ -23066,7 +23080,7 @@ function renderExercise(ex, opts = {}) {
       box.appendChild(b);
     });
     el.appendChild(box);
-    api.instant = true;
+    api.instant = true; api.vacio = () => chosen < 0;
     api.key = (k) => { const n = parseInt(k, 10); if (n >= 1 && n <= ops.length) box.children[n - 1].click(); };
     api.check = () => {
       api.locked = true;
@@ -23093,6 +23107,7 @@ function renderExercise(ex, opts = {}) {
     });
     el.appendChild(line);
     const correctOps = parts.filter(p => p.ops).map(p => p.ops[0]);
+    api.vacio = () => sel.some(x => x === null);
     api.check = () => {
       api.locked = true;
       const ok = correctOps.every((c, i) => sel[i] === c);
@@ -23128,7 +23143,7 @@ function renderExercise(ex, opts = {}) {
     inp.className = 'answer'; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.spellcheck = false;
     if (inp.tagName === 'TEXTAREA') inp.rows = 3;
     el.appendChild(inp); el.appendChild(accentBar(() => inp));
-    api.focus = () => inp.focus();
+    api.focus = () => inp.focus(); api.vacio = () => !inp.value.trim();
     api.check = () => {
       api.locked = true; inp.readOnly = true;
       const given = inp.value; const accepted = isDict ? [answer] : ex.a;
@@ -23144,7 +23159,7 @@ function renderExercise(ex, opts = {}) {
     const ta = document.createElement('textarea'); ta.className = 'answer'; ta.rows = Math.min(6, Math.max(2, Math.ceil(ex.s.length / 60))); ta.value = sinMarcas(ex.s); ta.spellcheck = false;
     const reset = H('<button type="button" class="btn ghost small">↺ Restaurar texto</button>'); reset.onclick = () => { if (!api.locked) ta.value = sinMarcas(ex.s); };
     el.appendChild(ta); el.appendChild(accentBar(() => ta)); el.appendChild(reset);
-    api.focus = () => ta.focus();
+    api.focus = () => ta.focus(); api.vacio = () => norm(ta.value) === norm(sinMarcas(ex.s));
     // En un cuadro de texto no se puede escribir cursiva: se descartan las respuestas que solo se distinguen del original por el formato.
     const acc0 = Array.isArray(ex.a) ? ex.a : [ex.a];
     const acc = acc0.filter(a => acc0.length === 1 || norm(sinMarcas(a)) !== norm(sinMarcas(ex.s))).map(sinMarcas);
@@ -23168,6 +23183,7 @@ function renderExercise(ex, opts = {}) {
       line.appendChild(b); line.appendChild(document.createTextNode(' '));
     });
     el.appendChild(line);
+    api.vacio = () => !picked.size;
     api.check = () => {
       api.locked = true;
       let ok = true;
@@ -23200,6 +23216,7 @@ function renderExercise(ex, opts = {}) {
       row.appendChild(cats); row.dataset.i = it.i; tbl.appendChild(row);
     });
     el.appendChild(tbl);
+    api.vacio = () => Object.keys(ans).length < items.length;
     api.check = () => {
       api.locked = true; let ok = true; const malos = [];
       ex.items.forEach((it, i) => { if (ans[i] !== it[1]) malos.push({ el: it[0], va: ex.cats[it[1]], puso: ans[i] === undefined ? '' : ex.cats[ans[i]] }); });
@@ -23261,6 +23278,7 @@ function renderExercise(ex, opts = {}) {
       R.appendChild(b);
     });
     wrap.appendChild(L); wrap.appendChild(R); el.appendChild(wrap);
+    api.vacio = () => Object.keys(link).length < ex.pairs.length;
     api.check = () => {
       api.locked = true; let ok = true; const malos = [];
       ex.pairs.forEach((p, i) => { if (link[i] !== i) malos.push({ el: p[0], va: p[1], puso: link[i] === undefined ? '' : ex.pairs[link[i]][1] }); });
@@ -23283,7 +23301,7 @@ function recordAnswer(ex, ok, ms, ctx, given) {
   if (ex.comp) { D.comp++; if (ok) D.compOk++; }
   if (ex.id && !ex.noCard && ctx !== 'diagnostico') srsGrade(ex, ok, ms);
   if (ex.id && !ex.noCard && ctx !== 'diagnostico') {
-    if (!ok) { const e = S.errores[ex.id] || (S.errores[ex.id] = { c: 0, u: uid, l: lid, ok: 0 }); e.c++; e.last = Date.now(); e.given = String(given || '').slice(0, 140); e.ok = 0; }
+    if (!ok) { const e = S.errores[ex.id] || (S.errores[ex.id] = { c: 0, u: uid, l: lid, ok: 0 }); e.c++; e.last = Date.now(); e.given = String(given || '').slice(0, 140); e.ok = 0; delete e.resuelto; }
     else if (S.errores[ex.id]) { S.errores[ex.id].ok = (S.errores[ex.id].ok || 0) + 1; if (S.errores[ex.id].ok >= 3) S.errores[ex.id].resuelto = Date.now(); }
   }
   Store.save();
@@ -23293,6 +23311,7 @@ function srsGrade(ex, ok, ms) {
   const t = today();
   const c = S.cards[ex.id] || (S.cards[ex.id] = { r: 0, e: 2.5, i: 0, due: t, lapses: 0, n: 0, ok: 0, u: ex.u, l: ex.lec });
   c.n++; c.last = Date.now();
+  if (ok && c.r > 0 && c.due > t) { c.ok++; return; }   // aún no tocaba: repetirla el mismo día no alarga el repaso
   if (ok) {
     c.ok++; const qv = ms < 9000 ? 5 : 4; c.r++;
     c.i = c.r === 1 ? 1 : c.r === 2 ? 3 : Math.round(c.i * c.e);
@@ -23402,7 +23421,7 @@ const Session = {
     $('#s-exit').onclick = () => this.exit();
     const api = renderExercise(ex, { variant: ex._variant, onAnswer: () => { if (api.instant) setTimeout(() => this.check(), c.mode === 'test' ? 250 : 60); } });
     $('#s-ex').appendChild(api.el);
-    c.api = api; c.ex = ex; c.tStart = Date.now(); c.checked = false;
+    c.api = api; c.ex = ex; c.tStart = Date.now(); c.checked = false; c.avisado = false;
     $('#s-go').onclick = () => c.checked ? this.next() : this.check();
     const sa = $('#s-sinaudio'); if (sa) sa.onclick = () => SinAudio.saltar();
     c.confPend = false;
@@ -23411,6 +23430,9 @@ const Session = {
   },
   check(conf) {
     const c = this.cur; if (!c || c.checked) return;
+    if (typeof conf !== 'number' && !c.confPend && !c.avisado && c.api.vacio && c.api.vacio()) {   // un toque accidental no es un fallo
+      c.avisado = true; toast(c.ex.t === 'fix' ? 'Aún no has cambiado nada. Si no lo sabes, toca «Comprobar» otra vez.' : 'Te falta responder. Si no lo sabes, toca «Comprobar» otra vez.', 'warn'); return;
+    }
     if (typeof conf !== 'number') { if (c.confPend) return; if (Confianza.toca(c)) return Confianza.preguntar(c); }
     const r = c.api.check(); c.checked = true; c.confPend = false;
     const go0 = $('#s-go'); if (go0) go0.disabled = false; const sa0 = $('#s-sinaudio'); if (sa0) sa0.remove();
@@ -23425,7 +23447,7 @@ const Session = {
       fb.innerHTML = `<div class="fb neutral">Respuesta registrada.</div>`;
       $('#s-go').textContent = c.i + 1 < c.items.length ? 'Siguiente →' : 'Ver resultados';
       this.guardar();
-      setTimeout(() => { if (this.cur === c) this.next(); }, 450);
+      const en = c.i; setTimeout(() => { if (this.cur === c && c.i === en && c.checked) this.next(); }, 450);   // si ya tocó «Siguiente», no saltar otra
       return;
     }
     const lec = C.lessonById[ex.lec];
@@ -23494,9 +23516,10 @@ const Session = {
           </div>`).join('')}</div>` : '<p class="big">🎉 ¡Sin errores!</p>'}
       </div>`;
     $('#r-back').onclick = () => App.go(c.back || 'hoy');
-    const rb = $('#r-retry'); if (rb) rb.onclick = () => Session.start({ title: 'Repaso de fallos', items: shuffle(Array.from(new Set(wrong.map(w => w.ex)))), mode: 'practice', ctx: 'fallos', back: c.back });
+    const rb = $('#r-retry'); if (rb) rb.onclick = () => Session.start({ title: 'Repaso de fallos', items: shuffle(sinRepetir(wrong.map(w => w.ex))), mode: 'practice', ctx: 'fallos', back: c.back });
     window.scrollTo(0, 0);
     App.updateBadges();
+    try { Logros.revisar(); } catch (e) { }
   }
 };
 /** «Tu respuesta»: en ejercicios de escribir, marca solo las palabras mal escritas (tachadas) y la forma correcta; en los demás, la respuesta tal cual. */
@@ -23511,10 +23534,16 @@ function tuRespuestaHTML(ex, given) {
   if (ok && typeof ok === 'string' && wordsOf(given).length > 1) return `<div class="diff"><span class="muted">Respondiste:</span> ${diffHTML(given, ok)}</div>`;
   return `<div><span class="muted">Respondiste:</span> <span class="mal">${esc(given)}</span></div>`;
 }
+/** Ejercicios de una sesión nueva a partir de otra: sin la marca de «repetido» y una sola vez cada uno. */
+function sinRepetir(exs) {
+  const v = new Map();
+  exs.forEach(e => { const k = e.id || e.s || e.w || e.a; if (v.has(k)) return; if (e._again) { e = Object.assign({}, e); delete e._again; } v.set(k, e); });
+  return Array.from(v.values());
+}
 function reviewQuestion(ex) {
-  if (ex.t === 'gap') return esc(ex.w.replace(/\{([^{}]*)\}/g, '___'));
-  if (ex.t === 'fix') return esc(ex.s);
-  if (ex.t === 'spot') return esc(ex.s.replace(/\[([^\]|]*)\|[^\]]*\]/g, '$1'));
+  if (ex.t === 'gap') return htmlSeguro(ex.w.replace(/\{([^{}]*)\}/g, '___'));
+  if (ex.t === 'fix') return htmlSeguro(ex.s);
+  if (ex.t === 'spot') return htmlSeguro(ex.s.replace(/\[([^\]|]*)\|[^\]]*\]/g, '$1'));
   if (ex.t === 'punct') return esc(parsePunct(ex.s, ex.signs || [',']).words.join(' '));
   if (ex.t === 'dictado') return '🎧 Dictado';
   return ex.q || '';
@@ -23648,7 +23677,8 @@ function buildDaily(n) {
 function scheduleLesson(lecId) {
   if (!S.lrev[lecId]) S.lrev[lecId] = { stage: 0, due: addDays(today(), REV_INT[0]), hist: [] };
 }
-function dueReviews() { const t = today(); return Object.entries(S.lrev).filter(([l, r]) => r.due <= t && C.lessonById[l]).map(([l]) => l); }
+const REP_MAX = 8;   // lecciones por prueba de repaso: si se juntan muchas, se reparten en varias
+function dueReviews() { const t = today(); return Object.entries(S.lrev).filter(([l, r]) => r.due <= t && C.lessonById[l]).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([l]) => l); }
 function buildReviewTest(lecIds) {
   const per = Math.max(3, Math.min(6, Math.floor(30 / lecIds.length)));
   const items = [];
@@ -23669,7 +23699,7 @@ function applyReviewResult(lecIds, res) {
   Store.save();
 }
 function startReviewTest(back, fijas) {   // fijas: lecciones de una prueba a medias
-  const lecs = fijas || dueReviews(); if (!lecs.length) { toast('No tienes pruebas de repaso pendientes hoy ✔', 'ok'); return; }
+  const lecs = fijas || dueReviews().slice(0, REP_MAX); if (!lecs.length) { toast('No tienes pruebas de repaso pendientes hoy ✔', 'ok'); return; }
   const titles = lecs.map(l => C.lessonById[l].titulo);
   Session.start({
     title: lecs.length === 1 ? `Prueba de repaso: ${titles[0]}` : `Prueba de repaso (${lecs.length} lecciones)`,
@@ -23695,7 +23725,7 @@ function buildTextos(k) {
 function buildDictados(k) {
   const done = doneLessons().map(l => l.id);
   const dict = shuffle(done.flatMap(l => (C.byLesson[l] || []).filter(id => C.ex[id].t === 'dictado'))).map(exObj);
-  const fromFix = shuffle(done.flatMap(l => (C.byLesson[l] || []).filter(id => C.ex[id].t === 'fix'))).map(id => { const e = C.ex[id]; const a = Array.isArray(e.a) ? e.a[0] : e.a; return { id: 'D' + e.id, t: 'dictado', a, u: e.u, lec: e.lec, exp: e.exp, noCard: true }; });
+  const fromFix = shuffle(done.flatMap(l => (C.byLesson[l] || []).filter(id => C.ex[id].t === 'fix'))).filter(id => !/[<\n]/.test(String([].concat(C.ex[id].a)[0]))).map(id => { const e = C.ex[id]; const a = Array.isArray(e.a) ? e.a[0] : e.a; return { id: 'D' + e.id, t: 'dictado', a, u: e.u, lec: e.lec, exp: e.exp, noCard: true }; });
   const words = shuffle(done.flatMap(l => (C.genByLesson[l] || []).filter(id => C.ex[id].gen === 'palabra'))).slice(0, 4).map(id => Object.assign({}, C.ex[id], { _variant: 'dictado' }));
   const gen = Gen.ready ? Gen.make(Math.ceil(k * 0.3), { types: ['dictado'] }) : [];
   return interleave(dict.slice(0, Math.ceil(k * 0.4)).concat(fromFix.slice(0, Math.ceil(k * 0.25)), gen, words)).slice(0, k);
@@ -23705,6 +23735,8 @@ function weakLessons(n) {
 }
 function bloqueLessons(b) { return C.lessons.filter(l => C.unitById[l.unit].bloque === b).map(l => l.id); }
 
+/** Las pruebas sueltas (n = 0) no comparten clave entre sí ni con los días del plan. */
+function clavePlan(d) { return d.n ? { clave: 'plan|' + d.n, lan: ['plan', d.n] } : { clave: `libre|${d.kind}|${d.bloque || ''}` }; }
 function startPlanDay(d) {
   const back = 'hoy'; const fin = () => markPlan(d.n);
   const done = doneLessons().map(l => l.id);
@@ -23712,31 +23744,31 @@ function startPlanDay(d) {
     case 'leccion': return App.go('leccion', d.lec);
     case 'diagnostico': {
       const items = []; C.units.forEach(u => items.push(...pickFromLessons(u.lecciones.map(l => l.id), 1, { noPractice: true, filter: e => (e.dif || 2) <= 2 && e.t !== 'dictado', gen: false })));
-      return Session.start({ title: 'Prueba inicial (diagnóstico)', items: interleave(items).slice(0, 36), mode: 'test', ctx: 'diagnostico', kind: 'diagnostico', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin,
+      return Session.start({ title: 'Prueba inicial (diagnóstico)', items: interleave(items).slice(0, 36), mode: 'test', ctx: 'diagnostico', kind: 'diagnostico', ...clavePlan(d), back, onFinish: fin,
         afterHTML: () => '<p>Este resultado es tu punto de partida. No te preocupes por la nota: es normal fallar en temas que aún no estudiaste. Al final del curso harás un examen comparable.</p>' });
     }
     case 'semanal': {
       const recent = doneLessons().filter(l => Date.now() - S.lessons[l.id].done < 8 * 86400000).map(l => l.id);
       const older = done.filter(l => !recent.includes(l));
       const items = pickFromLessons(recent.length ? recent : done, older.length ? 12 : 20, { noPractice: true }).concat(older.length ? pickFromLessons(older, 8, { noPractice: true }) : []);
-      return Session.start({ title: 'Prueba semanal', items: interleave(items), mode: 'test', ctx: 'semanal', kind: 'semanal', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
+      return Session.start({ title: 'Prueba semanal', items: interleave(items), mode: 'test', ctx: 'semanal', kind: 'semanal', ...clavePlan(d), back, onFinish: fin });
     }
     case 'repaso-bloque': {
       const lecs = bloqueLessons(d.bloque).filter(l => done.includes(l));
-      return Session.start({ title: `Repaso del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs.length ? lecs : bloqueLessons(d.bloque), 25)), mode: 'practice', ctx: 'repaso-bloque', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
+      return Session.start({ title: `Repaso del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs.length ? lecs : bloqueLessons(d.bloque), 25)), mode: 'practice', ctx: 'repaso-bloque', ...clavePlan(d), back, onFinish: fin });
     }
     case 'examen-bloque': {
       const lecs = bloqueLessons(d.bloque).filter(l => done.includes(l));
       if (!lecs.length) return toast('Primero completa las lecciones de este bloque.', 'warn');
-      return Session.start({ title: `Examen del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'examen-bloque', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
+      return Session.start({ title: `Examen del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'examen-bloque', ...clavePlan(d), back, onFinish: fin });
     }
-    case 'dictado': return Session.start({ title: 'Día de dictados', items: buildDictados(10), mode: 'practice', ctx: 'dictado', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
-    case 'texto': return Session.start({ title: 'Corrección de textos', items: buildTextos(6).concat(pickFromLessons(done, 6, { filter: e => e.t === 'spot' })), mode: 'practice', ctx: 'texto', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
-    case 'debilidades': return Session.start({ title: 'Tus puntos débiles', items: interleave(pickFromLessons(weakLessons(5), 16).concat(Gen.make(8))), mode: 'practice', ctx: 'debilidades', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
-    case 'simulacro': return Session.start({ title: 'Simulacro de examen', items: interleave(pickFromLessons(done, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'simulacro', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin });
+    case 'dictado': return Session.start({ title: 'Día de dictados', items: buildDictados(10), mode: 'practice', ctx: 'dictado', ...clavePlan(d), back, onFinish: fin });
+    case 'texto': return Session.start({ title: 'Corrección de textos', items: buildTextos(6).concat(pickFromLessons(done, 6, { filter: e => e.t === 'spot' })), mode: 'practice', ctx: 'texto', ...clavePlan(d), back, onFinish: fin });
+    case 'debilidades': return Session.start({ title: 'Tus puntos débiles', items: interleave(pickFromLessons(weakLessons(5), 16).concat(Gen.make(8))), mode: 'practice', ctx: 'debilidades', ...clavePlan(d), back, onFinish: fin });
+    case 'simulacro': return Session.start({ title: 'Simulacro de examen', items: interleave(pickFromLessons(done, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'simulacro', ...clavePlan(d), back, onFinish: fin });
     case 'final': {
       const items = []; C.units.forEach(u => items.push(...pickFromLessons(u.lecciones.map(l => l.id), 2, { noPractice: true, gen: false })));
-      return Session.start({ title: 'Examen final', items: interleave(items).slice(0, 60), mode: 'test', ctx: 'examen', kind: 'final', clave: 'plan|' + d.n, lan: ['plan', d.n], back, onFinish: fin,
+      return Session.start({ title: 'Examen final', items: interleave(items).slice(0, 60), mode: 'test', ctx: 'examen', kind: 'final', ...clavePlan(d), back, onFinish: fin,
         afterHTML: r => { const dg = S.tests.find(t => t.kind === 'diagnostico'); return dg ? `<p class="big">Diagnóstico inicial: <b>${dg.score}%</b> → Examen final: <b>${r.score}%</b> (${r.score - dg.score >= 0 ? '+' : ''}${r.score - dg.score} puntos)</p>` : ''; } });
     }
   }
@@ -23805,7 +23837,7 @@ function ritmoInfo() {
 /* ---------- Antes de lo nuevo, recordar lo anterior ---------- */
 function repasoHoy() { const t = today(); return Object.values(S.lrev).some(r => r.hist && r.hist.length && r.hist[r.hist.length - 1][0] === t); }
 /** La lección nueva espera si hay una prueba de repaso pendiente (basta con hacerla, no hace falta aprobarla). */
-function repasoAntes(lecId) { const L = S.lessons[lecId]; return !(L && L.done) && dueReviews().length > 0; }
+function repasoAntes(lecId) { const L = S.lessons[lecId]; return !(L && L.done) && !repasoHoy() && dueReviews().length > 0; }
 /** Calentamiento: unas preguntas de lecciones anteriores antes de estudiar una nueva. */
 function calentamientoAntes(lecId) {
   const L = S.lessons[lecId]; if ((L && L.done) || !doneLessons().length) return false;
@@ -23829,12 +23861,14 @@ function puedeLeccionNueva(lecId) { const L = S.lessons[lecId]; return !!(L && L
 function miniPrueba() {
   const hoy = lessonsToday(); if (!hoy.length) return null;
   const at = Math.min(...hoy.map(l => S.lessons[l.id].done)) + MINI_HORAS * 3600000;
+  if (dkey(new Date(at)) !== today()) return null;   // estudiaste tarde: mañana ya la cubre la prueba de repaso
   return { lecs: hoy.map(l => l.id), lista: Date.now() >= at, hora: new Date(at).toTimeString().slice(0, 5), hecha: S.flags.mini === today() };
 }
 function startMini(back, fijas) {
-  const m = fijas ? { lecs: fijas } : miniPrueba(); if (!m) return;
-  Session.start({ title: 'Mini-prueba de lo de hoy', items: interleave(pickFromLessons(m.lecs, 8, { noPractice: true, genShare: 0.3 })), mode: 'test', ctx: 'mini', kind: 'mini-prueba', clave: 'mini|' + today(), lan: ['mini', m.lecs], back: back || 'hoy',
-    onFinish: () => { S.flags.mini = today(); Store.save(); },
+  const m = fijas ? { lecs: fijas.lecs || fijas } : miniPrueba(); if (!m) return;
+  const dia = (fijas && fijas.dia) || today();
+  Session.start({ title: 'Mini-prueba de lo de hoy', items: interleave(pickFromLessons(m.lecs, 8, { noPractice: true, genShare: 0.3 })), mode: 'test', ctx: 'mini', kind: 'mini-prueba', clave: 'mini|' + dia, lan: ['mini', { lecs: m.lecs, dia }], back: back || 'hoy',
+    onFinish: () => { S.flags.mini = dia; Store.save(); },
     afterHTML: r => `<p>${r.score >= 80 ? '🧠 Lo de hoy se está quedando: unas horas después y sin mirar, lo recuerdas.' : 'Unas horas después ya se te olvidó una parte: es normal. Mañana la prueba de repaso lo afianza.'}</p>` });
 }
 
@@ -23962,6 +23996,8 @@ const Gen = {
     }
     if (last < t.p.length) segs.push({ txt: t.p.slice(last) });
     if (!this.capFirst(segs)) return null;
+    // combinaciones que exigen contracción (de el → del) o cambio de conjunción (y → e, o → u): se descarta y se arma otra
+    if (/(^|\s)(de|a) el\s|\sy (i|hi(?!e))|\so h?o/i.test(this.correct(segs).replace(/[¿¡«]/g, ''))) return null;
     if (t.tipo === 'punct') targets.length = 0;
     return { t, segs, targets };
   },
@@ -24075,7 +24111,8 @@ const Gen = {
     while (out.length < n && guard++ < n * 12) {
       const t = wpick(this.tpl, x => this.wTpl(x, ctx)); if (!t || !this.wTpl(t, ctx)) break;
       const b = this.build(t, ctx); if (!b) continue;
-      let types = t.tipo === 'punct' ? ['punct', 'dictado'] : GEN_TYPES.slice();
+      let types = t.tipo === 'punct' ? ['punct'] : GEN_TYPES.slice();   // la puntuación no se distingue de oído: sin dictado
+      if (t.sin) types = types.filter(x => !t.sin.includes(x));
       if (opts.types) types = types.filter(x => opts.types.includes(x));
       if (!b.targets.length && t.tipo !== 'punct') types = types.filter(x => x === 'dictado');
       if (!types.length) continue;
@@ -24273,7 +24310,11 @@ const Nativo = {
   },
   pick() { this.call('pickFile'); },
   onPicked(text) { Store.importText(text); },     // lo llama Java tras elegir un archivo
-  onPause() { Store.saveNow(true); },             // lo llama Java al salir de la app
+  onPause() {
+    if (!Store.listo) return;
+    Store.saveNow(true);
+    try { if (typeof Avisos !== 'undefined') Avisos.sync(true); } catch (e) { }   // los avisos de hoy y mañana ya saben que practicaste
+  },             // lo llama Java al salir de la app
 
   /* --- recordatorios --- */
   notifAllowed() { return !!this.call('notifAllowed'); },
@@ -24342,6 +24383,8 @@ const Actualizar = {
       else this.novedades();
     });
     this.novedades();
+    const i = this.info();
+    if (i.apkPend > i.apk) OrtoUpd.apk(i.pendNombre, i.pendNotas);   // por si la respuesta llegó antes de que cargara la página
   },
   /** Tras cambiar de versión, cuenta una sola vez y en corto qué hay de nuevo. */
   novedades() {
@@ -24373,7 +24416,7 @@ window.OrtoUpd = {
     // app 2.0+: se instala sola en segundo plano; el aviso solo sale si se buscó a mano o si el teléfono no lo permite
     if (Actualizar.info().auto && Date.now() - Actualizar.manual > 120000) return;
     this._apk = [nombre, notas];
-    Actualizar.banner(`<div><b>📲 Hay una versión nueva de la app${nombre ? ' (' + esc(nombre) + ')' : ''}.</b> ${notas ? esc(notas) : ''} ${conHtml ? '<span class="small">Ya trae también la interfaz nueva.</span> ' : ''}<span class="small">Si Android te lo pide, permite que esta app instale actualizaciones. Tu progreso se conserva.</span></div><button class="btn small primary" data-u="app">Actualizar</button>`);
+    Actualizar.banner(`<div><b>📲 Hay una versión nueva de la app${nombre ? ' (' + esc(nombre) + ')' : ''}.</b> ${notas ? esc(notas) : ''} ${conHtml ? '<span class="small">Ya trae también la interfaz nueva.</span> ' : ''}<span class="small">La app se cerrará un momento: vuelve a abrirla. Si Android te lo pide, permítele instalar actualizaciones. Tu progreso se conserva.</span></div><button class="btn small primary" data-u="app">Actualizar</button>`);
   },
   status(msg) { toast(esc(msg)); }
 };
@@ -24473,6 +24516,7 @@ const App = {
     if (src && src !== 'navegador' && src !== 'base de datos') toast(`Progreso cargado desde: ${src}`);
     if (!S.flags.onboarded) setTimeout(() => Onboarding.show(), 300);
     else setTimeout(() => this.autoPrompt(), 600);
+    if (C.units.length) try { if (window.OrtoUpdate && typeof OrtoUpdate.listo === 'function') OrtoUpdate.listo(); } catch (e) { }
     if (!C.units.length) $('#main').innerHTML = '<div class="card"><h2>No se encontró contenido</h2><p>El archivo parece incompleto.</p></div>';
   },
   applyTheme() {
@@ -24610,8 +24654,8 @@ const Views = {
       </div>
       ${d.kind === 'leccion' && !puedeLeccionNueva(d.lec) ? ritmoHTML(d) : `<div class="card plan-today">
         <div class="pt-left"><div class="daynum">Día<br><b>${d.n}</b></div></div>
-        <div class="pt-mid">${unidadDe(d) ? `<div class="pt-unidad small muted">${esc(unidadDe(d))}</div>` : ''}<h3>${planTitle(d)}</h3><p class="muted">${d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>${d.kind === 'leccion' && repasoAntes(d.lec) ? '<p class="small"><b>🔁 Antes:</b> tu prueba de repaso pendiente.</p>' : d.kind === 'leccion' && calentamientoAntes(d.lec) ? '<p class="small"><b>🔥 Antes:</b> 2 minutos de calentamiento con lo anterior.</p>' : ''}${d.kind === 'leccion' && ritmoInfo().ganada ? '<p class="small ok">⭐ Lección extra desbloqueada: cumpliste todo lo de hoy.</p>' : ''}</div>
-        <div class="pt-right"><button class="btn primary big" id="h-plan">${d.kind === 'leccion' ? 'Estudiar la lección' : 'Empezar'}</button></div>
+        <div class="pt-mid">${unidadDe(d) ? `<div class="pt-unidad small muted">${esc(unidadDe(d))}</div>` : ''}<h3>${planDayDone(d) ? '🎉 ¡Completaste el plan de 6 meses!' : planTitle(d)}</h3><p class="muted">${planDayDone(d) ? 'Sigue con la práctica diaria y los repasos para no perder lo ganado.' : d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>${d.kind === 'leccion' && repasoAntes(d.lec) ? '<p class="small"><b>🔁 Antes:</b> tu prueba de repaso pendiente.</p>' : d.kind === 'leccion' && calentamientoAntes(d.lec) ? '<p class="small"><b>🔥 Antes:</b> 2 minutos de calentamiento con lo anterior.</p>' : ''}${d.kind === 'leccion' && ritmoInfo().ganada ? '<p class="small ok">⭐ Lección extra desbloqueada: cumpliste todo lo de hoy.</p>' : ''}</div>
+        <div class="pt-right"><button class="btn primary big" id="h-plan">${planDayDone(d) ? 'Repetir el examen final' : d.kind === 'leccion' ? 'Estudiar la lección' : 'Empezar'}</button></div>
       </div>`}
       ${seguirHTML()}
       <div class="grid3">
@@ -25280,17 +25324,17 @@ function relearnHTML() {
     <ul class="reflist">${rl.map(l => { const L = S.lessons[l] || {}; return `<li><span>${C.unitById[C.lessonById[l].unit].icono} ${esc(C.lessonById[l].titulo)}${L.reforzar && L.reforzar.score != null ? ` <small class="muted">(${L.reforzar.score} %)</small>` : ''}</span> <a class="btn small primary" href="#refuerzo/${l}">Reforzar</a></li>`; }).join('')}</ul></div>`;
 }
 function solucionHTML(ex) {
-  const ok = s => `<span class="ok">${esc(s)}</span>`;
+  const ok = s => `<span class="ok">${htmlSeguro(s)}</span>`;
   const first = a => Array.isArray(a) ? a[0] : a;
   switch (ex.t) {
     case 'mc': return ok(ex.ops[ex.a]);
     case 'tf': return ok(ex.a ? 'Verdadero' : 'Falso');
-    case 'gap': return esc(ex.w).replace(/\{([^{}]*)\}/g, (m, o) => `<b class="ok">${o.split('|')[0] || '(nada)'}</b>`);
+    case 'gap': return htmlSeguro(ex.w).replace(/\{([^{}]*)\}/g, (m, o) => `<b class="ok">${o.split('|')[0] || '(nada)'}</b>`);
     case 'type': case 'fix': case 'dictado': return ok(first(ex.a));
-    case 'spot': return esc(ex.s).replace(/\[([^\]|]*)\|([^\]]*)\]/g, (m, a, b) => `<b class="ok">${b}</b>`);
+    case 'spot': return htmlSeguro(ex.s).replace(/\[([^\]|]*)\|([^\]]*)\]/g, (m, a, b) => `<b class="ok">${b}</b>`);
     case 'punct': return ok(ex.s);
-    case 'classify': return ex.items.map(([t, c]) => `${esc(t)} → <b>${esc(ex.cats[c])}</b>`).join(' · ');
-    case 'match': return ex.pairs.map(([a, b]) => `${esc(a)} ↔ <b>${esc(b)}</b>`).join(' · ');
+    case 'classify': return ex.items.map(([t, c]) => `${htmlSeguro(t)} → <b>${htmlSeguro(ex.cats[c])}</b>`).join(' · ');
+    case 'match': return ex.pairs.map(([a, b]) => `${htmlSeguro(a)} ↔ <b>${htmlSeguro(b)}</b>`).join(' · ');
   }
   return '';
 }
@@ -25386,9 +25430,9 @@ const Onboarding = {
       <h3>¿Cómo empiezas?</h3>
       <div class="row gap wrap center"><button class="btn primary big" id="ob-diag">🧭 Hacer el diagnóstico (Día 1)</button><button class="btn big" id="ob-skip">Saltar e ir a la primera lección</button></div>
       <p class="small muted center">El diagnóstico (36 preguntas) mide tu punto de partida para compararlo con el examen final.</p></div>`, { sticky: true, wide: true });
-    const save = () => { S.profile.nombre = $('#ob-n', m).value.trim(); S.profile.hora = $('#ob-h', m).value || '19:00'; S.profile.meta = +$('#ob-m', m).value; S.flags.onboarded = true; S.plan.start = S.plan.start || today(); Store.save(); };
+    const save = () => { S.profile.nombre = $('#ob-n', m).value.trim(); S.profile.hora = $('#ob-h', m).value || '19:00'; S.profile.meta = +$('#ob-m', m).value; S.flags.onboarded = true; S.plan.start = S.plan.start || today(); Store.save(); if (Nativo.has) Nativo.setReminder(); };
     const f = $('#ob-file', m); if (f) f.onclick = () => Store.connectFile();
-    $('#ob-not', m).onclick = () => Reminders.enableNotif();
+    $('#ob-not', m).onclick = () => { S.profile.hora = $('#ob-h', m).value || '19:00'; Reminders.enableNotif(); };
     $('#ob-diag', m).onclick = () => { save(); App.closeModal(); startPlanDay(PLAN.days[0]); };
     $('#ob-skip', m).onclick = () => { save(); markPlan(1); App.closeModal(); App.go('leccion', C.lessons[0].id); };
   }
@@ -25730,7 +25774,7 @@ const Avisos = {
     S.log.push([a.at, ex.id || '', uid, lid, ex.t, ok ? 1 : 0, 8000, ex.comp ? 1 : 0, 'notif']);
     if (ex.id && !ex.noCard) {
       srsGrade(ex, ok, 8000);
-      if (!ok) { const e = S.errores[ex.id] || (S.errores[ex.id] = { c: 0, u: uid, l: lid, ok: 0 }); e.c++; e.last = a.at; e.given = String(a.given || '').slice(0, 140); e.ok = 0; }
+      if (!ok) { const e = S.errores[ex.id] || (S.errores[ex.id] = { c: 0, u: uid, l: lid, ok: 0 }); e.c++; e.last = a.at; e.given = String(a.given || '').slice(0, 140); e.ok = 0; delete e.resuelto; }
       else if (S.errores[ex.id]) { S.errores[ex.id].ok = (S.errores[ex.id].ok || 0) + 1; if (S.errores[ex.id].ok >= 3) S.errores[ex.id].resuelto = a.at; }
     }
     const D = S.days[d] || (S.days[d] = { n: 0, ok: 0, ms: 0, xp: 0, comp: 0, compOk: 0 }); D.nq = (D.nq || 0) + 1;
@@ -25845,7 +25889,9 @@ const Avisos = {
     const last = Racha.ultimoVivo(); const hp0 = this.horaPrincipal().min; const N = this.st();
     const s = streak(); const doneHoy = Diccio.hayMeta();
     const recientes = N.hist.slice(-20).map(h => ({ cat: h.cat, tpl: h.tpl, at: h.at }));
-    const ajusta = m => { let g = 0; while (enSilencio(m) && g++ < 96) m -= 15; return m; };
+    // dentro del silencio: lo de la noche se adelanta a antes de empezar; lo de la mañana espera a que termine
+    const sd = hm2min(c.silDesde), sh = hm2min(c.silHasta);
+    const ajusta = m => !enSilencio(m) ? m : sd > sh && m >= sd ? Math.max(sh, sd - 15) : sh;
     const rescMin = ajusta(hm2min(c.rescate));
     let reto = c.reto ? this.elegirReto() : null; let semanal = false;
     for (let k = 0; k < 14; k++) {
@@ -25855,7 +25901,7 @@ const Avisos = {
       if (k > 0) out.push({ id: D + ':tick0', at: at(5), d: D, k: 'tick' });
       if (c.semanal && !semanal && parseD(D).getDay() === 0 && S.log.length > 20) {
         const m = ajusta(18 * 60); if (at(m) > now) {
-          semanal = true; const r = Liga.comparar(); const mejor = accByBloque().filter(x => x.n >= 10).sort((a, b) => b.acc - a.acc);
+          semanal = true; const r = Liga.comparar(D); const mejor = accByBloque().filter(x => x.n >= 10).sort((a, b) => b.acc - a.acc);
           const sem = Liga.sumar(Liga.lunes(D), 7);
           const b = `Esta semana: ${sem.n} ejercicios, ${sem.acc} % de aciertos, ${sem.dias} día(s) activo(s). ${mejor.length > 1 ? `Lo mejor: ${mejor[0].b}. A reforzar: ${mejor[mejor.length - 1].b}. ` : ''}Liga contra tu yo de la semana pasada: ${Liga.marcador(r)}.`;
           out.push({ id: D + ':weekly', at: at(m), d: D, k: 'weekly', skip: false, cat: 'semana', tpl: 'SEM', t: '📊 Tu semana con Don Diccio', b, mood: 'feliz' });
@@ -25866,11 +25912,11 @@ const Avisos = {
       const aus = last ? diffDays(last, D) : 1; const nuevo = !last;
       const porProt = aus >= 2 && aus - 1 <= Racha.st().prot && s >= 1; // un protector mantiene viva la racha
       const ctx = this.ctx(D, aus);
-      const slots = [];
+      const slots = []; const yaHoy = k === 0 && Racha.practico(t);   // hoy ya practicó: la racha está a salvo, solo falta la meta
       if (aus <= 1 || nuevo || porProt) {
         slots.push(['main', ajusta(hp), 'normal']);
         if (c.estilo === 'insistente') { const m = ajusta(hp + 120); if (m < rescMin - 30) slots.push(['extra', m, 'normal']); }
-        if (c.estilo !== 'suave' && s >= 3 && (aus <= 1 || porProt) && rescMin > hp + 60) slots.push(['rescue', rescMin, 'rescate']);
+        if (!yaHoy && c.estilo !== 'suave' && s >= 3 && (aus <= 1 || porProt) && rescMin > hp + 60) slots.push(['rescue', rescMin, 'rescate']);
       } else if (aus <= 6) slots.push(['main', ajusta(hp), 'vuelve']);
       else if (aus <= 13) { if ((aus - 7) % 3 === 0) slots.push(['main', ajusta(hp), 'suave']); }
       else if (aus === 14) slots.push(['main', ajusta(hp), 'adios']);
@@ -25889,8 +25935,9 @@ const Avisos = {
           if (reto && kind !== 'rescue') cats.push('reto');
         }
         let msg = null;
+        if (yaHoy) { const f = Math.max(1, meta - ((S.days[t] || {}).n || 0)); msg = { cat: 'meta', tpl: 'MT', t: `🎯 Te falta${f > 1 ? 'n' : ''} ${f} ejercicio${f > 1 ? 's' : ''} para tu meta`, b: 'Hoy ya practicaste y tu racha está a salvo. Un empujoncito más y cumples la meta.' }; }
         const conReto = cats.indexOf('reto') >= 0;
-        if (conReto) {
+        if (!msg && conReto) {
           // el reto compite como una categoría más, pero sale como mucho cada ~2 días
           const s2 = N.st.reto || { n: 0, r: 0 }; const mediaReto = (s2.r + 1) / (s2.n + 2);
           const ultimoReto = recientes.filter(r => r.cat === 'reto').reduce((a, r) => Math.max(a, r.at), 0);
@@ -25933,7 +25980,9 @@ const Avisos = {
   },
   ajustesHTML() {
     const c = avCfg(); const hp = this.horaPrincipal(); const N = this.st();
-    const top = Object.entries(N.st).filter(([k, s]) => !k.startsWith('t:') && !k.startsWith('p:') && s.n >= 2).map(([k, s]) => [k, Math.round(100 * s.r / s.n), s.n]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const top = Object.entries(N.st).filter(([k, s]) => !k.startsWith('t:') && !k.startsWith('p:') && s.n >= 2)
+      .map(([k, s]) => k.startsWith('mio-') && k !== 'mio-fecha' ? [k, { n: Math.round(s.n - 2), r: Math.max(0, s.r - 1.2) }] : [k, s]).filter(([, s]) => s.n >= 2)   // sin el empujón inicial
+      .map(([k, s]) => [k, Math.min(100, Math.round(100 * s.r / s.n)), s.n]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const nombres = { 'mio-error': 'tu error más repetido', 'mio-olvido': 'preguntas por olvidarse', 'mio-logro': 'tus avances', 'mio-flojo': 'datos del tema que te cuesta', 'mio-serie': 'historias de Don Diccio', 'mio-fecha': 'fechas especiales', leccion: 'lección del día', racha: 'racha', repaso: 'repasos', error: 'tus errores', curioso: 'datos curiosos', humor: 'humor', progreso: 'progreso', reto: 'retos', rescate: 'rescate', vuelve: 'regreso' };
     return `<div class="card" id="av-card"><div class="av-head">${diccioSVG('tranq', 64)}<div><h3>🔔 Don Diccio: avisos, ícono y widget</h3>
       <p class="small muted">Hora de tus avisos: <b>${min2hm(hp.min)}</b> ${hp.aprendida ? `(aprendida de tus últimos ${hp.muestras} días de práctica)` : '(tu hora de estudio)'}.${typeof AvisoGen !== 'undefined' ? AvisoGen.horasTexto() : ''}</p>${Nativo.has && Nativo.b && typeof Nativo.b.alarmaExacta === 'function' ? (Nativo.call('alarmaExacta') ? '<p class="small muted">⏱️ Los avisos llegan a la hora exacta.</p>' : '<p class="small">⚠️ Tu teléfono no deja que los avisos lleguen al minuto (pueden retrasarse hasta una hora). <button class="btn sm" onclick="Nativo.call(\'pedirAlarmaExacta\')">Permitir hora exacta</button></p>') : ''}</div></div>
@@ -26090,6 +26139,8 @@ Views.ccc = function (main, soloId) {
   const voz = () => Voz.ok() ? `<button class="btn ghost small" id="c-voz">🔊 Escúchala</button>` : '';
   const bindVoz = w => { const b = $('#c-voz', main); if (b) b.onclick = () => Voz.speak(w); };
 
+  // en frases de varias palabras se conserva la respuesta completa que ya estaba en el cuaderno
+  const previo = id => { const g = S.errores[id] && S.errores[id].given; return g && wordsOf(g).length > 1 ? g : ''; };
   const pinta = () => {
     if (n >= pasos.length) return fin();
     const { o, id } = pasos[n]; const ci = !!C.ex[id].ci;
@@ -26131,12 +26182,12 @@ Views.ccc = function (main, soloId) {
         <div class="row gap center"><button class="btn primary" id="c-sig">${otraVez ? 'Copiarla otra vez' : n + 1 < pasos.length ? 'Siguiente palabra →' : 'Terminar'}</button></div></div>`;
       salir();
       $('#c-sig', main).onclick = () => {
-        if (otraVez) { intento = 2; fase = 'copia'; pinta(); return; }
+        if (otraVez) { pasos[n].fallo1 = dado; intento = 2; fase = 'copia'; pinta(); return; }
         const p = pasos[n]; const primera = bien && intento === 1;
         res.push({ ok: o.ok, bien, primera });
         porEj[p.id] = (porEj[p.id] !== false) && primera;
-        if (!primera && !fallo[p.id]) fallo[p.id] = dado;   // lo que escribiste en la palabra que falló
-        if (p.ult) { recordAnswer(C.ex[p.id], porEj[p.id], Date.now() - tEj, 'ccc', porEj[p.id] ? '' : fallo[p.id] || dado); tEj = Date.now(); }
+        if (!primera && !fallo[p.id]) fallo[p.id] = p.fallo1 || dado;   // lo que escribiste en la palabra que falló
+        if (p.ult) { recordAnswer(C.ex[p.id], porEj[p.id], Date.now() - tEj, 'ccc', porEj[p.id] ? '' : previo(p.id) || fallo[p.id] || dado); tEj = Date.now(); }
         n++; fase = 'mira'; intento = 1; pinta();
       };
     }
@@ -26368,7 +26419,8 @@ const TuError = {
   /** Qué tipo de error es (letra cambiada, tilde, mayúscula, signo…). */
   tipo(p) {
     const ok = p.ok, mal = p.mal;
-    const pp = this.par(p); if (pp) return { k: 'par', txt: '', par: pp };
+    const soloLetra = s => this.low(s).replace(/[^\p{L}\p{N}\s]/gu, '').trim();
+    const pp = !p.punt && soloLetra(ok) !== soloLetra(mal) ? this.par(p) : ''; if (pp) return { k: 'par', txt: '', par: pp };
     if (p.junto) return { k: 'junto', txt: `Es cuestión de <b>juntar o separar</b>${/[áéíóú]/i.test(ok) !== /[áéíóú]/i.test(mal) ? ' (y de la tilde)' : ''}: se escribe «${esc(ok)}».` };
     if (p.punt || ok.replace(/[^\p{L}\p{N}\s]/gu, '') === mal.replace(/[^\p{L}\p{N}\s]/gu, '')) {
       const so = ok.replace(/[\p{L}\p{N}\s]/gu, ''), sm = mal.replace(/[\p{L}\p{N}\s]/gu, '');
@@ -26408,7 +26460,7 @@ const TuError = {
     }
     if (/ante consonante/i.test(r) && inf.w) {
       const k = inf.w.indexOf('{'); const full = fillGaps(inf.w); const letra = fillGaps(inf.w.slice(k, inf.w.indexOf('}') + 1)); const sig = full[k + letra.length];
-      if (sig) notas.push({ k: 'cons', html: `la <b>${esc(letra)}</b> va justo antes de «${esc(sig)}», que es consonante: ${this.resalta(inf.w)}` });
+      if (sig && !/[aeiouáéíóúü]/i.test(sig)) notas.push({ k: 'cons', html: `la <b>${esc(letra)}</b> va justo antes de «${esc(sig)}», que es consonante: ${this.resalta(inf.w)}` });
     }
     return notas[0] || null;
   },
@@ -26440,7 +26492,7 @@ const TuError = {
       if (/ \/ /.test(r)) return `Aquí manda el <b>significado</b>: ${esc(r)}. Antes de escribirla pregúntate qué quieres decir.`;
       if (ap && ap.k === 'pre') return `Fíjate solo en <b>cómo empieza</b>: con ${esc(ap.t)} la duda se resuelve sola${ej ? ` (${ej})` : ''}.`;
       if (ap && ap.k === 'suf') return `Tapa el principio y mira <b>el final</b>: ${esc(ap.t)} decide la letra${ej ? ` (${ej})` : ''}.`;
-      if (ap && ap.k === 'cons') return 'Si después de la letra dudosa viene una <b>consonante</b> (bl, br…), es b. Dila despacio y escucha qué sigue.';
+      if (ap && ap.k === 'cons' && inf.u === 'bv') return 'Si después de la letra dudosa viene una <b>consonante</b> (bl, br…), es b. Dila despacio y escucha qué sigue.';
       if (/familia|formas|verbos? /i.test(r)) return `Piensa en la <b>palabra de origen</b>: si la conoces bien escrita, toda su familia sigue igual. Pauta: ${esc(r)}.`;
       if (/memoriz|sin regla|uso|etimol|intercalada/i.test(r)) return 'Esta <b>no tiene pauta</b> que la salve: hay que fijarla con la vista. Escríbela tres veces mirándola y luego de memoria (lo tienes en «✍️ Copiar, tapar y comparar» del Cuaderno de errores).';
     }
@@ -26483,9 +26535,11 @@ const TuError = {
     if (!pares.length) { const po = this.porOpcion(ex, r); if (po) cards.push(po); return cards; }
     const filas = [], reglas = [], familias = [], trucos = [], pasos = [];
     pares.forEach(p => {
-      const tp = this.tipo(p); const inf = (tp.k !== 'punt' && tp.k !== 'junto') ? this.info(p.ok, ex) : null;
+      const tp = this.tipo(p); let inf = (tp.k !== 'punt' && tp.k !== 'junto') ? this.info(p.ok, ex) : null;
+      // si falló la tilde, la regla que toca es la de acentuación, no la de otra letra de la palabra
+      if (inf && tp.k === 'tilde' && !(C.unitById[inf.u] && C.unitById[inf.u].bloque === 'Acentuación')) inf = null;
       const word = p.spot ? `La palabra con error era <s class="mal">${esc(p.mal)}</s> → <b>${CCC.marca(p.ok, p.mal)}</b>.` : `Escribiste <s class="mal">${esc(p.mal)}</s> → va <b>${p.punt || p.junto ? esc(p.ok) : CCC.marca(p.ok, p.mal)}</b>.`;
-      const otra = !p.spot && this.indice().idx.get(this.low(p.mal));
+      const otra = !p.spot && tp.k !== 'punt' && tp.k !== 'may' && this.indice().idx.get(this.low(p.mal));
       filas.push(`<li>${word} ${tp.txt}${tp.par ? `<div class="te-par">${tp.par}</div>` : ''}${otra && otra.key !== (inf && inf.key) ? ` <span class="small">Ojo: «${esc(p.mal)}» también existe, pero es otra palabra (${esc(otra.r)}).</span>` : ''}</li>`);
       if (tp.k === 'tilde') { const ps = this.pasos(p.ok); if (ps) pasos.push(ps); }
       if (inf) {
@@ -26623,7 +26677,7 @@ const AvisoGen = {
   /** Une las piezas: tras dos puntos sigue minúscula (salvo «Don Diccio» o una cita). */
   unir(partes) {
     let out = '';
-    partes.filter(Boolean).forEach(p => { p = String(p); if (/:$/.test(out) && !/^(Don Diccio|[«"¿¡])/.test(p)) p = p.charAt(0).toLowerCase() + p.slice(1); out += (out ? ' ' : '') + p; });
+    partes.filter(Boolean).forEach(p => { p = String(p); if (/:$/.test(out) && /^(El|La|Los|Las|Un|Una|Unos|Unas|En|Es|Se|Si|No|Ni|Por|Para|Con|Sin|De|Del|Al|A|Ante|Tras|Hasta|Desde|Cuando|Como|Donde|Muchos|Muchas|Hay|Ya|Tu|Te|Lo|Esta|Este|Estas|Estos|Eso|Esa|Ese|Antes|Hoy|Todos|Todas|Algunos|Algunas|Solo|También|Aunque|Durante) /.test(p)) p = p.charAt(0).toLowerCase() + p.slice(1); out += (out ? ' ' : '') + p; });
     return out;
   },
   fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? o[k] : ''); },

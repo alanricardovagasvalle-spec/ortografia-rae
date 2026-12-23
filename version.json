@@ -1,12 +1,12 @@
 {
-  "html": 32,
+  "html": 33,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "de0837a921aeda42bb3b5d3b05df22a9b07eaa198b95a6e2681e41d37a314b9c",
+  "sha256": "3b5927bf658013ff0c7bb1c925693610201c4167f4f6b4207db848eb144c4d71",
   "htmlMinApk": 6,
-  "apk": 11,
-  "apkName": "2.0",
+  "apk": 12,
+  "apkName": "2.1",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "3b9d40ae491c9e3e5a55a0334435c7596e9f20067fb3387d6ccb7130d93a2300",
-  "notas": "Si sales a mitad de una práctica, ahora continúas donde te quedaste",
-  "fecha": "2026-12-22"
+  "apkSha256": "2779bea7c94faa3dddecc18b0f5c3d468ecce45900567ab827033c5aaa932a3e",
+  "notas": "Revisión completa: progreso más seguro, pruebas que no saltan preguntas y muchos arreglos",
+  "fecha": "2026-12-23"
 }
