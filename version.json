@@ -1,12 +1,12 @@
 {
-  "html": 35,
+  "html": 36,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "a02e6714be4ee5019d3851d999ec33097207c2080e231d85d27845ee0eac0524",
+  "sha256": "37633cde6b51cb167803ab370d554a622c422824089976b22e54c6d8b47bfaa4",
   "htmlMinApk": 6,
   "apk": 12,
   "apkName": "2.1",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "2779bea7c94faa3dddecc18b0f5c3d468ecce45900567ab827033c5aaa932a3e",
-  "notas": "Mantén presionada una palabra para ver su significado, y guarda las que quieras aprender",
+  "notas": "Ahora te avisa en lecciones y prácticas: mantén presionada una palabra para ver su significado",
   "fecha": "2027-01-01"
 }

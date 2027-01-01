@@ -27964,21 +27964,23 @@ const Actualizar = {
   /* El contenido nuevo se aplica solo al salir de la app, y nunca a mitad de una lección, un ejercicio,
      una ventana abierta o los ajustes (allí se puede estar eligiendo un archivo). */
   VISTAS: ['hoy', 'plan', 'temario', 'progreso', 'ayuda', 'practica', 'pruebas'],
-  puedeAplicar() {
+  puedeAplicar(rato) {
     const m = document.getElementById('modal');
-    return this.pendiente && document.visibilityState === 'hidden' && !Session.cur && this.VISTAS.includes(App.view) && !(m && m.classList.contains('show'));
+    return this.pendiente && document.visibilityState === 'hidden' && !Session.cur && (this.VISTAS.includes(App.view) || App.view === 'session' || (rato && App.view === 'leccion')) && !(m && m.classList.contains('show'));
   },
-  aplicarSiPuede() {
-    if (!this.puedeAplicar()) return;
+  aplicarSiPuede(rato) {
+    if (!this.puedeAplicar(rato)) return;
     this.pendiente = false;
+    if (App.view === 'leccion') try { localStorage.setItem('orto_volver', JSON.stringify({ h: location.hash, y: window.scrollY, t: Date.now() })); } catch (x) { }
     try { Store.saveNow(true); } catch (x) { }
     OrtoUpdate.apply();
   },
   init() {
     if (!this.has()) return;
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') setTimeout(() => this.aplicarSiPuede(), 800);   // primero se guarda el progreso
-      else this.novedades();
+      if (document.visibilityState === 'hidden') { setTimeout(() => this.aplicarSiPuede(), 800);   // primero se guarda el progreso
+        clearTimeout(this._rato); this._rato = setTimeout(() => this.aplicarSiPuede(true), 5 * 60000); }   // si dejaste una lección abierta, a los 5 minutos
+      else { clearTimeout(this._rato); this.novedades(); }
     });
     this.novedades();
     const i = this.info();
@@ -28114,6 +28116,7 @@ const App = {
     window.addEventListener('hashchange', () => this.fromHash());
     document.addEventListener('keydown', e => this.onKey(e));
     $('#menu-btn').onclick = () => document.body.classList.toggle('navopen');
+    try { const v = JSON.parse(localStorage.getItem('orto_volver') || 'null'); localStorage.removeItem('orto_volver'); if (v && !location.hash && Date.now() - v.t < 12 * 3600000 && /^#leccion\//.test(v.h)) { history.replaceState(null, '', v.h); setTimeout(() => window.scrollTo(0, v.y || 0), 120); } } catch (e) { }   // tras actualizarse, vuelve a la lección que leías
     try { Diccio.init(); } catch (e) { console.warn('Diccio', e); }
     this.fromHash();
     Store.renderStatus(); setInterval(() => Store.renderStatus(), 15000);
@@ -28345,6 +28348,7 @@ const Views = {
       <div class="card lx-cabeza"><div class="resumen"><b>La regla en una frase:</b> ${esc(l.resumen)}</div>
         <details class="lx-obj"><summary>🎯 Qué vas a aprender (${l.objetivos.length})</summary><ul>${l.objetivos.map(o => `<li>${esc(o)}</li>`).join('')}</ul></details>
         ${(C.notas[l.id] || []).length ? notasHTML(C.notas[l.id]) : ''}</div>
+      ${Dic.leccionHTML()}
       <div class="card"><div id="lx"></div></div>
       <div class="card"><h3>📋 Ejemplos</h3><table class="ejemplos"><tr><th>✔ Correcto</th><th>✘ Incorrecto</th><th>Por qué</th></tr>
         ${l.ejemplos.map(e => `<tr><td class="ok">${esc(e.ok)}</td><td class="mal">${esc(e.mal || '')}</td><td>${e.nota ? e.nota : ''}</td></tr>`).join('')}</table></div>
@@ -29241,7 +29245,7 @@ const Diccio = {
     if (S.opens.length > 300) S.opens = S.opens.slice(-300);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
-      S.opens.push(Date.now()); Racha.revisar(); Liga.cierre(); Avisos.procesarLog(); this.irNativo();
+      (S.opens = S.opens || []).push(Date.now()); Racha.revisar(); Liga.cierre(); Avisos.procesarLog(); this.irNativo();
       if (App.view === 'hoy') App.refresh(); Avisos.sync(true);
     });
     Racha.revisar(); Liga.cierre(); Avisos.procesarLog(); Logros.revisar(true);
@@ -30121,15 +30125,16 @@ const Dic = {
   st() { const v = S.vocab || (S.vocab = {}); v.g = v.g || {}; v.faltan = v.faltan || {}; return v; },
   abrir(h) {
     const x = this.contexto(h), e = this.buscar(x.w), v = this.st();
-    const nombre = !e && /^\p{Lu}/u.test(x.w) && !(h.i === 0 || /[.!?¿¡«]\s*$/.test(h.n.data.slice(0, h.i)));
+    const nombre = !e && /^\p{Lu}/u.test(x.w) && x.w.length > 3 && !(!h.n.data.slice(0, h.i).trim() || /[.:!?¿¡«»(—…]\s*$/.test(h.n.data.slice(0, h.i)));
     const c = Session.cur, prueba = !!(c && c.mode === 'test' && h.el.closest('.session'));
     v.n = (v.n || 0) + 1; v.ult = Date.now();
     if (!e && !x.oculta && !x.sinAnotar && !nombre && x.w.length > 3) { const k = x.w.toLowerCase(); v.faltan[k] = (v.faltan[k] || 0) + 1; const ks = Object.keys(v.faltan); if (ks.length > 300) delete v.faltan[ks[0]]; }
+    if (v.n === 1) { Guia.vista('significado'); $$('.dic-pres').forEach(x => x.remove()); }
     Store.save(); this.marcar(h.rects);
     let t, b = '';
     if (e && e.term && prueba) { t = h.w.toLowerCase(); b = '<p>Es un término de ortografía. <b>Lo verás al terminar la prueba</b>, para no darte pistas.</p>'; }
     else if (x.oculta) { t = 'La palabra del ejercicio'; b = e ? `<p class="dic-d">${esc(e.d)}</p><p class="small muted">${prueba ? 'Cómo se escribe lo verás al terminar.' : 'Cómo se escribe lo verás al responder.'}</p>` : '<p>Todavía no tengo su significado.</p>'; }
-    else if (!e) { t = x.w; b = nombre ? '<p>Parece un nombre propio.</p>' : `<p>Todavía no tengo esta palabra.${x.sinAnotar || x.w.length <= 3 ? '' : ' La anoté para añadirla.'}</p>`; }
+    else if (!e) { t = x.w; b = nombre ? '<p>Parece un nombre propio.</p>' : x.w.length <= 3 ? '<p>Es una palabra de enlace, muy común.</p>' : `<p>Todavía no tengo esta palabra.${x.sinAnotar || x.w.length <= 3 ? '' : ' La anoté para añadirla.'}</p>`; }
     else {
       const g = !!v.g[e.l]; t = e.l;
       b = `${x.w.toLowerCase() !== e.l ? `<p class="small muted">${esc(x.w.toLowerCase())}, de «${esc(e.l)}»</p>` : ''}<p class="dic-d">${esc(e.d)}</p>${e.x ? `<p class="dic-x">${esc(e.x)}</p>` : ''}
@@ -30164,13 +30169,20 @@ const Dic = {
     if (c.mode === 'test' || c.ctx === 'rebelde' || S.profile.avisoDic === false || !this.indice().size) return '';
     if (c.recDic != null) return c.recDic === c.i ? this.recHTML() : '';
     const v = this.st(), g = Guia.de('significado'), dias = ms => (Date.now() - (ms || 0)) / 86400000;
-    if (!g.v && !g.pos && (S.created || 0) < Guia.LANZ) return '';                // primero, la guía
+    if (!v.n && !g.v) { if (!this.primera()) return ''; c.recDic = c.i; return this.recHTML(true); }   // aún no la conoce: se dice ya, sin esperar a la tarjeta de «Hoy»
     if (dias(v.rec) < 7 || dias(v.ult) < ((v.n || 0) >= 3 ? 30 : 7)) return '';
     const txt = sinHTML([ex.q, ex.t === 'gap' || ex.t === 'spot' ? '' : ex.s].filter(Boolean).join(' ')) + ' ' + (ex.t === 'gap' ? sinHTML(ex.w.replace(/\S*\{[^}]*\}\S*/g, ' ')) : '');
     if (!(txt.match(/\p{L}{5,}/gu) || []).some(w => { const e = this.buscar(w); return e && !e.term; })) return '';
     c.recDic = c.i; v.rec = Date.now(); Store.save(); return this.recHTML();
   },
-  recHTML() { return '<div class="nov-tip"><span>💡 ¿No conoces una palabra? <b>Mantenla presionada</b> y te digo qué significa.</span></div>'; }
+  /** Presentación en lecciones y ejercicios hasta que la use una vez (máximo 5 días distintos). */
+  primera() {
+    const v = this.st(), t = today(); if (v.n || S.profile.avisoDic === false) return false;
+    v.pres = v.pres || []; if (v.pres.indexOf(t) < 0) { if (v.pres.length >= 5) return false; v.pres.push(t); v.rec = Date.now(); Store.save(); }
+    return true;
+  },
+  leccionHTML() { return !Guia.de('significado').v && this.primera() ? this.recHTML(true) : ''; },
+  recHTML(nueva) { return nueva ? '<div class="nov-tip dic-pres"><span>✨ <b>Nuevo.</b> ¿No conoces una palabra? <b>Mantenla presionada medio segundo</b> y verás qué significa. No hay que activar nada: pruébalo con cualquiera.</span></div>' : '<div class="nov-tip"><span>💡 ¿No conoces una palabra? <b>Mantenla presionada</b> y te digo qué significa.</span></div>'; }
 };
 
 /* ---------- Mi vocabulario ---------- */
