@@ -1,12 +1,12 @@
 {
-  "html": 38,
+  "html": 39,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "c8e2b2e2a6c2b9412a78e16e57af32541fbc7577901dca598dfd3d00fddb2ab2",
+  "sha256": "bd9fb7df55d3ba5ba1d8cd355ca6561f58e94f8b462a576e3be6d69f72b9e8dc",
   "htmlMinApk": 6,
-  "apk": 12,
-  "apkName": "2.1",
+  "apk": 13,
+  "apkName": "2.2",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "2779bea7c94faa3dddecc18b0f5c3d468ecce45900567ab827033c5aaa932a3e",
-  "notas": "El teatro de Don Diccio: una escena animada al terminar cada lección",
+  "apkSha256": "c45677d945fb23ec635ff1bbb088b39a5656dd06558d70c7014156d6cd819793",
+  "notas": "Planes según tu meta, retar a un amigo, saltar lo que ya sabes y compartir",
   "fecha": "2027-01-01"
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ortografía RAE — Plan de estudio de 6 meses</title>
+<title>Ortografía RAE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✍️%3C/text%3E%3C/svg%3E">
 <style>:root{--bg:#f6f4ef;--panel:#fffdf9;--ink:#1f2330;--muted:#6b6f7b;--line:#e4e0d6;--acc:#3b5bdb;--acc2:#e8edff;--ok:#1f8a4c;--okbg:#e3f5ea;--bad:#c92a2a;--badbg:#fdeaea;--warn:#b7791f;--warnbg:#fff4e0;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(30,30,60,.06);--r:14px;--fs:16px;
 --h0:#ebe7dd;--h1:#c9d5fb;--h2:#93abf5;--h3:#5a7ee9;--h4:#3b5bdb}
@@ -727,13 +727,23 @@ html:not([data-estilo=clasico]) .card>:last-child{margin-bottom:0}
 .tea svg text{font-family:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;font-weight:800}
 .tea-pie{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:620px;margin:10px auto 0;min-height:48px}.tea-pie b{display:block}.tea-pie span{color:var(--muted)}.tea-pie .btn{flex:none}.tea-pie .btn[hidden]{display:block;visibility:hidden}
 .tea-li{padding:6px 0}.tea-li button{font:inherit;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);width:100%;text-align:left;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.tea-li button:first-child{border-top:0}.tea-li button.on{background:var(--acc2)}
+
+/* ===== Planes, retos, reportes y compartir (2027-01) ===== */
+.metas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.metas .card{margin:0}
+a.meta{display:flex;gap:14px;align-items:flex-start;color:var(--ink);text-decoration:none}a.meta:hover{border-color:var(--acc)}.meta-ic{font-size:1.7rem;line-height:1.1}
+.pl.on{border:2px solid var(--acc)}.pl h3{margin:0}.pl .meter{margin-top:10px}
+.pl-us .chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0}.pl-us .chk input{flex:none;margin-top:5px}.pl-bl{font-weight:700;margin:14px 0 2px}
+.fin-plan{text-align:center}.fin-op{display:grid;gap:10px;margin:10px 0 14px}.fin-op .btn{white-space:normal;display:block;width:100%;text-align:center}.fin-plan .row{justify-content:center}
+.rep{border:0;padding:0;margin:0 0 10px}.rep legend{font-weight:700;padding:0}.rep .chk{display:flex;gap:8px;padding:6px 0}.mbox textarea{width:100%;font:inherit;box-sizing:border-box}
+.rep-l{margin-top:10px}.linkish{min-height:32px}.lx-sabe{margin:0 0 12px}
+.tea-b{display:flex;gap:8px;flex:none}.logro.on[role=button]{cursor:pointer}
 </style>
 </head>
 <body>
 <button id="menu-btn" class="btn" aria-label="Menú">☰</button>
 <div class="layout">
   <aside>
-    <div class="brand">✍️ Ortografía<small>según la RAE · plan de 6 meses</small></div>
+    <div class="brand">✍️ Ortografía<small>según la RAE · a tu ritmo</small></div>
     <div id="streak"></div>
     <nav id="nav"></nav>
     <div id="save-status" title="Estado del guardado"></div>
@@ -26898,8 +26908,8 @@ function recordAnswer(ex, ok, ms, ctx, given) {
   const D = S.days[d] || (S.days[d] = { n: 0, ok: 0, ms: 0, xp: 0, comp: 0, compOk: 0 });
   D.n++; if (ok) D.ok++; D.ms += Math.min(ms, 120000); D.xp += ok ? (ex.dif || 2) * 5 : 1;
   if (ex.comp) { D.comp++; if (ok) D.compOk++; }
-  if (ex.id && !ex.noCard && ctx !== 'diagnostico') srsGrade(ex, ok, ms);
-  if (ex.id && !ex.noCard && ctx !== 'diagnostico') {
+  if (ex.id && !ex.noCard && ctx !== 'diagnostico' && ctx !== 'reto') srsGrade(ex, ok, ms);
+  if (ex.id && !ex.noCard && ctx !== 'diagnostico' && ctx !== 'reto') {
     const pg = Paginas.anotar(ex, ok, given), nS = pg === 'sello' ? Paginas.sellos(S.errores[ex.id]) : 0;
     if (pg === 'vuelve') setTimeout(() => toast(`📕 ¡Una página volvió al libro! Llevas ${Paginas.recuperadas()}.`, 'ok'), 500);
     else if (pg === 'sello') setTimeout(() => toast(`✓ Sello ${nS} de ${SELLOS} en una página perdida.`, 'ok'), 500);
@@ -26949,6 +26959,7 @@ const Session = {
     if (!this.cur) return App.go('hoy');
     const done = this.cur.res.length;
     Voz.stop();
+    if (this.cur.cortable && done) { const c = this.cur; this.cur = null; return this.finish(c); }   // la prueba de nivel se puede terminar cuando quieras
     this.guardar();
     const c = this.cur; this.cur = null;
     App.go(c.back || 'hoy');
@@ -26995,7 +27006,9 @@ const Session = {
     if (f === 'repaso') return startReviewTest(g.back, a);
     if (f === 'calent') return startCalentamiento(a, g.back);
     if (f === 'mini') return startMini(g.back, a);
-    if (f === 'plan') { const d = PLAN.days.find(x => x.n === a); if (d) return startPlanDay(d); }
+    if (f === 'plan') { const d = PLAN.days.find(x => x.k === a); if (d) return startPlanDay(d); if (g.lan && String(a).includes(':')) { Planes.activar(String(a).split(':')[0]); const e = PLAN.days.find(x => x.k === a); if (e) return startPlanDay(e); } }
+    if (f === 'nivel') return this.start(Nivel.cfg(a.meta, a.us));
+    if (f === 'sabe' && C.lessonById[a]) return this.start(sabeCfg(C.lessonById[a]));
     this.start({ title: g.title, mode: g.mode, ctx: g.ctx, kind: g.kind, back: g.back, clave, reanuda: true });
   },
   renderItem() {
@@ -27006,7 +27019,7 @@ const Session = {
     main.innerHTML = `
       <div class="session">
         <div class="shead">
-          <button class="btn ghost small" id="s-exit">✕ Salir</button>
+          <button class="btn ghost small" id="s-exit">${c.cortable && c.res.length ? '✓ Terminar aquí' : '✕ Salir'}</button>
           <div class="stitle">${esc(c.title)}${c.mode === 'test' ? ' <span class="pill test">PRUEBA</span>' : ''}</div>
           <div class="scount">${c.i + 1} / ${total}</div>
         </div>
@@ -27044,6 +27057,7 @@ const Session = {
     if (typeof conf === 'number') Confianza.registrar(ex, r.ok, conf);
     if (ex.gen === 'oracion') Gen.record(ex, r);
     c.res.push({ ex, ok: r.ok, r, ms, conf });
+    if (c.alResponder) c.alResponder(c, ex, r.ok);
     const fb = $('#s-fb');
     if (c.mode === 'test') {
       fb.innerHTML = `<div class="fb neutral">Respuesta registrada.</div>`;
@@ -27061,7 +27075,9 @@ const Session = {
         ${r.diff ? `<div class="diff"><span class="muted">Tu respuesta comparada:</span> ${r.diff}</div>` : ''}
         <div class="exp">${ex.exp || ''}</div>
         ${!r.ok ? TuError.bloque(ex, r, lec) : ''}
+        <div class="rep-l"><button type="button" class="linkish small muted" id="s-rep">⚑ Reportar esta pregunta</button></div>
       </div>`;
+    { const b = $('#s-rep', fb); if (b) b.onclick = () => Reporte.abrir(ex, r.given); }
     if (!r.ok) TuError.enlazar(fb, lec);
     $$('.alt:not(.te) [data-f]', fb).forEach(b => b.onclick = () => { $('.altbox', fb).innerHTML = `<div class="facet">${lec.explicaciones[b.dataset.f]}</div>`; markFacet(lec.id, b.dataset.f); });
     const ob = $('.alt:not(.te) [data-open]', fb); if (ob) ob.onclick = () => App.modalLesson(lec.id);
@@ -27118,10 +27134,12 @@ const Session = {
             <div><span class="muted">Correcto:</span> ${w.r.answerHTML}</div>
             ${w.r.given ? tuRespuestaHTML(w.ex, w.r.given) : ''}
             <div class="exp">${w.ex.exp || ''}</div>
+            <button type="button" class="linkish small muted" data-rep="${wrong.indexOf(w)}">⚑ Reportar</button>
           </div>`).join('')}</div>` : '<p class="big">🎉 ¡Sin errores!</p>'}
       </div>`;
     $('#r-back').onclick = () => App.go(c.back || 'hoy');
     const te = $('#r-tea'); if (te) try { Teatro.poner(te, c.clave.split('|')[1]); } catch (e) { te.remove(); console.warn('Teatro', e); }
+    $$('[data-rep]').forEach(b => b.onclick = () => { const w = wrong[+b.dataset.rep]; Reporte.abrir(w.ex, w.r.given); });
     const rb = $('#r-rev'); if (rb) rb.onclick = () => Revancha.empezar(c, result);
     window.scrollTo(0, 0);
     App.updateBadges();
@@ -27166,10 +27184,10 @@ function markFacet(lecId, f) {
   Store.save();
 }
 
-/* ===== plan.js — plan de 6 meses, repasos espaciados, composición de sesiones y métricas ===== */
+/* ===== plan.js — plan, repasos espaciados, composición de sesiones y métricas ===== */
 'use strict';
 const REV_INT = [1, 3, 7, 16, 35, 75]; // días entre pruebas de repaso de cada lección
-const PLAN = { days: [] };
+const PLAN = { get days() { return Planes.dias(); } };   // pasos del plan activo (ver planes.js)
 const KIND_INFO = {
   diagnostico: ['🧭', 'Prueba inicial (diagnóstico)', 'Mide tu punto de partida para comparar al final.'],
   leccion: ['📘', 'Lección nueva', ''],
@@ -27180,10 +27198,15 @@ const KIND_INFO = {
   texto: ['📝', 'Corrección de textos', 'Textos con errores mezclados de varias unidades.'],
   debilidades: ['🎯', 'Ataque a tus puntos débiles', 'Ejercicios de las lecciones donde más fallas.'],
   simulacro: ['🏁', 'Simulacro de examen', '30 preguntas de todo el temario.'],
+  parcial: ['🗓️', 'Prueba de lo que llevas', '15 preguntas de las lecciones de este plan.'],
+  'repaso-plan': ['🔄', 'Repaso del plan', 'Práctica mezclada de todo el plan, con énfasis en lo que menos dominas.'],
+  'examen-plan': ['🏆', 'Prueba final del plan', 'Preguntas de todo el plan. Con ella lo completas.'],
   final: ['🏆', 'Examen final', '60 preguntas de todo el curso; se compara con tu diagnóstico.']
 };
 
-function buildPlan() {
+function buildPlan() { Planes.st(); }
+/** El curso completo. Sus pasos conservan siempre el mismo número (S.planDone). */
+function planCompleto() {
   const days = [];
   const add = (o) => { if ((days.length + 1) % 7 === 0 && o.kind !== 'final') days.push({ kind: 'semanal' }); days.push(o); };
   days.push({ kind: 'diagnostico' });
@@ -27197,11 +27220,10 @@ function buildPlan() {
   let k = 0;
   while (days.length < 179) add({ kind: cycle[k++ % cycle.length] });
   days.push({ kind: 'final' });
-  days.forEach((d, i) => d.n = i + 1);
-  PLAN.days = days;
+  return days;
 }
 function planDayDone(d) {
-  if (S.planDone[d.n]) return true;
+  if (S.planDone[d.k]) return true;
   if (d.kind === 'leccion') return !!(S.lessons[d.lec] && S.lessons[d.lec].done);
   return false;
 }
@@ -27214,7 +27236,7 @@ function planTitle(d) {
 }
 /** Nombre de la unidad de un día de lección (para mostrarlo pequeño encima del título). */
 function unidadDe(d) { const l = d.kind === 'leccion' && C.lessonById[d.lec]; return l && C.unitById[l.unit] ? C.unitById[l.unit].titulo : ''; }
-function markPlan(n) { S.planDone[n] = today(); if (!S.plan.start) S.plan.start = today(); Store.save(); }
+function markPlan(k) { if (k != null && k !== 0) S.planDone[k] = today(); if (!S.plan.start) S.plan.start = today(); Store.save(); }
 
 /* ---------- Pools de ejercicios ---------- */
 function lessonPool(lecId, withGen = true) { return (C.byLesson[lecId] || []).concat(withGen ? (C.genByLesson[lecId] || []) : []); }
@@ -27342,9 +27364,9 @@ function weakLessons(n) {
 function bloqueLessons(b) { return C.lessons.filter(l => C.unitById[l.unit].bloque === b).map(l => l.id); }
 
 /** Las pruebas sueltas (n = 0) no comparten clave entre sí ni con los días del plan. */
-function clavePlan(d) { return d.n ? { clave: 'plan|' + d.n, lan: ['plan', d.n] } : { clave: `libre|${d.kind}|${d.bloque || ''}` }; }
+function clavePlan(d) { return d.k ? { clave: 'plan|' + d.k, lan: ['plan', d.k] } : { clave: `libre|${d.kind}|${d.bloque || ''}` }; }
 function startPlanDay(d) {
-  const back = 'hoy'; const fin = () => markPlan(d.n);
+  const back = 'hoy'; const fin = r => { markPlan(d.k); if (d.kind === 'final' && d.k) { const p = Planes.st().l.completo; p.fin = today(); p.nota = r.score; const dg = S.tests.find(t => t.kind === 'diagnostico'); p.ini = dg ? dg.score : null; Store.save(); } };
   const done = doneLessons().map(l => l.id);
   switch (d.kind) {
     case 'leccion': return App.go('leccion', d.lec);
@@ -27367,6 +27389,14 @@ function startPlanDay(d) {
       const lecs = bloqueLessons(d.bloque).filter(l => done.includes(l));
       if (!lecs.length) return toast('Primero completa las lecciones de este bloque.', 'warn');
       return Session.start({ title: `Examen del bloque: ${d.bloque}`, items: interleave(pickFromLessons(lecs, 30, { noPractice: true })), mode: 'test', ctx: 'examen', kind: 'examen-bloque', ...clavePlan(d), back, onFinish: fin });
+    }
+    case 'parcial': return Session.start({ title: 'Prueba de lo que llevas', items: interleave(pickFromLessons(d.lecs.filter(x => done.includes(x)), 15, { noPractice: true })), mode: 'test', ctx: 'semanal', kind: 'semanal', ...clavePlan(d), back, onFinish: fin });
+    case 'repaso-plan': { const flo = d.lecs.filter(x => done.includes(x)).sort((a, b) => lessonMastery(a) - lessonMastery(b)).slice(0, 8);
+      return Session.start({ title: 'Repaso del plan', items: interleave(pickFromLessons(flo, 20)), mode: 'practice', ctx: 'repaso-bloque', ...clavePlan(d), back, onFinish: fin }); }
+    case 'examen-plan': {
+      const p = Planes.act(), L = d.lecs.filter(x => done.includes(x)), sab = (p.fuera || []).flatMap(u => C.unitById[u] ? pickFromLessons(C.unitById[u].lecciones.map(l => l.id), 1, { noPractice: true, gen: false }) : []).slice(0, 8);
+      return Session.start({ title: 'Prueba final: ' + p.nombre, items: interleave(pickFromLessons(L, clamp(Math.round(L.length * 1.5), 10, 30), { noPractice: true }).concat(sab)), mode: 'test', ctx: 'examen', kind: 'final-plan', ...clavePlan(d), back, onFinish: r => { fin(r); p.fin = today(); p.nota = r.score; Store.save(); },
+        afterHTML: r => `<div class="alert">🎉 <b>Completaste «${esc(p.nombre)}».</b>${p.ini != null && r.score > p.ini ? ` Empezaste con ${p.ini} % y terminas con ${r.score} %.` : ''} Toca «Continuar» para ver qué sigue.</div>` });
     }
     case 'dictado': return Session.start({ title: 'Día de dictados', items: buildDictados(10), mode: 'practice', ctx: 'dictado', ...clavePlan(d), back, onFinish: fin });
     case 'texto': return Session.start({ title: 'Corrección de textos', items: buildTextos(6).concat(pickFromLessons(done, 6, { filter: e => e.t === 'spot' })), mode: 'practice', ctx: 'texto', ...clavePlan(d), back, onFinish: fin });
@@ -27421,7 +27451,7 @@ function accByType() { return Object.keys(TIPO_NOMBRE).map(t => { const rows = S
 const MINI_HORAS = 3;
 function lessonsToday() {
   const t = today();
-  return C.lessons.filter(l => { const L = S.lessons[l.id]; return L && L.done && dkey(new Date(L.done)) === t; })
+  return C.lessons.filter(l => { const L = S.lessons[l.id]; return L && L.done && !L.val && dkey(new Date(L.done)) === t; })
     .sort((a, b) => S.lessons[b.id].done - S.lessons[a.id].done);
 }
 function ritmoInfo() {
@@ -27943,7 +27973,7 @@ const Nativo = {
     if (cards) parts.push(`${cards} ejercicio(s) para repasar`);
     if (gen) parts.push(`${gen} palabra(s) falladas que vuelven`);
     const nref = typeof refuerzosPendientes === 'function' ? refuerzosPendientes().length : 0; if (nref) parts.push(`${nref} lección(es) para reforzar`);
-    const body = (parts.length ? 'Te esperan ' + parts.join(', ') + '. ' : '') + `Día ${d.n} del plan: ${planTitle(d).replace(/<[^>]+>/g, '')}`;
+    const body = (parts.length ? 'Te esperan ' + parts.join(', ') + '. ' : '') + `Tu plan: ${planTitle(d).replace(/<[^>]+>/g, '')}`;
     const T = S.days[today()]; const doneDate = T && T.n >= (S.profile.meta || 20) ? today() : '';
     this.call('setReminderText', revs ? '⏰ Te toca una prueba de repaso de ortografía' : '✍️ Hora de practicar ortografía', body, doneDate);
     if (typeof Avisos !== 'undefined') Avisos.sync();   // app 1.8+: cola de avisos inteligentes + ánimo de Don Diccio
@@ -28107,8 +28137,8 @@ if (typeof module !== 'undefined') module.exports = { DICCIO, diccioCuerpo, dicc
 /* ===== views.js — interfaz, gráficos, recordatorios y arranque ===== */
 'use strict';
 const NAV = [
-  ['hoy', '🏠', 'Hoy'], ['plan', '🗓️', 'Plan de 6 meses'], ['temario', '📚', 'Temario'], ['practica', '🏋️', 'Práctica libre'], ['oraciones', '✨', 'Oraciones para ti'],
-  ['pruebas', '📝', 'Pruebas'], ['progreso', '📈', 'Mi progreso'], ['errores', '📕', 'Páginas perdidas'], ['vocab', '🔖', 'Mi vocabulario'], ['teatro', '🎭', 'El teatro de Don Diccio'],
+  ['hoy', '🏠', 'Hoy'], ['plan', '🗺️', 'Mi plan'], ['temario', '📚', 'Temario'], ['practica', '🏋️', 'Práctica libre'], ['oraciones', '✨', 'Oraciones para ti'],
+  ['pruebas', '📝', 'Pruebas'], ['progreso', '📈', 'Mi progreso'], ['errores', '📕', 'Páginas perdidas'], ['vocab', '🔖', 'Mi vocabulario'], ['teatro', '🎭', 'El teatro de Don Diccio'], ['reto', '⚔️', 'Retar a un amigo'],
   ['tarjetas', '🃏', 'Tarjetas de reglas'], ['ajustes', '⚙️', 'Respaldo y ajustes'], ['ayuda', '❓', 'Cómo funciona']
 ];
 
@@ -28273,10 +28303,10 @@ const Views = {
           <p>${T.n} de ${meta} ejercicios ${T.n >= meta ? '✔ ¡Cumplida!' : ''} ${T.n ? `· ${pct(T.ok, T.n)}% de aciertos` : ''}</p>
         </div>
       </div>
-      ${d.kind === 'leccion' && !puedeLeccionNueva(d.lec) ? ritmoHTML(d) : `<div class="card plan-today">
-        <div class="pt-left"><div class="daynum">Día<br><b>${d.n}</b></div></div>
-        <div class="pt-mid">${unidadDe(d) ? `<div class="pt-unidad small muted">${esc(unidadDe(d))}</div>` : ''}<h3>${planDayDone(d) ? '🎉 ¡Completaste el plan de 6 meses!' : planTitle(d)}</h3><p class="muted">${planDayDone(d) ? 'Sigue con la práctica diaria y los repasos para no perder lo ganado.' : d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>${d.kind === 'leccion' && repasoAntes(d.lec) ? '<p class="small"><b>🔁 Antes:</b> tu prueba de repaso pendiente.</p>' : d.kind === 'leccion' && calentamientoAntes(d.lec) ? '<p class="small"><b>🔥 Antes:</b> 2 minutos de calentamiento con lo anterior.</p>' : ''}${d.kind === 'leccion' && ritmoInfo().ganada ? '<p class="small ok">⭐ Lección extra desbloqueada: cumpliste todo lo de hoy.</p>' : ''}</div>
-        <div class="pt-right"><button class="btn primary big" id="h-plan">${planDayDone(d) ? 'Repetir el examen final' : d.kind === 'leccion' ? 'Estudiar la lección' : 'Empezar'}</button></div>
+      ${Planes.terminado() ? finPlanHTML() : d.kind === 'leccion' && !puedeLeccionNueva(d.lec) ? ritmoHTML(d) : `<div class="card plan-today">
+        <div class="pt-left"><div class="daynum">Paso<br><b>${d.n}</b></div></div>
+        <div class="pt-mid">${unidadDe(d) ? `<div class="pt-unidad small muted">${esc(unidadDe(d))}</div>` : ''}<h3>${planTitle(d)}</h3><p class="muted">${d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>${d.kind === 'leccion' && repasoAntes(d.lec) ? '<p class="small"><b>🔁 Antes:</b> tu prueba de repaso pendiente.</p>' : d.kind === 'leccion' && calentamientoAntes(d.lec) ? '<p class="small"><b>🔥 Antes:</b> 2 minutos de calentamiento con lo anterior.</p>' : ''}${d.kind === 'leccion' && ritmoInfo().ganada ? '<p class="small ok">⭐ Lección extra desbloqueada: cumpliste todo lo de hoy.</p>' : ''}</div>
+        <div class="pt-right"><button class="btn primary big" id="h-plan">${d.kind === 'leccion' ? 'Estudiar la lección' : 'Empezar'}</button></div>
       </div>`}
       ${seguirHTML()}
       <div class="grid3">
@@ -28288,7 +28318,7 @@ const Views = {
       ${Gen.ready ? (() => { const dk = Gen.dueKeys().length; return `<div class="card act gencard" id="h-gen"><div class="huge">✨</div><div><h3>Oraciones para ti</h3><p class="muted">${dk ? `<b>${dk}</b> palabra(s) o regla(s) que fallaste vuelven hoy en oraciones nuevas.` : 'Oraciones que nunca viste, armadas con lo que más te cuesta.'}</p></div></div>`; })() : ''}
       `;
     const go = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
-    bindSesiones(main); Guia.bind(main); { const b = $('#h-voc', main); if (b) b.onclick = () => Vocab.repasar(Vocab.tocan()); }
+    bindFinPlan(main); bindSesiones(main); Guia.bind(main); { const b = $('#h-voc', main); if (b) b.onclick = () => Vocab.repasar(Vocab.tocan()); }
     go('#h-rev', () => startReviewTest());
     go('#h-recon', () => Store.reconnectFile().then(() => App.refresh()));
     go('#h-copia', () => { Nativo.lastAuto = 0; Store.saveNow(true); App.refresh(); toast(S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'Copia guardada en Descargas › OrtografiaRAE' : 'No se pudo guardar la copia. Revisa el permiso de archivos de la app.', S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'ok' : 'warn'); });
@@ -28302,33 +28332,30 @@ const Views = {
   },
 
   plan(main) {
-    const cur = currentPlanDay();
-    const start = S.plan.start || today();
-    const bloqueOf = d => d.kind === 'leccion' ? C.unitById[C.lessonById[d.lec].unit].bloque : (d.bloque || (d.n > PLAN.days.length - 40 ? 'Integración' : ''));
+    const p = Planes.act(), D = PLAN.days, cur = currentPlanDay(), comp = p.tipo === 'completo', fin = Planes.terminado();
+    const bloqueOf = d => d.kind === 'leccion' ? C.unitById[C.lessonById[d.lec].unit].bloque : '';
     let lastB = '';
-    const rows = PLAN.days.map(d => {
-      const done = planDayDone(d); const b = bloqueOf(d);
-      const head = b && b !== lastB && d.kind === 'leccion' ? `<div class="pblock">${esc(b)}</div>` : ''; if (d.kind === 'leccion') lastB = b;
-      const month = Math.floor((d.n - 1) / 30) + 1;
-      const mh = (d.n - 1) % 30 === 0 ? `<div class="pmonth">Mes ${month}</div>` : '';
-      return `${mh}${head}<div class="pday ${done ? 'done' : ''} ${d === cur ? 'cur' : ''}" data-n="${d.n}"><span class="pn">${d.n}</span><span class="pt">${planTitle(d)}</span><span class="ps">${done ? '✔ ' + (S.planDone[d.n] ? fechaCorta(S.planDone[d.n]) : '') : d === cur ? '◀ hoy' : ''}</span></div>`;
+    const rows = D.map(d => {
+      const done = planDayDone(d), b = bloqueOf(d);
+      const head = b && b !== lastB && p.tipo !== 'variado' ? `<div class="pblock">${esc(b)}</div>` : ''; if (b) lastB = b;
+      return `${head}<div class="pday ${done ? 'done' : ''} ${d === cur && !fin ? 'cur' : ''}" data-n="${d.n}"><span class="pn">${d.n}</span><span class="pt">${planTitle(d)}</span><span class="ps">${done ? '✔ ' + (S.planDone[d.k] ? fechaCorta(S.planDone[d.k]) : '') : d === cur ? '◀ sigue' : ''}</span></div>`;
     }).join('');
-    const doneN = PLAN.days.filter(planDayDone).length;
-    const elapsed = S.plan.start ? diffDays(S.plan.start, today()) + 1 : 0;
-    main.innerHTML = `<h1>🗓️ Plan de 6 meses</h1>
-      <div class="card"><p>El plan avanza cuando completas cada día, no por calendario: si un día no puedes, retomas donde lo dejaste. Cada día incluye además tu <b>práctica diaria</b> y las <b>pruebas de repaso</b> que te toquen.</p>
-      <div class="meter"><div style="width:${pct(doneN, PLAN.days.length)}%"></div></div>
-      <p><b>${doneN}</b> de ${PLAN.days.length} días completados${elapsed ? ` · empezaste hace ${elapsed} día(s)` : ''}${elapsed > 3 ? ` · ritmo: ${(doneN / elapsed).toFixed(2)} días del plan por día` : ''}.</p>
-      <p class="small muted">Estructura: ${C.bloques.map(b => { const ds = PLAN.days.filter(x => x.bloque === b || (x.lec && C.unitById[C.lessonById[x.lec].unit].bloque === b)); return ds.length ? `<b>${esc(b)}</b> (días ${ds[0].n}–${ds[ds.length - 1].n})` : ''; }).filter(Boolean).join(' · ')} · integración (dictados, textos, simulacros) y <b>examen final</b> el día ${PLAN.days.length}. Cada 7 días hay una prueba semanal y todos los días, práctica con repaso espaciado.</p></div>
+    const doneN = D.filter(planDayDone).length, faltan = D.filter(d => d.kind === 'leccion' && !planDayDone(d)).length;
+    main.innerHTML = `<h1>${p.ic || '🗺️'} ${esc(p.nombre)}</h1>
+      ${fin ? finPlanHTML() : ''}
+      <div class="card"><p>${p.tipo === 'mantener' ? 'Un paso corto cada vez, para no perder lo ganado. No se acaba.' : 'Avanza cuando completas cada paso, no por calendario: si un día no puedes, retomas donde lo dejaste.'}</p>
+      ${p.tipo === 'mantener' ? '' : `<div class="meter"><div style="width:${pct(doneN, D.length)}%"></div></div><p><b>${doneN}</b> de ${D.length} pasos. ${Planes.estimado(faltan)}</p>`}
+      <div class="row gap wrap"><a class="btn" href="#planes">🗺️ Cambiar o crear plan</a></div></div>
       <div class="plist">${rows}</div>`;
+    bindFinPlan(main);
     $$('.pday', main).forEach(el => el.onclick = () => {
-      const d = PLAN.days[+el.dataset.n - 1];
-      const m = App.modal(`<h2>Día ${d.n}</h2>${unidadDe(d) ? `<p class="small muted" style="margin:0">${esc(unidadDe(d))}</p>` : ''}<h3>${planTitle(d)}</h3><p>${d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>
-        <div class="row gap"><button class="btn primary" id="pd-go">${planDayDone(d) ? 'Repetir' : 'Hacer ahora'}</button>${!planDayDone(d) && d.kind !== 'leccion' ? '<button class="btn ghost" id="pd-mark">Marcar como hecho</button>' : ''}</div>`);
+      const d = D[+el.dataset.n - 1];
+      const m = App.modal(`<h2>Paso ${d.n}</h2>${unidadDe(d) ? `<p class="small muted" style="margin:0">${esc(unidadDe(d))}</p>` : ''}<h3>${planTitle(d)}</h3><p>${d.kind === 'leccion' ? esc(C.lessonById[d.lec].resumen) : KIND_INFO[d.kind][2]}</p>
+        <div class="row gap"><button class="btn primary" id="pd-go">${planDayDone(d) ? 'Repetir' : 'Hacer ahora'}</button>${!planDayDone(d) && d.kind !== 'leccion' && d.kind !== 'examen-plan' ? '<button class="btn ghost" id="pd-mark">Marcar como hecho</button>' : ''}</div>`);
       $('#pd-go', m).onclick = () => { App.closeModal(); startPlanDay(d); };
-      const mk = $('#pd-mark', m); if (mk) mk.onclick = () => { markPlan(d.n); App.closeModal(); App.refresh(); };
+      const mk = $('#pd-mark', m); if (mk) mk.onclick = () => { markPlan(d.k); App.closeModal(); App.refresh(); };
     });
-    const c = $('.pday.cur', main); if (c) setTimeout(() => c.scrollIntoView({ block: 'center' }), 50);
+    const c = $('.pday.cur', main); if (c && doneN > 3) setTimeout(() => c.scrollIntoView({ block: 'center' }), 50);
   },
 
   temario(main) {
@@ -28349,6 +28376,7 @@ const Views = {
     main.innerHTML = `
       <div class="crumbs"><a href="#temario">Temario</a> › ${esc(u.bloque)} › ${u.icono} ${esc(u.titulo)}</div>
       <h1>${esc(l.titulo)}</h1>
+      ${!L.done && L.sabeD !== today() ? `<p class="lx-sabe"><button type="button" class="btn small ghost" id="lx-sabe">✅ Ya me lo sé: comprobarlo</button></p>${Guia.momento('sabe', 'Si ya dominas una lección, demuéstralo con 6 preguntas y sáltatela.')}` : ''}
       ${(() => { const ok = !L.done && puedeLeccionNueva(l.id); if (ok && repasoAntes(l.id)) { const n = dueReviews().length; return `<div class="card antes"><h3>🔁 Primero, tu prueba de repaso</h3><p>Tienes <b>${n}</b> lección(es) por repasar. Antes de aprender algo nuevo, recuerda lo anterior: así no se te va borrando. <b>No hace falta aprobarla</b>, solo hacerla.</p><button class="btn primary big" id="lx-rev">Hacer el repaso</button></div>`; }
         if (ok && calentamientoAntes(l.id)) return `<div class="card antes"><h3>🔥 Calentamiento (2 minutos)</h3><p>6 preguntas rápidas de lo que ya estudiaste, empezando por lo que más se te está olvidando. Recordar antes de aprender ayuda a que lo nuevo se quede.</p><button class="btn primary big" id="lx-cal">Empezar el calentamiento</button></div>`; return ''; })()}
       <div class="lx-cuerpo" ${!L.done && puedeLeccionNueva(l.id) && (repasoAntes(l.id) || calentamientoAntes(l.id)) ? 'style="display:none"' : ''}>
@@ -28374,6 +28402,7 @@ const Views = {
       <div class="row between"><span>${prev ? `<a href="#leccion/${prev.id}">← ${esc(prev.titulo)}</a>` : ''}</span><span>${next ? `<a href="#leccion/${next.id}">${esc(next.titulo)} →</a>` : ''}</span></div>`;
     lessonExplainer($('#lx', main), l);
     bindNotas(main);
+    const ls = $('#lx-sabe', main); if (ls) ls.onclick = () => Session.start(sabeCfg(l));
     const lr = $('#lx-rev', main); if (lr) lr.onclick = () => startReviewTest('leccion/' + l.id);
     const lc = $('#lx-cal', main); if (lc) lc.onclick = () => startCalentamiento(l.id);
     $('#lx-prac', main).onclick = () => Session.start(practicaCfg(l));
@@ -28570,7 +28599,7 @@ const Views = {
     const g = (id, f) => { const e = $(id, main); if (e) e.onclick = f; };
     g('#pr-rev', () => startReviewTest('pruebas'));
     g('#pr-sim', () => doneLessons().length ? startPlanDay({ kind: 'simulacro', n: 0 }) : toast('Completa alguna lección primero', 'warn'));
-    g('#pr-diag', () => startPlanDay({ kind: 'diagnostico', n: 1 }));
+    g('#pr-diag', () => startPlanDay({ kind: 'diagnostico', n: 1, k: 1 }));
     g('#pr-week', () => doneLessons().length ? startPlanDay({ kind: 'semanal', n: 0 }) : toast('Completa alguna lección primero', 'warn'));
     $$('[data-b]', main).forEach(b => b.onclick = () => startPlanDay({ kind: 'examen-bloque', bloque: b.dataset.b, n: 0 }));
   },
@@ -28746,10 +28775,11 @@ const Views = {
         <p>Las lecciones y mejoras nuevas se descargan solas y se aplican cuando sales de la app, sin borrar tu progreso. ${i.auto ? 'Las versiones nuevas de la app también se instalan solas, con wifi y cuando no la estás usando.' : i.auto === false ? i.permiso === false ? 'Para que las versiones nuevas de la app también se instalen solas, permite a esta app instalar aplicaciones.' : 'Las versiones nuevas de la app te pedirán confirmar con un toque.' : ''}</p>${i.permiso === false && i.sdk >= 31 ? '<p><button class="btn small" id="aj-perm">Dar permiso</button></p>' : ''}
         <p class="small muted">App ${esc(i.apkName || '')} · contenido v${i.html || '?'} · última comprobación: ${i.lastCheck ? haceCuanto(i.lastCheck) : 'nunca'}</p>
         <button class="btn" id="aj-upd">Buscar actualizaciones ahora</button></div>`; })() : ''}
+      ${Reporte.ajustesHTML()}
       <div class="card danger"><h3>Zona peligrosa</h3><button class="btn bad" id="aj-reset">Borrar todo mi progreso</button></div>`;
     const au = $('#aj-upd', main); if (au) au.onclick = () => Actualizar.check();
     const ap = $('#aj-perm', main); if (ap) ap.onclick = () => { try { OrtoUpdate.askInstall(); } catch (e) { } };
-    Avisos.bindAjustes(main);
+    Avisos.bindAjustes(main); Reporte.bind(main);
     const set =(id, k, f = v => v) => { const e = $(id, main); e.onchange = () => { S.profile[k] = f(e.value); Store.save(); App.applyTheme(); }; };
     const ate = $('#aj-tea', main); if (ate) ate.onchange = () => { S.profile.teatro = ate.checked; Store.save(); };
     const adi = $('#aj-dic', main); if (adi) adi.onchange = () => { S.profile.avisoDic = adi.checked; Store.save(); };
@@ -28968,7 +28998,7 @@ const Reminders = {
     const t = today(); const T = S.days[t];
     if (now.getHours() * 60 + now.getMinutes() >= h * 60 + m && S.flags.notified !== t && !(T && T.n >= (S.profile.meta || 20))) {
       const revs = dueReviews().length;
-      this.notify('✍️ Hora de practicar ortografía', revs ? `Tienes ${revs} prueba(s) de repaso esperándote.` : `Día ${currentPlanDay().n} del plan: ${planTitle(currentPlanDay()).replace(/<[^>]+>/g, '')}`);
+      this.notify('✍️ Hora de practicar ortografía', revs ? `Tienes ${revs} prueba(s) de repaso esperándote.` : `Tu plan: ${planTitle(currentPlanDay()).replace(/<[^>]+>/g, '')}`);
       S.flags.notified = t; Store.save();
     }
   },
@@ -29023,8 +29053,8 @@ const Reminders = {
 /* ---------- Bienvenida ---------- */
 const Onboarding = {
   show() {
-    const m = App.modal(`<div class="onb"><div class="huge center">✍️</div><h2 class="center">Te damos la bienvenida a tu plataforma de ortografía</h2>
-      <p>Un curso de <b>6 meses</b> basado en la <i>Ortografía</i> de la RAE: ${C.lessons.length} lecciones, ${Object.keys(C.ex).length.toLocaleString()} ejercicios, pruebas automáticas de repaso y medición de tu progreso.</p>
+    const m = App.modal(`<div class="onb"><div class="center">${diccioSVG('feliz', 110)}</div><h2 class="center">Hola, soy Don Diccio</h2>
+      <p>Te ayudo a escribir sin dudar. Dime para qué lo quieres y te armo un plan con lo que necesitas: puede ser corto o largo.</p>
       <div class="form">
         <label>¿Cómo te llamas? <input id="ob-n" placeholder="Opcional"></label>
         <label>¿A qué hora quieres estudiar cada día? <input type="time" id="ob-h" value="19:00"></label>
@@ -29033,12 +29063,12 @@ const Onboarding = {
       ${Nativo.has ? '<div class="alert"><b>Tu progreso se guarda solo</b> en varias capas, y además en <b>Descargas › OrtografiaRAE</b>, que se conserva aunque desinstales la app. Activa la notificación diaria para que el teléfono te recuerde estudiar.</div>' : '<div class="alert"><b>Tu progreso se guarda solo</b> en el navegador (en varias capas). Para máxima seguridad te recomiendo además conectar un <b>archivo de respaldo automático</b> (Chrome/Edge). Puedes hacerlo ahora o después en «Respaldo y ajustes».</div>'}
       <div class="row gap wrap center">${Store.fsSupported() ? '<button class="btn" id="ob-file">💾 Conectar archivo de respaldo</button>' : ''}<button class="btn" id="ob-not">🔔 Activar ${Nativo.has ? 'la notificación diaria' : 'notificaciones'}</button></div>
       <h3>¿Cómo empiezas?</h3>
-      <div class="row gap wrap center"><button class="btn primary big" id="ob-diag">🧭 Hacer el diagnóstico (Día 1)</button><button class="btn big" id="ob-skip">Saltar e ir a la primera lección</button></div>
-      <p class="small muted center">El diagnóstico (36 preguntas) mide tu punto de partida para compararlo con el examen final.</p></div>`, { sticky: true, wide: true });
+      <div class="row gap wrap center"><button class="btn primary big" id="ob-meta">🎯 Elegir mi meta</button><button class="btn big" id="ob-skip">Empezar por la primera lección</button></div>
+      <p class="small muted center">Puedes cambiar de plan cuando quieras.</p></div>`, { sticky: true, wide: true });
     const save = () => { S.profile.nombre = $('#ob-n', m).value.trim(); S.profile.hora = $('#ob-h', m).value || '19:00'; S.profile.meta = +$('#ob-m', m).value; S.flags.onboarded = true; S.plan.start = S.plan.start || today(); Store.save(); if (Nativo.has) Nativo.setReminder(); };
     const f = $('#ob-file', m); if (f) f.onclick = () => Store.connectFile();
     $('#ob-not', m).onclick = () => { S.profile.hora = $('#ob-h', m).value || '19:00'; Reminders.enableNotif(); };
-    $('#ob-diag', m).onclick = () => { save(); App.closeModal(); startPlanDay(PLAN.days[0]); };
+    $('#ob-meta', m).onclick = () => { save(); App.closeModal(); App.go('planes/nuevo'); };
     $('#ob-skip', m).onclick = () => { save(); markPlan(1); App.closeModal(); App.go('leccion', C.lessons[0].id); };
   }
 };
@@ -29217,7 +29247,7 @@ const Logros = {
     S.logros = S.logros || {};
     const n = Object.keys(S.logros).length;
     return `<div class="card"><h3>🏅 Logros de Don Diccio <span class="muted small">${n} de ${LOGROS.length}</span></h3>
-      <div class="logros">${LOGROS.map(([id, ic, ti, de]) => { const f = S.logros[id]; return `<div class="logro ${f ? 'on' : ''}" title="${esc(de)}"><div class="lg-ic">${f ? ic : '🔒'}</div><b>${esc(ti)}</b><span class="small muted">${esc(de)}${f ? ` · ${fechaCorta(f)}` : ''}</span></div>`; }).join('')}</div></div>`;
+      <div class="logros">${LOGROS.map(([id, ic, ti, de]) => { const f = S.logros[id]; return `<div class="logro ${f ? 'on' : ''}" title="${esc(de)}" ${f ? `role="button" tabindex="0" onclick="Compartir.tarjeta('cele','${esc(ti)}','${esc(de)}')"` : ''}><div class="lg-ic">${f ? ic : '🔒'}</div><b>${esc(ti)}</b><span class="small muted">${esc(de)}${f ? ` · ${fechaCorta(f)}` : ''}</span></div>`; }).join('')}</div></div>`;
   }
 };
 
@@ -29304,19 +29334,20 @@ const Diccio = {
     return v[parseInt(hash(today() + st), 36) % v.length];
   },
   fraseHito(h) {
-    return ({ 3: 'Tres días seguidos: ya es un hábito en construcción.', 7: '¡Una semana completa! Además, cada 7 días ganas un <b>protector de racha</b>.', 14: 'Dos semanas: tu memoria ya nota la diferencia.', 30: '¡Un mes entero! Eres de las personas que sí cumplen.', 50: '50 días: entras al club de los constantes.', 100: '¡Cien días! Don Diccio se quita los lentes ante ti.', 180: 'Medio año seguido: ya terminaste el plan completo de 6 meses.', 365: '¡Un año! Leyenda de la ortografía.' })[h] || '¡Sigue así!';
+    return ({ 3: 'Tres días seguidos: ya es un hábito en construcción.', 7: '¡Una semana completa! Además, cada 7 días ganas un <b>protector de racha</b>.', 14: 'Dos semanas: tu memoria ya nota la diferencia.', 30: '¡Un mes entero! Eres de las personas que sí cumplen.', 50: '50 días: entras al club de los constantes.', 100: '¡Cien días! Don Diccio se quita los lentes ante ti.', 180: 'Medio año seguido: esto ya es parte de ti.', 365: '¡Un año! Leyenda de la ortografía.' })[h] || '¡Sigue así!';
   },
   heroHTML(d) {
     const st = this.estado(); const nombre = S.profile.nombre ? ', ' + esc(S.profile.nombre) : '';
-    return `<div class="diccio-hero">${diccioSVG(st, 84, 'anim-' + st)}<div><h1>¡Hola${nombre}!</h1><p class="muted">${fechaLarga(today())} · Día ${d.n} de ${PLAN.days.length} del plan</p><div class="bubble">${this.frase(st)}</div></div></div>`;
+    return `<div class="diccio-hero">${diccioSVG(st, 84, 'anim-' + st)}<div><h1>¡Hola${nombre}!</h1><p class="muted">${fechaLarga(today())} · ${esc(Planes.act().nombre)}: paso ${d.n}${Planes.act().tipo === 'mantener' ? '' : ' de ' + PLAN.days.length}</p><div class="bubble">${this.frase(st)}</div></div></div>`;
   },
   mini() {
     const st = this.estado(); const R = Racha.st();
     return `<span class="diccio-mini">${diccioSVG(st, 34)}</span><span>🔥 ${streak()}${R.prot ? ` · ❄️${R.prot}` : ''} · Nivel ${globalLevel()}</span>`;
   },
   celebrar(titulo, texto, st) {
-    const m = App.modal(`<div class="cele">${diccioSVG(st || 'cele', 140, 'anim-cele')}<h2>${titulo}</h2><p>${texto}</p><button class="btn primary" id="cele-ok">¡Seguimos!</button></div><div class="confeti">${Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 8) * 0.12}s;background:${['#FF5C7A', '#FFB020', '#2BD18B', '#3D7BFF', '#A879FF'][i % 5]}"></i>`).join('')}</div>`);
+    const m = App.modal(`<div class="cele">${diccioSVG(st || 'cele', 140, 'anim-cele')}<h2>${titulo}</h2><p>${texto}</p><div class="row gap center wrap"><button class="btn primary" id="cele-ok">¡Seguimos!</button>${/días seguidos/.test(titulo) ? '<button class="btn" id="cele-comp">📤 Compartir</button>' : ''}</div></div><div class="confeti">${Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 8) * 0.12}s;background:${['#FF5C7A', '#FFB020', '#2BD18B', '#3D7BFF', '#A879FF'][i % 5]}"></i>`).join('')}</div>`);
     const b = $('#cele-ok', m); if (b) b.onclick = () => App.closeModal();
+    const cp = $('#cele-comp', m); if (cp) cp.onclick = () => Compartir.tarjeta('cele', `${streak()} días seguidos`, 'aprendiendo ortografía con Don Diccio');
   },
   widgetPromo() {
     if (!Nativo.has || typeof Nativo.b.widgetCount !== 'function') return '';
@@ -29830,6 +29861,16 @@ Views.ccc = function (main, soloId) {
 'use strict';
 
 const GUIAS = [
+  { id: 'planes', hoy: true, ic: '🗺️', t: 'Planes a tu medida', txt: 'Elige una meta y te armo un plan con los pasos que hagan falta. Tu avance vale para todos.', ir: 'planes/nuevo', irT: 'Ver las metas',
+    demo(box, listo) {
+      box.innerHTML = '<p>Elige para qué quieres mejorar y mira cómo cambia el plan:</p><div class="row gap wrap"><button class="btn" data-o="diario">💬 Cada día</button><button class="btn" data-o="tildes">✍️ Solo tildes</button><button class="btn" data-o="trabajo">💼 Correos</button></div><div id="g-pl"></div>';
+      $$('[data-o]', box).forEach(b => b.onclick = () => { const m = METAS.find(x => x.id === b.dataset.o), L = Planes.lecsDe(m.lecs), n = Planes.pendientes(L).length; $('#g-pl', box).innerHTML = `<div class="card"><h3>${m.ic} ${esc(m.t)}</h3><p>${n ? `Te faltan <b>${n}</b> de ${L.length} lecciones. ${Planes.estimado(n)}` : 'Ya hiciste todas.'}</p></div>`; listo('También puedes armar el tuyo o aprender variado. El plan que tenías sigue guardado en «Mi plan».'); });
+    } },
+  { id: 'reto', hoy: true, ic: '⚔️', t: 'Retar a un amigo', txt: 'Las mismas 10 preguntas para los dos, con un código.', ir: 'reto', irT: 'Crear un reto',
+    demo(box, listo) {
+      box.innerHTML = '<p>Un amigo te manda este código. Tócalo para aceptarlo:</p><div class="card center"><button class="btn big" data-o="1">ABC-DEFG</button></div>';
+      $('[data-o]', box).onclick = () => { box.innerHTML = '<p>Respondes sus mismas preguntas y se comparan:</p><div class="card"><div class="rev-ad"><div class="si"><span class="small">Tú</span><b>9 de 10</b></div><div><span class="small">Tu rival</span><b>8 de 10</b></div></div></div>'; listo('Para retar tú: haz primero las 10 preguntas y manda el código con tu resultado.'); };
+    } },
   { id: 'significado', hoy: true, ic: '🔎', t: 'Consulta cualquier palabra', txt: 'Ahora puedes ver qué significa una palabra sin salir de la pregunta.', ir: 'vocab', irT: 'Ver mi vocabulario',
     demo(box, listo) {
       box.innerHTML = '<p>Mantén presionada la palabra <b>probo</b> en esta oración:</p><div class="card g-pal"><p class="big">Era un hombre probo y querido por todos.</p></div><p class="small muted" id="g-ay">Deja el dedo encima medio segundo.</p>';
@@ -29863,6 +29904,21 @@ const GUIAS = [
     demo(box, listo) {
       box.innerHTML = '<p>Al terminar la práctica de una lección se abre el telón. Toca <b>Abrir el telón</b>:</p><div id="g-tea"><button class="btn primary" data-o="1">Abrir el telón</button></div>';
       $('[data-o]', box).onclick = () => { Teatro.poner($('#g-tea', box), ['coma', {}, 'Con la coma, invitas a los niños a comer. Sin ella, los niños son la comida.']); listo('Las escenas se guardan en el menú, en «El teatro de Don Diccio». Si no quieres verlas, se apagan en Ajustes.'); };
+    } },
+  { id: 'sabe', hoy: false, ic: '✅', t: 'Ya me lo sé', txt: 'Salta una lección demostrando que la dominas.',
+    demo(box, listo) {
+      box.innerHTML = '<p>En cada lección nueva verás este botón. Tócalo:</p><div class="card"><button class="btn" data-o="1">✅ Ya me lo sé: comprobarlo</button></div>';
+      $('[data-o]', box).onclick = () => { box.innerHTML = '<div class="card"><p>6 preguntas. Con <b>5 aciertos</b>, la lección queda hecha.</p></div>'; listo('No gasta tu lección nueva del día. Y en una semana te la pregunto, por si acaso.'); };
+    } },
+  { id: 'reporte', hoy: false, ic: '⚑', t: 'Reportar una pregunta', txt: 'Avisa si algo está mal o no se entiende.',
+    demo(box, listo) {
+      box.innerHTML = '<p>Después de responder, debajo de la explicación está este botón. Tócalo:</p><div class="card"><button class="linkish" data-o="1">⚑ Reportar esta pregunta</button></div>';
+      $('[data-o]', box).onclick = () => { box.innerHTML = '<div class="card"><p>Eliges qué pasa y lo envías por la app que quieras.</p></div>'; listo('Tus reportes también quedan guardados en Ajustes.'); };
+    } },
+  { id: 'compartir', hoy: false, ic: '📤', t: 'Compartir', txt: 'Manda como imagen una escena del teatro, tu racha o una medalla.',
+    demo(box, listo) {
+      box.innerHTML = '<p>Toca <b>📤</b> junto a una escena, o una medalla ganada en «Mi progreso»:</p><div class="card center"><button class="btn" data-o="1">📤</button></div>';
+      $('[data-o]', box).onclick = () => { box.innerHTML = '<div class="card center">' + diccioSVG('cele', 110) + '<p>Se crea una imagen lista para WhatsApp o redes.</p></div>'; listo('Tú eliges a quién mandarla. La app no publica nada por su cuenta.'); };
     } },
   { id: 'revancha', hoy: false, ic: '🔁', t: 'La revancha', txt: 'Al terminar con fallos, puedes ganarles ahí mismo.',
     demo(box, listo) {
@@ -30003,7 +30059,7 @@ const Revancha = {
   items(c) { const mal = c.res.filter(x => !x.ok).map(x => x.ex); return sinRepetir(mal).filter(e => !(c.sinAudio && SinAudio.esDictado(e))); },
   /** Tarjeta al final de una sesión con fallos. */
   html(c, r) {
-    if (c.ctx === 'revancha' || c.ctx === 'rebelde' || c.ctx === 'vocab') return '';
+    if (c.ctx === 'revancha' || c.ctx === 'rebelde' || c.ctx === 'vocab' || c.ctx === 'reto' || c.ctx === 'diagnostico') return '';
     const n = this.items(c).length; if (!n) return '';
     return `<div class="card rev">${Guia.momento('revancha', 'La revancha te deja ganarles a tus fallos ahora mismo. Tu nota de arriba no cambia.')}<div class="rev-in">${diccioSVG('preo', 64)}<div><h3>¿La revancha?</h3><p>${n === 1 ? 'Uno se te escapó' : `Estos ${n} se te escaparon`} hace un momento. ${n === 1 ? 'Gánale' : 'Gánales'} ahora.</p></div></div><button class="btn primary big" id="r-rev">Ir por la revancha</button></div>`;
   },
@@ -30505,14 +30561,14 @@ function de_(lec){const l=C.lessonById[lec];if(!l)return null;const L=REPARTO[l.
 /** Monta una escena en un elemento. Devuelve {cuadro(t), dur} para pruebas. */
 function poner(caja,lec,auto=true){
   const e=typeof lec==='string'?de_(lec):lec;if(!e)return null;const tp=TIPOS[e[0]];
-  caja.innerHTML=`<div class="tea"><svg viewBox="0 0 400 270" role="img"></svg><div class="tea-pie"><div><b></b><span></span></div><button type="button" class="btn small">Otra vez</button></div></div>`;
+  caja.innerHTML=`<div class="tea"><svg viewBox="0 0 400 270" role="img"></svg><div class="tea-pie"><div><b></b><span></span></div><div class="tea-b"><button type="button" class="btn small">Otra vez</button><button type="button" class="btn small ghost tea-comp" aria-label="Compartir la escena">📤</button></div></div></div>`;
   const svg=caja.querySelector('svg'),bt=caja.querySelector('button');svg.setAttribute('aria-label',tp.t+'. '+e[2]);caja.querySelector('b').textContent=tp.t;caja.querySelector('span').textContent=e[2];
   const capa=telon(svg),luz=svg.querySelector('.luz');let cu,D,t=0,ult=0,va=false;
   const monta=()=>{capa.innerHTML='';const at=G(capa),d=G(capa),de=G(capa);D=Diccio(d);cu=tp.m(tp.atras?at:de,D,e[1]);};
   const pinta=x=>{cu(x);const m=/translate\(([-\d.]+)/.exec(D.g.getAttribute('transform'));luz.setAttribute('cx',m?m[1]:200);};
   const paso=n=>{if(!va||!svg.isConnected)return;const mo=document.getElementById('modal');if(!(mo&&mo.classList.contains('show')&&!mo.contains(svg)))t=Math.min(tp.d,t+Math.min(.1,Math.max(0,(n-ult)/1000)));ult=n;pinta(t);if(t>=tp.d){va=false;bt.textContent='Otra vez';bt.hidden=false;return;}requestAnimationFrame(paso);};
   const ver=()=>{t=0;va=true;bt.hidden=true;ult=performance.now();requestAnimationFrame(paso);};
-  monta();pinta(0);bt.onclick=ver;const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  monta();pinta(0);bt.onclick=ver;caja.querySelector('.tea-comp').onclick=()=>Compartir.escena(lec);const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(auto&&!quieto)ver();else{bt.textContent='Ver';pinta(tp.d-.2);}
   const f=document.fonts;if(f&&f.load)f.load('800 20px "Bricolage Grotesque"').then(()=>{if(svg.isConnected&&t<.5){monta();pinta(va?t:tp.d-.2);}}).catch(()=>{});
   return{cuadro:x=>{va=false;pinta(x);},dur:tp.d,svg};
@@ -30526,6 +30582,330 @@ Views.teatro=function(main){
   main.innerHTML=`<h1>🎭 El teatro de Don Diccio</h1><p class="muted">Cada lección que terminas estrena una función. Aquí puedes volver a verlas.</p><div id="tea-v"></div>${L.length?`<div class="card tea-li">${L.slice().reverse().map(l=>`<button type="button" data-l="${l.id}"><span>${C.unitById[l.unit].icono} <b>${esc(Teatro.titulo(l.id))}</b><br><span class="small muted">${esc(l.titulo)}</span></span><span aria-hidden="true">▶</span></button>`).join('')}</div>`:'<div class="card"><p>Termina tu primera lección y se abre el telón.</p></div>'}`;
   const v=$('#tea-v',main);$$('[data-l]',main).forEach(b=>b.onclick=()=>{Teatro.poner(v,b.dataset.l);$$('[data-l]',main).forEach(x=>x.classList.toggle('on',x===b));window.scrollTo({top:0,behavior:'smooth'});});
   if(L.length)Teatro.poner(v,L[L.length-1].id,false);
+};
+
+/* ===== planes.js — planes según la meta de cada persona =====
+   Un plan no se mide en días sino en pasos: los que hagan falta. Tipos:
+   · completo: el curso entero (el plan original; sus pasos conservan los números 1–180 de S.planDone)
+   · meta / propio / faltan: lecciones elegidas, sin lo que ya se sabe; cada 6 lecciones, una prueba; al final, repaso y prueba final
+   · variado: cada lección de un tema distinto al anterior
+   · mantener: no se acaba; alterna práctica de puntos débiles, dictados, pruebas y textos
+   Las lecciones hechas valen para todos los planes: cambiar de plan nunca borra avance. */
+'use strict';
+
+const _uds = a => a.split(' ');
+const METAS = [
+  { id: 'diario', ic: '💬', t: 'Escribir sin errores cada día', txt: 'Lo que más se falla en chats y redes: a ver o haber, hay o ahí, tildes y signos.', lecs: 'bv-4 h-4 lly-3 czs-4 tildegeneral diacritica interrogativos interrogacion-1 coma1-3 juntosep1 juntosep2-1 juntosep2-2' },
+  { id: 'trabajo', ic: '💼', t: 'Correos y documentos', txt: 'Para el trabajo: comas, tildes, mayúsculas, abreviaturas, fechas y cifras.', lecs: 'tildegeneral diacritica interrogativos-1 interrogativos-2 punto coma1 coma2 coma3-2 coma3-3 puntoycoma mayus1-3 mayus1-4 mayus2 juntosep1 abreviaturas siglas-3 numeros2' },
+  { id: 'examen', ic: '🎓', t: 'Preparar un examen', txt: 'Lo esencial de letras, tildes, puntuación y mayúsculas, para la escuela o un concurso.', lecs: 'bv gj h lly czs ckq rrmn x silabas tildegeneral tildevocales diacritica interrogativos punto coma1 coma2 puntoycoma interrogacion mayus1 mayus2 juntosep1 juntosep2' },
+  { id: 'tildes', ic: '✍️', t: 'Solo las tildes', txt: 'De la sílaba a los casos raros, hasta no dudar.', lecs: 'silabas tildegeneral tildevocales diacritica interrogativos tildecompuestos' },
+  { id: 'letras', ic: '🔤', t: 'Solo las letras que se confunden', txt: 'B y v, g y j, h, ll y y, c, s y z, x…', lecs: 'bv gj h lly czs ckq rrmn x grupos' },
+  { id: 'puntuacion', ic: '✒️', t: 'Solo la puntuación', txt: 'Comas, puntos, dos puntos, comillas y signos.', lecs: 'punto coma1 coma2 coma3 puntoycoma parentesis comillas interrogacion' },
+  { id: 'variado', ic: '🎲', t: 'Aprender variado', txt: 'Cada lección, de un tema distinto. Para quien se aburre de lo mismo.', lecs: '*' },
+  { id: 'completo', ic: '📚', t: 'El curso completo', txt: 'Todo, desde el principio y en orden.', lecs: '*' },
+  { id: 'propio', ic: '🛠️', t: 'Armar mi propio plan', txt: 'Tú eliges los temas.', lecs: '' }
+];
+
+const Planes = {
+  _c: null,
+  st() {
+    const p = S.planes || (S.planes = { act: 'completo', l: {} });
+    p.l = p.l || {}; if (!p.l.completo) p.l.completo = { id: 'completo', nombre: 'El curso completo', tipo: 'completo', ic: '📚', d: S.plan.start || today() };
+    if (!p.l[p.act]) p.act = 'completo'; return p;
+  },
+  act() { const p = this.st(); return p.l[p.act]; },
+  hecha(id) { return !!(S.lessons[id] && S.lessons[id].done); },
+  /** Lecciones de una meta, en el orden del curso: «coma1» es la unidad entera; «coma1-3», una lección. */
+  lecsDe(txt) {
+    if (txt === '*') return C.lessons.map(l => l.id);
+    const s = new Set(); _uds(txt || '').filter(Boolean).forEach(x => { if (C.unitById[x]) C.unitById[x].lecciones.forEach(l => s.add(l.id)); else if (C.lessonById[x]) s.add(x); });
+    return C.lessons.filter(l => s.has(l.id)).map(l => l.id);
+  },
+  /** Alterna bloques distintos sin romper el orden dentro de cada unidad. */
+  mezclar(lecs) {
+    const col = {}; lecs.forEach(id => { const u = C.lessonById[id].unit; (col[u] = col[u] || []).push(id); });
+    const out = []; let ult = '';
+    while (out.length < lecs.length) {
+      const us = Object.keys(col).filter(u => col[u].length); const otros = us.filter(u => C.unitById[u].bloque !== ult); const c = (otros.length ? otros : us).sort((a, b) => col[b].length - col[a].length || C.units.indexOf(C.unitById[a]) - C.units.indexOf(C.unitById[b]))[0];
+      out.push(col[c].shift()); ult = C.unitById[c].bloque;
+    }
+    return out;
+  },
+  /** Pasos del plan activo. Se recalculan solo si cambia el plan, sus lecciones o el estado cargado. */
+  dias() {
+    if (!C.lessons.length) return []; const p = this.act();
+    const clave = p.id + '|' + (p.rev || 0) + '|' + (p.tipo === 'mantener' ? this.contar(p) : 0);
+    if (this._c && this._c.k === clave && this._c.p === p) return this._c.d;
+    const d = p.tipo === 'completo' ? planCompleto() : p.tipo === 'mantener' ? this.diasMantener(p) : this.diasMeta(p);
+    d.forEach((x, i) => { x.n = i + 1; if (x.k == null) x.k = p.tipo === 'completo' ? x.n : p.id + ':' + x.tag; });
+    this._c = { k: clave, p, d }; return d;
+  },
+  contar(p) { let n = 0; while (S.planDone[p.id + ':m' + (n + 1)]) n++; return n; },
+  diasMeta(p) {
+    const d = [], L = (p.lecs || []).filter(id => C.lessonById[id]); let s = 0;
+    L.forEach((id, i) => { d.push({ kind: 'leccion', lec: id, tag: id }); if ((i + 1) % 6 === 0 && L.length - i > 3) d.push({ kind: 'parcial', tag: 'p' + (++s), lecs: L.slice(0, i + 1) }); });
+    if (L.length >= 4) d.push({ kind: 'repaso-plan', tag: 'rep', lecs: L });
+    d.push({ kind: 'examen-plan', tag: 'fin', lecs: L }); return d;
+  },
+  diasMantener(p) { const c = ['debilidades', 'dictado', 'semanal', 'texto'], n = this.contar(p) + 1; return Array.from({ length: n }, (_, i) => ({ kind: c[i % 4], tag: 'm' + (i + 1) })); },
+  terminado() { const p = this.act(); return p.tipo !== 'mantener' && this.dias().every(planDayDone); },
+  avance(p) {
+    if (p.tipo === 'mantener') return { h: this.contar(p), t: 0 };
+    const act = this.st().act, c = this._c; this.st().act = p.id; const d = this.dias(); this.st().act = act; this._c = c; return { h: d.filter(planDayDone).length, t: d.length };
+  },
+  activar(id) { const p = this.st(); if (!p.l[id]) return; p.act = id; this._c = null; Store.save(); if (Nativo.has) Nativo.syncText(); },
+  crear(o) {
+    const p = this.st(); const id = o.tipo === 'mantener' ? 'mantener' : 'p' + Date.now().toString(36);
+    p.l[id] = Object.assign({ id, d: today(), rev: 0 }, o); this.activar(id); return p.l[id];
+  },
+  borrar(id) { const p = this.st(); if (id === 'completo') return; delete p.l[id]; if (p.act === id) p.act = 'completo'; Object.keys(S.planDone).forEach(k => { if (k.indexOf(id + ':') === 0) delete S.planDone[k]; }); this._c = null; Store.save(); },
+  pendientes(lecs) { return (lecs || C.lessons.map(l => l.id)).filter(id => !this.hecha(id)); },
+  estimado(n) {
+    if (!n) return ''; const r = S.profile.ritmo || 1, d = Math.ceil(n / r), s = Math.round(d / 7);
+    return `A ${r === 1 ? 'una lección' : r + ' lecciones'} por día, ${d < 10 ? `unos ${d} días` : s < 9 ? `cerca de ${s} semanas` : `unos ${Math.round(d / 30)} meses`}. Puedes tardar más o menos: el plan te espera.`;
+  },
+  /** Qué conviene después: el bloque con más por aprender y peor resultado; si no queda nada, mantener. */
+  sugerir() {
+    const f = this.pendientes(); if (!f.length) return null;
+    const hechos = new Set(Object.values(this.st().l).filter(p => p.fin).map(p => p.meta));
+    const m = METAS.filter(x => x.lecs && x.lecs !== '*' && !hechos.has(x.id)).map(x => ({ x, n: this.pendientes(this.lecsDe(x.lecs)).length })).filter(o => o.n >= 3 && o.n < f.length).sort((a, b) => a.n - b.n)[0];
+    return m ? { meta: m.x, n: m.n } : { faltan: f.length };
+  }
+};
+
+/* ---------- Prueba de nivel: qué temas se pueden saltar ---------- */
+const Nivel = {
+  MAX: 45,
+  una(u, usados, dificil) {
+    const ids = C.unitById[u].lecciones.flatMap(l => C.byLesson[l.id]).filter(id => !usados.has(id) && ['mc', 'gap', 'type', 'spot', 'fix'].includes(C.ex[id].t));
+    const lv = ids.filter(id => (C.ex[id].dif || 2) >= (dificil ? 2 : 1)); return C.ex[pick(lv.length ? lv : ids)];
+  },
+  cfg(meta, unidades) {
+    const us = unidades.filter(u => C.unitById[u]); const usados = new Set();
+    const items = shuffle(us).slice(0, this.MAX).map(u => { const e = this.una(u, usados); if (e) usados.add(e.id); return e; }).filter(Boolean);
+    return {
+      title: 'Prueba de nivel', items, mode: 'test', ctx: 'diagnostico', clave: 'nivel|' + meta, lan: ['nivel', { meta, us }], back: 'planes/' + meta, cortable: true,
+      // si aciertas, otra un poco más difícil del mismo tema; con 3 de 3, el tema se puede saltar
+      alResponder: (c, ex, ok) => {
+        const r = c.res.filter(x => x.ex.u === ex.u); if (!ok || r.length >= 3 || c.items.length >= this.MAX) return;
+        const e = this.una(ex.u, new Set(c.items.map(x => x.id)), true); if (e) c.items.splice(Math.min(c.items.length, c.i + 3 + rnd(4)), 0, e);
+      },
+      onFinish: r => {
+        const por = {}; r.res.forEach(x => { const p = por[x.ex.u] || (por[x.ex.u] = [0, 0]); p[0]++; if (x.ok) p[1]++; });
+        const sabe = Object.keys(por).filter(u => por[u][0] >= 3 && por[u][1] === por[u][0]);
+        S.nivel = { d: today(), sabe, score: r.score, por }; Store.save();
+      },
+      afterHTML: () => { const n = S.nivel.sabe.length; return `<p>${n ? `Ya dominas <b>${n} ${n === 1 ? 'tema' : 'temas'}</b>: ${S.nivel.sabe.map(u => esc(C.unitById[u].titulo)).join('; ')}. Los quité de tu plan; puedes volver a ponerlos.` : 'Tu plan empezará desde la base de cada tema.'}</p>`; }
+    };
+  }
+};
+/** «Ya me lo sé»: una lección se da por sabida con 5 de 6 aciertos. No gasta la lección nueva del día y se repasa a los 7 días. */
+function sabeCfg(l) {
+  return {
+    title: 'Comprobar: ' + l.titulo, items: interleave(pickFromLessons([l.id], 6, { noPractice: true, genShare: 0, filter: e => e.t !== 'dictado' && e.t !== 'tf' })), mode: 'test', ctx: 'sabe', clave: 'sabe|' + l.id, lan: ['sabe', l.id], back: 'leccion/' + l.id,
+    onFinish: r => {
+      const L = S.lessons[l.id] || (S.lessons[l.id] = { views: {} }); L.sabeD = today();
+      if (!L.done && r.n >= 4 && r.score >= 80) { L.done = Date.now(); L.val = true; L.score = r.score; S.lrev[l.id] = { stage: 1, due: addDays(today(), 7), hist: [] }; }
+      Store.save();
+    },
+    afterHTML: r => (S.lessons[l.id] || {}).val ? '<div class="alert">✅ <b>Es verdad, ya te la sabes.</b> La doy por hecha y te la pregunto en una semana, por si acaso.</div>' : '<div class="alert warn">Casi. Hay detalles que se te escapan: te conviene estudiarla. Mañana puedes volver a intentarlo.</div>'
+  };
+}
+
+/* ---------- Pantallas ---------- */
+Views.planes = function (main, arg) {
+  if (arg === 'nuevo') return vistaMetas(main);
+  if (arg) { const m = METAS.find(x => x.id === arg); return m ? vistaArmar(main, m) : App.go('planes'); }
+  const P = Planes.st();
+  main.innerHTML = `<h1>🗺️ Mis planes</h1><p class="muted">Una lección hecha vale para todos tus planes. Cambiar de plan no borra nada.</p>
+    ${Object.values(P.l).sort((a, b) => (b.id === P.act) - (a.id === P.act) || String(b.d).localeCompare(a.d)).map(p => { const a = Planes.avance(p), on = p.id === P.act; return `<div class="card pl ${on ? 'on' : ''}"><div class="row between"><h3>${p.ic || '🗺️'} ${esc(p.nombre)}</h3>${on ? '<span class="pill">En curso</span>' : ''}</div>
+      ${a.t ? `<div class="meter thin"><div style="width:${pct(a.h, a.t)}%"></div></div><p class="small muted">${p.fin ? `Terminado el ${fechaCorta(p.fin)}${p.nota != null ? `, con ${p.nota} %` : ''}` : `${a.h} de ${a.t} pasos`}</p>` : `<p class="small muted">${a.h} ${a.h === 1 ? 'paso hecho' : 'pasos hechos'}. No se acaba: es para no perder lo ganado.</p>`}
+      <div class="row gap wrap">${on ? '<a class="btn small" href="#plan">Ver los pasos</a>' : `<button class="btn small primary" data-act="${p.id}">Seguir este</button>`}${p.id !== 'completo' ? `<button class="btn small ghost" data-bor="${p.id}">Borrar</button>` : ''}</div></div>`; }).join('')}
+    <a class="btn primary big" href="#planes/nuevo">➕ Crear otro plan</a>`;
+  $$('[data-act]', main).forEach(b => b.onclick = () => { Planes.activar(b.dataset.act); toast(`Ahora sigues «${esc(Planes.act().nombre)}».`, 'ok'); App.go('hoy'); });
+  $$('[data-bor]', main).forEach(b => b.onclick = () => { if (confirm('¿Borrar este plan? Tus lecciones hechas y tus notas se conservan.')) { Planes.borrar(b.dataset.bor); App.refresh(); } });
+};
+function vistaMetas(main) {
+  main.innerHTML = `<h1>🎯 ¿Para qué quieres mejorar?</h1><p class="muted">Elige una meta y te armo un plan con lo que necesitas, ni más ni menos.</p>
+    <div class="metas">${METAS.map(m => { const L = Planes.lecsDe(m.lecs), n = Planes.pendientes(L).length; return `<a class="card meta" href="#planes/${m.id}"><span class="meta-ic">${m.ic}</span><span><b>${esc(m.t)}</b><br><span class="small muted">${esc(m.txt)}</span><br><span class="small">${m.id === 'propio' ? 'De 1 a 123 lecciones' : n ? `${n} ${n === 1 ? 'lección' : 'lecciones'}${n < L.length ? ` (ya hiciste ${L.length - n})` : ''}` : '✔ Ya hiciste todas'}</span></span></a>`; }).join('')}</div>`;
+}
+function vistaArmar(main, m) {
+  if (m.id === 'completo') {
+    const a = Planes.avance(Planes.st().l.completo);
+    main.innerHTML = `<h1>📚 El curso completo</h1><div class="card"><p>Las ${C.lessons.length} lecciones en orden, con pruebas, dictados y examen final: ${a.t} pasos. Llevas ${a.h}.</p><p class="small muted">${Planes.estimado(Planes.pendientes().length)} Si ya sabes una lección, puedes comprobarlo y saltártela.</p><button class="btn primary" id="pl-ok">Seguir el curso completo</button></div>`;
+    $('#pl-ok', main).onclick = () => { Planes.activar('completo'); App.go('hoy'); }; return;
+  }
+  const base = new Set(Planes.lecsDe(m.lecs)), sabe = new Set((S.nivel && S.nivel.sabe) || []);
+  const us = C.units.filter(u => m.id === 'propio' || u.lecciones.some(l => base.has(l.id)));
+  const lecU = u => u.lecciones.map(l => l.id).filter(id => (m.id === 'propio' || base.has(id)) && !Planes.hecha(id));
+  const el = new Set(us.filter(u => m.id !== 'propio' && !sabe.has(u.id) && lecU(u).length).map(u => u.id));
+  let bl = '';
+  main.innerHTML = `<h1>${m.ic} ${esc(m.t)}</h1><p class="muted">${esc(m.txt)}</p>
+    ${m.id === 'propio' ? '<div class="card"><label>Nombre del plan <input id="pl-nom" maxlength="40" placeholder="Por ejemplo, Mi carta de presentación"></label><label class="chk"><input type="checkbox" id="pl-mez"> Mezclar los temas en vez de ir en orden</label></div>' : ''}
+    ${m.id !== 'propio' ? `<div class="card"><h3>🧭 ¿Ya sabes una parte?</h3><p>${S.nivel && S.nivel.d ? `Hiciste la prueba el ${fechaCorta(S.nivel.d)}. Puedes repetirla.` : 'Una prueba corta encuentra lo que ya dominas y lo quita del plan. Puedes terminarla cuando quieras.'}</p><button class="btn" id="pl-niv">${S.nivel ? 'Repetir la prueba de nivel' : 'Hacer la prueba de nivel'}</button></div>` : ''}
+    <div class="card pl-us"><h3>Temas del plan</h3>${us.map(u => { const n = lecU(u).length, h = u.bloque !== bl ? `<p class="pl-bl">${esc(bl = u.bloque)}</p>` : ''; return h + `<label class="chk"><input type="checkbox" data-u="${u.id}" ${el.has(u.id) ? 'checked' : ''} ${n ? '' : 'disabled'}> <span>${u.icono} ${esc(u.titulo)} <span class="small muted">${n ? `${n} ${n === 1 ? 'lección' : 'lecciones'}` : '✔ hecho'}${sabe.has(u.id) && n ? ' · ya lo dominas' : ''}</span></span></label>`; }).join('')}</div>
+    <div class="card pl-res" aria-live="polite"><p id="pl-est"></p><button class="btn primary big" id="pl-ok">Empezar este plan</button></div>`;
+  const lecs = () => C.units.filter(u => el.has(u.id)).flatMap(lecU);
+  const est = () => { const n = lecs().length; $('#pl-est', main).innerHTML = n ? `<b>${n} ${n === 1 ? 'lección' : 'lecciones'}</b>, con pruebas por el camino y una prueba final. ${Planes.estimado(n)}` : 'Elige al menos un tema.'; };
+  $$('[data-u]', main).forEach(c => c.onchange = () => { c.checked ? el.add(c.dataset.u) : el.delete(c.dataset.u); est(); }); est();
+  const nv = $('#pl-niv', main); if (nv) nv.onclick = () => Session.start(Nivel.cfg(m.id, us.filter(u => lecU(u).length).map(u => u.id)));
+  $('#pl-ok', main).onclick = () => {
+    let L = lecs(); if (!L.length) return toast('Elige al menos un tema.', 'warn'); const nom = $('#pl-nom', main), mz = $('#pl-mez', main);
+    if (m.id === 'variado' || (mz && mz.checked)) L = Planes.mezclar(L);
+    Planes.crear({ tipo: m.id === 'variado' ? 'variado' : 'meta', meta: m.id, ic: m.ic, nombre: (nom && nom.value.trim()) || (m.id === 'propio' ? 'Mi plan' : m.t), lecs: L, fuera: us.filter(u => !el.has(u.id) && sabe.has(u.id)).map(u => u.id), ini: S.nivel ? S.nivel.score : null });
+    S.flags.metaElegida = true; Store.save(); App.go('hoy'); toast(`Tu plan está listo: ${PLAN.days.length} pasos.`, 'ok');
+  };
+}
+/** En «Hoy», cuando el plan se termina: qué sigue. */
+function finPlanHTML() {
+  const p = Planes.act(), s = Planes.sugerir();
+  return `<div class="card fin-plan">${diccioSVG('cele', 96)}<h2>🎉 ¡Terminaste «${esc(p.nombre)}»!</h2>
+    <p>${p.nota != null ? `Prueba final: <b>${p.nota} %</b>${p.ini != null && p.nota > p.ini ? `. Empezaste con ${p.ini} %` : ''}. ` : ''}Lo aprendido se queda si lo repasas de vez en cuando.</p>
+    <h3>¿Qué sigue?</h3><div class="fin-op">
+      ${s ? s.meta ? `<button class="btn primary" data-fin="meta" data-m="${s.meta.id}">${s.meta.ic} ${esc(s.meta.t)}<br><span class="small">Te faltan solo ${s.n} lecciones</span></button>` : `<button class="btn primary" data-fin="faltan">📚 Aprender lo que falta<br><span class="small">${s.faltan} ${s.faltan === 1 ? 'lección' : 'lecciones'}</span></button>` : ''}
+      <button class="btn ${s ? '' : 'primary'}" data-fin="mantener">🌱 Mantener lo aprendido<br><span class="small">Un paso corto al día, sin lecciones nuevas</span></button>
+      <button class="btn" data-fin="otro">🎯 Elegir otra meta</button></div>
+      <div class="row gap wrap">${typeof Compartir !== 'undefined' ? `<button class="btn ghost small" data-fin="comp">📤 Compartir</button>` : ''}<button class="btn ghost small" data-fin="rep">Repetir la prueba final</button></div></div>`;
+}
+function bindFinPlan(main) {
+  $$('[data-fin]', main).forEach(b => b.onclick = () => {
+    const p = Planes.act();
+    switch (b.dataset.fin) {
+      case 'meta': return App.go('planes/' + b.dataset.m);
+      case 'faltan': Planes.crear({ tipo: 'meta', meta: 'faltan', ic: '📚', nombre: 'Lo que me falta', lecs: Planes.pendientes() }); return App.refresh();
+      case 'mantener': { const l = Planes.st().l; if (l.mantener) Planes.activar('mantener'); else Planes.crear({ tipo: 'mantener', ic: '🌱', nombre: 'Mantener lo aprendido' }); App.refresh(); return window.scrollTo(0, 0); }
+      case 'otro': return App.go('planes/nuevo');
+      case 'comp': return Compartir.tarjeta('cele', `¡Terminé «${p.nombre}»!`, `${doneLessons().length} lecciones de ortografía${p.nota != null ? ` y ${p.nota} % en la prueba final` : ''}`);
+      case 'rep': return startPlanDay(PLAN.days[PLAN.days.length - 1]);
+    }
+  });
+}
+
+/* ===== comunidad.js — compartir, retar a un amigo y reportar errores (sin cuentas ni servidores) ===== */
+'use strict';
+/* Datos del autor para cuando la app se reparta. Vacíos: el reporte se comparte por la app que elija cada persona. */
+const CONTACTO = { whatsapp: '', correo: '' };   // whatsapp: solo números con código de país
+const ENLACE = '';                                // página de descarga que se añade a los mensajes
+
+const Compartir = {
+  texto(t) {
+    if (ENLACE) t += '\n' + ENLACE;
+    if (Nativo.has && typeof Nativo.b.shareText === 'function') return Nativo.call('shareText', t);
+    if (navigator.share && !Nativo.has) return navigator.share({ text: t }).catch(() => { });
+    if (Nativo.has) { location.href = 'https://wa.me/?text=' + encodeURIComponent(t); return; }
+    this.copiar(t);
+  },
+  async copiar(t) {
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) return toast('No se pudo copiar.', 'warn'); }
+    toast('Copiado. Pégalo donde quieras.', 'ok');
+  },
+  puedeImagen() { return !Nativo.has || typeof Nativo.b.shareImage === 'function'; },
+  fuente() {
+    let s = ''; for (const h of document.styleSheets) try { for (const r of h.cssRules) if (r instanceof CSSFontFaceRule && /Bricolage/.test(r.cssText)) s += r.cssText; } catch (e) { } return s;
+  },
+  /** Dibuja un SVG de 1080 × 1080 y lo comparte como imagen. */
+  async imagen(dentro, msg) {
+    const lin = (t, n) => { const o = ['']; String(t).split(' ').forEach(w => { if ((o[o.length - 1] + ' ' + w).trim().length > n) o.push(w); else o[o.length - 1] = (o[o.length - 1] + ' ' + w).trim(); }); return o; };
+    const a = lin(dentro.titulo, 26), b = lin(dentro.texto, 44).slice(0, 4); let y = dentro.y;
+    const tx = a.map(l => `<text x="540" y="${y += 76}" font-size="66" fill="#FFF8EC">${esc(l)}</text>`).join('') + (y += 12, b.map(l => `<text x="540" y="${y += 50}" font-size="38" fill="#B9C3E6" style="font-weight:600">${esc(l)}</text>`).join(''));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><style>${this.fuente()} text{font-family:'Bricolage Grotesque','Segoe UI',sans-serif;font-weight:800}</style><rect width="1080" height="1080" fill="#18234A"/>${dentro.svg}<g text-anchor="middle">${tx}<text x="540" y="1044" font-size="30" fill="#FFB020">Don Diccio · ortografía</text></g></svg>`;
+    try {
+      const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+      const c = document.createElement('canvas'); c.width = c.height = 1080; c.getContext('2d').drawImage(im, 0, 0); const url = c.toDataURL('image/png');
+      if (Nativo.has) { if (this.puedeImagen() && Nativo.call('shareImage', url.split(',')[1], 'don-diccio.png', msg + (ENLACE ? '\n' + ENLACE : ''))) return url; return this.texto(msg), url; }
+      const bl = await (await fetch(url)).blob(), f = new File([bl], 'don-diccio.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: msg }); else { const d = document.createElement('a'); d.href = url; d.download = 'don-diccio.png'; d.click(); toast('Imagen guardada.', 'ok'); }
+      return url;
+    } catch (e) { if (e && e.name === 'AbortError') return ''; console.warn('Compartir', e); this.texto(msg); return ''; }
+  },
+  tarjeta(st, titulo, texto) { const a = S.profile.accesorio || ''; return this.imagen({ svg: `<circle cx="540" cy="390" r="290" fill="#232F5C"/><g transform="translate(540 400) scale(5)">${diccioCuerpo(st, true, a)}</g>`, y: 700, titulo, texto }, `${titulo} ${texto}`); },
+  /** La escena de una lección, en su momento final. */
+  escena(lec) {
+    const caja = document.createElement('div'); caja.style.cssText = 'position:fixed;left:-900px;width:400px'; document.body.appendChild(caja);
+    const e = Teatro.poner(caja, lec, false), d = typeof lec === 'string' ? Teatro.de(lec) : lec; e.cuadro(e.dur * (d[0] === 'despegue' ? .78 : .84)); const dentro = e.svg.innerHTML; caja.remove();
+    return this.imagen({ svg: `<svg x="40" y="40" width="1000" height="675" viewBox="0 0 400 270">${dentro}</svg>`, y: 745, titulo: Teatro.TIPOS[d[0]].t, texto: d[2] }, d[2]);
+  }
+};
+
+/* ---------- Reto entre amigos: el código decide las 10 preguntas, iguales para los dos ---------- */
+const Reto = {
+  AB: '23456789ABCDEFGHJKMNPQRSTUVWXYZ', N: 10,
+  TEMAS: [['De todo', null], ['Letras', ['Letras']], ['Tildes', ['Acentuación']], ['Puntuación', ['Puntuación', 'Signos auxiliares']], ['Mayúsculas, junto o separado', ['Mayúsculas', 'Unión y separación']]],
+  suma(s, n) { let h = parseInt(hash(s), 36), o = ''; while (n--) { o += this.AB[h % 31]; h = Math.floor(h / 31); } return o; },
+  /** Cada pregunta se ordena por su propio sorteo: añadir contenido nuevo casi nunca cambia las elegidas. */
+  items(tema, sem) {
+    const T = this.TEMAS[tema]; if (!T) return []; const us = new Set(C.units.filter(u => !T[1] || T[1].includes(u.bloque)).map(u => u.id)); const pr = [];
+    for (const id in C.ex) { const e = C.ex[id]; if (e.src !== 'gen' && us.has(e.u) && ['mc', 'gap', 'tf'].includes(e.t)) pr.push([hash(sem + id).padStart(7, '0'), id]); }
+    pr.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1);
+    const o = [], vu = {}, tope = Math.ceil(this.N / us.size); for (const [, id] of pr) { const u = C.ex[id].u; if ((vu[u] || 0) >= tope) continue; vu[u] = (vu[u] || 0) + 1; o.push(C.ex[id]); if (o.length === this.N) break; } return o;
+  },
+  nuevo(tema) { const sem = Array.from({ length: 4 }, () => this.AB[rnd(31)]).join(''); return this.codigo(tema, sem); },
+  codigo(tema, sem) { const b = this.AB[tema] + sem; return b + this.suma(b + this.items(tema, sem).map(e => e.id).join(), 2); },
+  conNota(cod, ok, seg) { seg = Math.min(960, Math.max(0, Math.round(seg))); const r = this.AB[ok] + this.AB[Math.floor(seg / 31)] + this.AB[seg % 31]; return cod + r + this.suma(cod + r, 1); },
+  bonito(c) { return c.slice(0, 3) + '-' + c.slice(3, 7) + (c.length > 7 ? '-' + c.slice(7) : ''); },
+  leer(t) {
+    const m = String(t || '').toUpperCase().match(/[2-9A-Z]{3}-?[2-9A-Z]{4}(?:-?[2-9A-Z]{4})?(?![2-9A-Z])/g) || []; let viejo = false;
+    for (const x of m) {
+      const c = x.replace(/-/g, ''); if ([...c].some(l => this.AB.indexOf(l) < 0)) continue; const cod = c.slice(0, 7), tema = this.AB.indexOf(cod[0]); if (!this.TEMAS[tema]) continue;
+      if (this.codigo(tema, cod.slice(1, 5)) !== cod) { viejo = true; continue; }
+      const o = { cod, tema, sem: cod.slice(1, 5) };
+      if (c.length === 11 && this.suma(cod + c.slice(7, 10), 1) === c[10]) { o.ok = this.AB.indexOf(c[7]); o.seg = this.AB.indexOf(c[8]) * 31 + this.AB.indexOf(c[9]); if (o.ok > 10) delete o.ok; }
+      return o;
+    }
+    return viejo ? { error: 'El código no coincide. Revisa que esté completo y que los dos tengan la app actualizada.' } : { error: 'Ese código no es válido. Tiene esta forma: ABC-DEFG.' };
+  },
+  tiempo(s) { return `${Math.floor(s / 60)}:${pad(Math.round(s) % 60)}`; },
+  jugar(o) {
+    Session.start({ title: 'Reto: ' + this.TEMAS[o.tema][0], items: this.items(o.tema, o.sem), mode: 'test', ctx: 'reto', efimera: true, back: 'reto', onFinish: r => {
+      const seg = r.res.reduce((a, x) => a + Math.min(x.ms, 120000), 0) / 1000; o.yo = { ok: r.ok, seg: Math.round(seg) };
+      S.retosA = (S.retosA || []).filter(x => x.cod !== o.cod).concat([{ cod: o.cod, tema: o.tema, yo: o.yo, riv: o.ok != null ? { ok: o.ok, seg: o.seg } : null, d: today() }]).slice(-20); Store.save();
+    }, afterHTML: () => this.cierreHTML(o) });
+  },
+  gana(a, b) { return a.ok !== b.ok ? (a.ok > b.ok ? 1 : -1) : a.seg === b.seg ? 0 : a.seg < b.seg ? 1 : -1; },
+  cierreHTML(o) {
+    const y = o.yo, r = o.ok != null ? { ok: o.ok, seg: o.seg } : null, g = r ? this.gana(y, r) : 0;
+    return `${r ? `<div class="rev-ad"><div class="${g >= 0 ? 'si' : ''}"><span class="small">Tú</span><b>${y.ok} de 10</b><span class="small">${this.tiempo(y.seg)}</span></div><div class="${g <= 0 ? 'si' : ''}"><span class="small">Tu rival</span><b>${r.ok} de 10</b><span class="small">${this.tiempo(r.seg)}</span></div></div><p><b>${g > 0 ? '¡Ganaste!' : g < 0 ? 'Esta vez ganó tu rival.' : '¡Empate!'}</b>${y.ok === r.ok && g ? ' Aciertos iguales: decidió el tiempo.' : ''}</p>` : `<p>${y.ok} de 10 en ${this.tiempo(y.seg)}. Manda el reto: le saldrán las mismas preguntas.</p>`}<button class="btn primary" onclick="Reto.mandar('${o.cod}')">📤 ${r ? 'Mandarle mi resultado' : 'Mandar el reto'}</button>`;
+  },
+  mandar(cod) {
+    const x = (S.retosA || []).find(z => z.cod === cod); if (!x) return; const c = this.bonito(this.conNota(cod, x.yo.ok, x.yo.seg));
+    Compartir.texto(`⚔️ Te reto en ortografía: hice ${x.yo.ok} de 10 en ${this.tiempo(x.yo.seg)}. ¿Me ganas?\nAbre la app, entra en «Retar a un amigo» y pon este código: ${c}`);
+  }
+};
+Views.reto = function (main) {
+  const H = (S.retosA || []).slice().reverse();
+  main.innerHTML = `<h1>⚔️ Retar a un amigo</h1><p class="muted">Las mismas 10 preguntas para los dos. Gana quien acierte más; si empatan, quien tarde menos.</p>
+    <div class="card"><h3>Me mandaron un código</h3><label for="rt-c" class="small muted">Pega el código o el mensaje entero</label><input id="rt-c" class="answer" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-DEFG"><p id="rt-e" class="small mal" aria-live="polite"></p><button class="btn primary" id="rt-ir">Aceptar el reto</button></div>
+    <div class="card"><h3>Quiero retar</h3><label>Tema <select id="rt-t">${this_temas()}</select></label><p class="small muted">Primero lo haces tú. Después mandas el código con tu resultado.</p><button class="btn" id="rt-n">Empezar</button></div>
+    ${H.length ? `<div class="card"><h3>Tus retos</h3>${H.slice(0, 10).map(x => { const g = x.riv ? Reto.gana(x.yo, x.riv) : null; return `<div class="voc-fi"><div><b>${esc(Reto.TEMAS[x.tema][0])}</b> <span class="small muted">${fechaCorta(x.d)}</span><br>Tú ${x.yo.ok} de 10${x.riv ? ` · Rival ${x.riv.ok} de 10 · ${g > 0 ? '🏆 ganaste' : g < 0 ? 'perdiste' : 'empate'}` : ''}</div><button class="btn small ghost" data-m="${x.cod}">Mandar</button></div>`; }).join('')}</div>` : ''}`;
+  const e = $('#rt-e', main), c = $('#rt-c', main); c.oninput = () => { e.textContent = ''; };
+  $('#rt-ir', main).onclick = () => { const o = Reto.leer(c.value); if (o.error) { e.textContent = o.error; return; } if ((S.retosA || []).some(x => x.cod === o.cod) && !confirm('Ya hiciste este reto. ¿Repetirlo? Cuenta el último resultado.')) return; Reto.jugar(o); };
+  $('#rt-n', main).onclick = () => { const cod = Reto.nuevo(+$('#rt-t', main).value); Reto.jugar(Reto.leer(cod)); };
+  $$('[data-m]', main).forEach(b => b.onclick = () => Reto.mandar(b.dataset.m));
+};
+function this_temas() { return Reto.TEMAS.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join(''); }
+
+/* ---------- Reportar un error en una pregunta ---------- */
+const Reporte = {
+  MOT: ['La respuesta correcta está mal', 'Mi respuesta también es válida', 'La explicación no se entiende', 'Hay una falta de ortografía', 'Otra cosa'],
+  abrir(ex, dada) {
+    const m = App.modal(`<h3>⚑ Reportar esta pregunta</h3><p class="small muted">${reviewQuestion(ex)}</p><fieldset class="rep"><legend>¿Qué pasa?</legend>${this.MOT.map((t, i) => `<label class="chk"><input type="radio" name="rp" value="${i}"> ${t}</label>`).join('')}</fieldset>
+      <label>Detalles (opcional)<textarea id="rp-t" rows="2" maxlength="400"></textarea></label><p id="rp-e" class="small mal" aria-live="polite"></p><div class="row gap wrap"><button class="btn primary" id="rp-ok">Enviar reporte</button></div>`);
+    $('#rp-ok', m).onclick = () => {
+      const r = $('input[name=rp]:checked', m); if (!r) { $('#rp-e', m).textContent = 'Elige qué pasa.'; return; }
+      const o = { id: ex.id || '', q: sinHTML(reviewQuestion(ex)).slice(0, 220), sol: sinHTML(solucionHTML(ex)).slice(0, 160), dada: String(dada || '').slice(0, 160), mot: +r.value, txt: $('#rp-t', m).value.trim(), d: today(), v: (Actualizar.info() || {}).html || '' };
+      S.reportes = (S.reportes || []).concat([o]).slice(-60); Store.save(); App.closeModal(); this.enviar([o]);
+    };
+  },
+  msg(L) { return 'Reporte de la app de ortografía\n' + L.map(o => `\n• ${this.MOT[o.mot]}\nPregunta: ${o.q}\nSolución de la app: ${o.sol}${o.dada ? `\nMi respuesta: ${o.dada}` : ''}${o.txt ? `\nDetalles: ${o.txt}` : ''}\n(${o.id}${o.v ? ', v' + o.v : ''})`).join('\n'); },
+  enviar(L) {
+    const t = this.msg(L);
+    if (CONTACTO.whatsapp) location.href = `https://wa.me/${CONTACTO.whatsapp}?text=` + encodeURIComponent(t);
+    else if (CONTACTO.correo) location.href = `mailto:${CONTACTO.correo}?subject=Reporte&body=` + encodeURIComponent(t);
+    else Compartir.texto(t);
+    toast('Gracias. El reporte también queda guardado en Ajustes.', 'ok');
+  },
+  ajustesHTML() { const L = S.reportes || []; return L.length ? `<div class="card"><h3>⚑ Tus reportes (${L.length})</h3><p class="small muted">${L.slice(-5).reverse().map(o => `${fechaCorta(o.d)}: ${esc(this.MOT[o.mot])}. «${esc(o.q.slice(0, 60))}»`).join('<br>')}</p><div class="row gap wrap"><button class="btn small" id="rp-todos">Enviar todos</button><button class="btn small ghost" id="rp-borrar">Borrar la lista</button></div></div>` : ''; },
+  bind(main) { const a = $('#rp-todos', main), b = $('#rp-borrar', main); if (a) a.onclick = () => this.enviar(S.reportes); if (b) b.onclick = () => { if (confirm('¿Borrar tus reportes guardados?')) { S.reportes = []; Store.save(); App.refresh(); } }; }
 };
 
 /* ===== confianza.js — «¿Qué tan seguro estás?» antes de ver si acertaste =====
