@@ -721,6 +721,12 @@ html:not([data-estilo=clasico]) .card>:last-child{margin-bottom:0}
 .voc-fi{display:flex;justify-content:space-between;gap:10px;align-items:start;border-top:1px solid var(--line);padding:10px 0}.voc-fi .btn{flex:none}#voc-q{margin-top:8px}
 .g-pal{position:relative}.g-flecha{position:absolute;font-size:1.5rem;animation:flecha .8s ease-in-out infinite alternate}@keyframes flecha{to{transform:translateY(7px)}}
 @media (prefers-reduced-motion:reduce){#modal.hoja .mbox,.g-flecha,.sellos i.nuevo{animation:none}}
+
+/* ===== El teatro de Don Diccio (2026-12-31) ===== */
+.tea{margin:0 0 16px}.tea svg{display:block;width:100%;height:auto;max-width:620px;margin:0 auto;border-radius:16px;background:#1B2754}
+.tea svg text{font-family:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;font-weight:800}
+.tea-pie{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:620px;margin:10px auto 0;min-height:48px}.tea-pie b{display:block}.tea-pie span{color:var(--muted)}.tea-pie .btn{flex:none}.tea-pie .btn[hidden]{display:block;visibility:hidden}
+.tea-li{padding:6px 0}.tea-li button{font:inherit;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);width:100%;text-align:left;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.tea-li button:first-child{border-top:0}.tea-li button.on{background:var(--acc2)}
 </style>
 </head>
 <body>
@@ -27090,6 +27096,7 @@ const Session = {
     const msg = score >= 90 ? '¡Excelente! Dominas este contenido.' : score >= 75 ? '¡Muy bien! Vas por buen camino.' : score >= 60 ? 'Aprobado. Repasa los fallos para afianzarlo.' : 'Hay que reforzar. Relee la explicación de otra forma y vuelve a intentarlo.';
     main.innerHTML = `
       <div class="session done">
+        ${/^leccion\|/.test(c.clave || '') && S.profile.teatro !== false ? `<div id="r-tea"></div>${Guia.momento('teatro', 'Cada lección que terminas estrena una escena de Don Diccio. Se guardan en «El teatro de Don Diccio», en el menú.')}` : ''}
         <div class="result">
           <div class="ring" style="--p:${score}"><span>${score}%</span></div>
           <div>
@@ -27114,6 +27121,7 @@ const Session = {
           </div>`).join('')}</div>` : '<p class="big">🎉 ¡Sin errores!</p>'}
       </div>`;
     $('#r-back').onclick = () => App.go(c.back || 'hoy');
+    const te = $('#r-tea'); if (te) try { Teatro.poner(te, c.clave.split('|')[1]); } catch (e) { te.remove(); console.warn('Teatro', e); }
     const rb = $('#r-rev'); if (rb) rb.onclick = () => Revancha.empezar(c, result);
     window.scrollTo(0, 0);
     App.updateBadges();
@@ -28100,7 +28108,7 @@ if (typeof module !== 'undefined') module.exports = { DICCIO, diccioCuerpo, dicc
 'use strict';
 const NAV = [
   ['hoy', '🏠', 'Hoy'], ['plan', '🗓️', 'Plan de 6 meses'], ['temario', '📚', 'Temario'], ['practica', '🏋️', 'Práctica libre'], ['oraciones', '✨', 'Oraciones para ti'],
-  ['pruebas', '📝', 'Pruebas'], ['progreso', '📈', 'Mi progreso'], ['errores', '📕', 'Páginas perdidas'], ['vocab', '🔖', 'Mi vocabulario'],
+  ['pruebas', '📝', 'Pruebas'], ['progreso', '📈', 'Mi progreso'], ['errores', '📕', 'Páginas perdidas'], ['vocab', '🔖', 'Mi vocabulario'], ['teatro', '🎭', 'El teatro de Don Diccio'],
   ['tarjetas', '🃏', 'Tarjetas de reglas'], ['ajustes', '⚙️', 'Respaldo y ajustes'], ['ayuda', '❓', 'Cómo funciona']
 ];
 
@@ -28726,6 +28734,7 @@ const Views = {
           <label>Ritmo de lecciones nuevas <select id="aj-ritmo"><option value="1" ${(p.ritmo || 1) === 1 ? "selected" : ""}>1 al día (+1 extra si te la ganas) — recomendado</option><option value="2" ${p.ritmo === 2 ? "selected" : ""}>2 al día (+1 extra si te la ganas) — intensivo</option></select></label>
           <label>Tema <select id="aj-tema">${['auto', 'claro', 'oscuro'].map(t => `<option ${t === p.tema ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
           <label class="chk"><input type="checkbox" id="aj-conf" ${p.confianza !== false ? 'checked' : ''}> Preguntarme «¿qué tan seguro estás?» cada 3 ejercicios</label>
+          <label class="chk"><input type="checkbox" id="aj-tea" ${p.teatro !== false ? 'checked' : ''}> Ver una escena de Don Diccio al terminar cada lección</label>
           <label class="chk"><input type="checkbox" id="aj-dic" ${p.avisoDic !== false ? 'checked' : ''}> Recordarme de vez en cuando que puedo mantener presionada una palabra</label>
           <label>Tamaño de letra <select id="aj-letra">${['normal', 'grande', 'muy grande'].map(t => `<option ${t === p.letra ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
           <label>Voz de los dictados <select id="aj-voz"><option value="">Automática</option>${Voz.voices.map(v => `<option ${v.name === p.voz ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select> <button class="btn small" id="aj-probar">🔊 Probar</button></label>
@@ -28742,6 +28751,7 @@ const Views = {
     const ap = $('#aj-perm', main); if (ap) ap.onclick = () => { try { OrtoUpdate.askInstall(); } catch (e) { } };
     Avisos.bindAjustes(main);
     const set =(id, k, f = v => v) => { const e = $(id, main); e.onchange = () => { S.profile[k] = f(e.value); Store.save(); App.applyTheme(); }; };
+    const ate = $('#aj-tea', main); if (ate) ate.onchange = () => { S.profile.teatro = ate.checked; Store.save(); };
     const adi = $('#aj-dic', main); if (adi) adi.onchange = () => { S.profile.avisoDic = adi.checked; Store.save(); };
     const acf = $('#aj-conf', main); if (acf) acf.onchange = () => { S.profile.confianza = acf.checked; Store.save(); };
     set('#aj-nombre', 'nombre'); set('#aj-meta', 'meta', Number); set('#aj-ritmo', 'ritmo', Number); set('#aj-tema', 'tema'); set('#aj-letra', 'letra'); set('#aj-voz', 'voz'); set('#aj-vel', 'velocidad', Number); set('#aj-hora', 'hora');
@@ -29849,6 +29859,11 @@ const GUIAS = [
         $$('[data-o]', box).forEach(b => b.onclick = () => { if (b.dataset.o === '1') { v = 2; ver(); listo('Lo que ganas se guarda: puedes terminarlo otro día de la semana.'); } else toast('Esa es la que usa el rebelde. Lleva h en medio.'); });
       }; ver();
     } },
+  { id: 'teatro', hoy: false, ic: '🎭', t: 'El teatro de Don Diccio', txt: 'Una escena corta al terminar cada lección, sobre lo que aprendiste.', ir: 'teatro', irT: 'Ir al teatro',
+    demo(box, listo) {
+      box.innerHTML = '<p>Al terminar la práctica de una lección se abre el telón. Toca <b>Abrir el telón</b>:</p><div id="g-tea"><button class="btn primary" data-o="1">Abrir el telón</button></div>';
+      $('[data-o]', box).onclick = () => { Teatro.poner($('#g-tea', box), ['coma', {}, 'Con la coma, invitas a los niños a comer. Sin ella, los niños son la comida.']); listo('Las escenas se guardan en el menú, en «El teatro de Don Diccio». Si no quieres verlas, se apagan en Ajustes.'); };
+    } },
   { id: 'revancha', hoy: false, ic: '🔁', t: 'La revancha', txt: 'Al terminar con fallos, puedes ganarles ahí mismo.',
     demo(box, listo) {
       const ver = si => {
@@ -30225,6 +30240,292 @@ Views.vocab = function (main) {
   const r = $('#voc-rep', main); if (r) r.onclick = () => Vocab.repasar(tocan.length ? tocan : L);
   $$('[data-q]', main).forEach(b => b.onclick = () => { delete v.g[b.dataset.q]; Store.save(); App.refresh(); });
   const cp = $('#voc-cop', main); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(F.join(', ')); toast('Lista copiada', 'ok'); } catch (e) { const a = document.createElement('textarea'); a.value = F.join(', '); document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); toast(ok ? 'Lista copiada' : 'No se pudo copiar.', ok ? 'ok' : 'warn'); } };
+};
+
+/* ===== teatro.js — La función de Don Diccio: una escena corta al terminar cada lección =====
+   Cada escena es un chiste que enseña algo del tema. El personaje está articulado y se dibuja según el segundo t,
+   así se puede pausar, adelantar y repetir. 13 tipos de escena, adaptados a cada unidad en REPARTO. */
+'use strict';
+const Teatro=(()=>{
+const NS='http://www.w3.org/2000/svg',INK='#18234A',OR='#FFB020',R='#D9485F',RD='#B33449',P='#FFF8EC';
+const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const G=(p,h)=>{const g=E('g',{},p);if(h)g.innerHTML=h;return g;};
+const T=(g,x,y,r=0,sx=1,sy=sx)=>g.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
+const op=(g,o)=>g.setAttribute('opacity',Math.max(0,Math.min(1,o)).toFixed(3));
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),PI=Math.PI;
+const EZ={l:u=>u,io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,o:u=>1-Math.pow(1-u,3),i:u=>u*u*u,b:u=>1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2),bo:u=>{const n=7.56,d=2.75;if(u<1/d)return n*u*u;if(u<2/d)return n*(u-=1.5/d)*u+.75;if(u<2.5/d)return n*(u-=2.25/d)*u+.9375;return n*(u-=2.625/d)*u+.984;}};
+// fotogramas clave: k(t, t0,v0, t1,v1,'curva', t2,v2,'curva'…)
+const k=(t,...a)=>{let t0=a[0],v0=a[1];if(t<=t0)return v0;for(let i=2;i<a.length;i+=3){const t1=a[i],v1=a[i+1];if(t<t1)return v0+(v1-v0)*EZ[a[i+2]]((t-t0)/(t1-t0));t0=t1;v0=v1;}return v0;};
+const en=(t,a,b)=>t>=a&&t<b;
+const arco=(u,x0,y0,x1,y1,h)=>[x0+(x1-x0)*u,y0+(y1-y0)*u-4*h*u*(1-u)];
+
+/* ---------- Don Diccio articulado ---------- */
+const ESC=1.28,PISO=236;
+function Diccio(p){
+  const g=G(p),som=E('ellipse',{cx:0,cy:0,rx:36,ry:5,fill:'#000',opacity:.22},p);p.insertBefore(som,g);
+  const pi=G(g),pd=G(g),bl=G(g),br=G(g),cu=G(g),cara=G(cu);
+  const brazo=`<path d="M0,0 V20" stroke="${RD}" stroke-width="8.5" stroke-linecap="round"/>`;
+  [pi,pd].forEach(x=>x.innerHTML=`<rect x="-5.5" y="0" width="11" height="9" rx="4.5" fill="${OR}"/>`);bl.innerHTML=br.innerHTML=brazo;
+  cu.insertAdjacentHTML('afterbegin',`<rect x="-32" y="-36" width="64" height="74" rx="12" fill="${R}"/><rect x="-26" y="28" width="58" height="10" rx="4" fill="${P}"/><path d="M-20,31.5 H30 M-20,34.5 H30" stroke="#E3D6BD" stroke-width=".9"/><rect x="-32" y="-36" width="10" height="74" rx="5" fill="${RD}"/><path d="M18,-36 h7 v16 l-3.5,-4 l-3.5,4z" fill="${OR}"/>`);
+  const AC=typeof S!=='undefined'&&S.profile&&S.profile.accesorio||'';const ojo=x=>{const o=G(cara);o.innerHTML=`<circle r="7.6" fill="#fff"/><g class="pu"><circle r="4" fill="${INK}"/><circle cx="1.4" cy="-1.5" r="1.3" fill="#fff"/></g>`;const f=E('path',{fill:'none',stroke:INK,'stroke-width':3.2,'stroke-linecap':'round'},cara);E('circle',{cx:x,cy:-4,r:10,fill:'none',stroke:INK,'stroke-width':2.2},cara);return{o,f,x,pu:o.querySelector('.pu')};};
+  const O=[ojo(-11),ojo(11)];E('path',{d:'M-1,-5 q1,-2 2,0',fill:'none',stroke:INK,'stroke-width':2.2},cara);
+  const cj=[-1,1].map(()=>E('path',{d:'M-6,0 q6,-3.5 12,0',fill:'none',stroke:INK,'stroke-width':3.2,'stroke-linecap':'round'},cara));
+  const bo=E('path',{'stroke-linecap':'round','stroke-linejoin':'round','stroke-width':3,stroke:INK},cara),le=E('path',{fill:'#FF7A8A'},cara);
+  const B={s:['M-4,13 q5,6 12,0',0],f:['M-7,11 h14 q0,10 -7,10 q-7,0 -7,-10z',1,'M-3.5,17.5 q3.5,-2.5 7,0 q-3.5,2.5 -7,0z'],o:['M0,11.5 a3.6,4.4 0 1 1 -.01,0z',1],O:['M0,9 a6,7 0 1 1 -.01,0z',1],r:['M-5,15 h10',0],m:['M-7,16 q3,-3 6,0 q3,3 6,0 q2,-2 4,0',0],t:['M-6,18 q6,-6 12,0',0],d:['M-7,12 h14 v6 q-7,3 -14,0z',2]};
+  const M={};
+  const pose=q=>{const d=Object.assign({x:200,y:0,r:0,sx:1,sy:1,l:14,d:14,ex:0,ey:0,ojos:'a',boca:'s',cj:0,cr:0,pi:0,pd:0,cara:0,dx:1},q);
+    const S=ESC,sx=d.sx*S,sy=d.sy*S,by=PISO-52*sy+d.y;   // los pies quedan en y=52
+    g.setAttribute('transform',`translate(${d.x.toFixed(2)} ${by.toFixed(2)}) rotate(${d.r.toFixed(2)} 0 ${(52*sy).toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
+    som.setAttribute('cx',d.x);som.setAttribute('cy',PISO+2);const h=cl(1+d.y/160,.25,1);som.setAttribute('rx',42*h*d.sx);op(som,.24*h*(d.som??1));
+    T(pi,-10,42-d.pi);T(pd,10,42-d.pd);T(bl,-32,4,d.l);T(br,32,4,-d.d);T(cara,3+d.cara,0);
+    O.forEach((o,i)=>{const c=d.ojos,y=-4;op(o.o,c==='a'||c==='g'?1:0);T(o.o,o.x,y,0,c==='g'?1.12:1);T(o.pu,d.ex*3.2,d.ey*3.2,0,c==='g'?.7:1);o.f.setAttribute('d',c==='f'?`M${o.x-5},${y+2} q5,-7 10,0`:c==='c'?`M${o.x-5},${y} q5,5 10,0`:c==='x'?(i?`M${o.x+5},${y-4} l-9,4 l9,4`:`M${o.x-5},${y-4} l9,4 l-9,4`):'');});
+    cj.forEach((e,i)=>T(e,(i?11:-11),-19-d.cj,(i?1:-1)*d.cr));
+    const b=B[d.boca];bo.setAttribute('d',b[0]);bo.setAttribute('fill',b[1]===1?INK:b[1]===2?'#fff':'none');le.setAttribute('d',b[2]||'');M.d=d;M.by=by;M.sx=sx;M.sy=sy;};
+  // dónde está la mano, en coordenadas del escenario
+  const mano=l=>{const d=M.d,a=(l?d.l:-d.d)*PI/180,x=(l?-32:32)-Math.sin(a)*22,y=4+Math.cos(a)*22,X=x*M.sx,Y=y*M.sy,c=52*M.sy,r=d.r*PI/180;return[d.x+X*Math.cos(r)-(Y-c)*Math.sin(r),M.by+c+X*Math.sin(r)+(Y-c)*Math.cos(r)];};
+  if(AC&&typeof _dAcc==='function')G(cara,_dAcc(AC,'feliz')).setAttribute('transform','translate(-3 0)');
+  const cinta=()=>{G(cu,'<rect x="-33" y="-33" width="66" height="7" rx="2" fill="#fff"/><circle cx="3" cy="-29.5" r="3" fill="#D9485F"/><path d="M-33,-30 l-14,-5 M-33,-29 l-13,5" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>');};
+  return{g,pose,mano,som,cinta};
+}
+/* piezas */
+const ficha=(p,c,w=28,col=P)=>G(p,`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="6" fill="${col}"/><text y="9.5" text-anchor="middle" font-size="25" fill="${INK}">${c}</text>`);
+const txt=(p,s,z,f=P,anc='middle')=>{const g=G(p);const t=E('text',{'font-size':z,fill:f,'text-anchor':anc,'dominant-baseline':'central'},g);t.textContent=s;g.t=t;return g;};
+const globo=(p,s,w,h=30,cola=0)=>G(p,`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${P}"/><path d="M${cola-7},${h/2-3} h14 l-9,13z" fill="${P}"/><text text-anchor="middle" dominant-baseline="central" font-size="15" fill="${INK}">${s}</text>`);
+function Letra(p,c,col){const an=c.length>1?54:38;const g=G(p),a=G(g),b=G(g);[a,b].forEach(x=>x.innerHTML=`<path d="M0,0 V11 h5" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const c0=G(g,`<rect x="${-an/2}" y="-44" width="${an}" height="44" rx="9" fill="${col}"/><text y="-9" text-anchor="middle" font-size="${c.length>1?30:36}" fill="${P}">${c}</text>`),ca=G(g);
+  const caras={n:'<circle cx="-6" cy="0" r="4" fill="#fff"/><circle cx="6" cy="0" r="4" fill="#fff"/><circle cx="-5" cy="0" r="2" fill="#18234A"/><circle cx="7" cy="0" r="2" fill="#18234A"/>',e:'<circle cx="-6" cy="0" r="4" fill="#fff"/><circle cx="6" cy="0" r="4" fill="#fff"/><circle cx="-5" cy="1" r="2" fill="#18234A"/><circle cx="5" cy="1" r="2" fill="#18234A"/><path d="M-11,-7 l8,4 M11,-7 l-8,4" stroke="#18234A" stroke-width="2.6" stroke-linecap="round"/>',f:'<path d="M-10,1 q4,-6 8,0 M2,1 q4,-6 8,0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',t:'<circle cx="-6" cy="0" r="4" fill="#fff"/><circle cx="6" cy="0" r="4" fill="#fff"/><circle cx="-6" cy="2" r="2" fill="#18234A"/><circle cx="6" cy="2" r="2" fill="#18234A"/><path d="M-11,-4 l7,-4 M11,-4 l-7,-4" stroke="#18234A" stroke-width="2.4" stroke-linecap="round"/>'};let u='';
+  return{g,pose(x,y=0,r=0,paso=0,cara='n',s=1,pies=1){T(g,x,PISO-11+y,r,s);a.setAttribute('transform',`translate(-8 0) rotate(${(Math.sin(paso)*28).toFixed(1)})`);b.setAttribute('transform',`translate(8 0) rotate(${(-Math.sin(paso)*28).toFixed(1)})`);op(a,pies);op(b,pies);if(u!==cara){ca.innerHTML=caras[cara];u=cara;}T(ca,0,-52);}};}
+const conf=(p,n=26)=>{const c=['#FF5C7A',OR,'#2BD18B','#7C9BFF','#A879FF'],L=Array.from({length:n},(_,i)=>({e:E('rect',{width:6,height:8,rx:1.5,fill:c[i%5]},G(p)),vx:((i*73)%100-50)*2.3,vy:-90-(i*37)%95,r:(i*97)%360}));return(u,x,y)=>L.forEach(o=>{const g=o.e.parentNode;if(u<0||u>2.4)return op(g,0);op(g,2.4-u);T(g,x+o.vx*u,y+o.vy*u+95*u*u,o.r+u*260);});};
+
+
+/* ---------- Piezas comunes de las escenas ---------- */
+const ESP='stroke="#8C98C4"';
+const estrella=p=>G(p,`<path d="M0,-22 l6,13 l14,-5 l-6,13 l13,7 l-14,4 l2,14 l-12,-8 l-10,10 l-2,-14 l-15,0 l10,-10 l-10,-10 l15,0z" fill="${OR}"/>`);
+const ver=(g,o)=>op(g,o>.02?1:0);
+const pop=(g,x,y,t,a,b,r=0,s=1)=>{const w=k(t,a,0,a+.25,1,'b',b,1,'l',b+.15,0,'i')*s;T(g,x,y,r,w||.01);ver(g,w);};
+const tarj=(p,s,f=P,z=22)=>{const g=G(p),r=E('rect',{y:-19,height:38,rx:8,fill:f},g),t=E('text',{'font-size':z,fill:INK,'text-anchor':'middle',y:z*.36},g);t.textContent=s;const w=Math.max(34,t.getComputedTextLength()+22);r.setAttribute('x',-w/2);r.setAttribute('width',w);g.w=w;g.t=t;g.r=r;return g;};
+const ACENT={a:'á',e:'é',i:'í',o:'ó',u:'ú'};
+const salto=(t,a,b,h=10,v=1.4)=>t>a&&t<b?-Math.abs(Math.sin((t-a)*PI*v))*h:0;
+
+const TIPOS={
+pesca:{t:'La pesca de tildes',d:7.6,m(c,D,p){
+  const L=[...p.w],n=L.length,pt=Math.min(27,162/n),x0=352-14-(n-1)*pt,pal=L.map((l,i)=>({g:ficha(c,l,Math.min(28,pt+1)),x:x0+i*pt})),F=pal[p.i],tl=F.g.querySelector('text');
+  E('ellipse',{cx:232,cy:PISO+6,rx:58,ry:11,fill:'#3D6BFF'},c);const on=E('ellipse',{cx:232,cy:PISO+5,rx:10,ry:3,fill:'none',stroke:'#A9C0FF','stroke-width':2},c);
+  const cana=E('path',{stroke:'#C98A4B','stroke-width':4,'stroke-linecap':'round',fill:'none'},c),hilo=E('path',{stroke:P,'stroke-width':1.3,fill:'none'},c);
+  const til=G(c,`<path d="M-6,5 L7,-5" stroke="${R}" stroke-width="6.5" stroke-linecap="round"/>`),go=globo(c,'¡Picó!',66),cf=conf(c);
+  return t=>{
+    const tir=k(t,2.6,0,2.8,1,'o',2.95,0,'io',3.1,1,'o',3.3,.2,'io'),jala=k(t,3.3,0,3.65,1,'o',4.6,0,'io'),ya=t>=4.9;
+    D.pose({x:84,y:salto(t,5.1,7,20,1.7),r:jala*-12+tir*6,sy:1-jala*.06+Math.sin(t*2.4)*.012,sx:1+jala*.05,d:k(t,0,78,3.3,78,'l',3.65,140,'o',4.6,150,'io',5.1,160,'o'),l:k(t,0,12,1.9,12,'l',2.2,40,'io',2.6,12,'io',3.3,60,'o',5,150,'o'),ex:k(t,0,.9,1.1,.9,'l',1.3,-.7,'io',1.9,-.7,'l',2.1,.9,'io',3.8,1,'l'),ey:k(t,0,.7,2.6,.7,'l',3.8,-.7,'io'),ojos:t>5?'f':en(t,2.6,3.8)?'g':'a',boca:t>5?'f':en(t,2.6,3.4)?'O':'s',cj:tir*4,pd:en(t,.6,2)?Math.max(0,Math.sin(t*9))*4:0});
+    const [hx,hy]=D.mano(0),an=k(t,0,-38,2.6,-38,'l',2.8,-26,'o',3.3,-34,'l',3.65,-88,'b',4.8,-70,'io')*PI/180,tx=hx+Math.cos(an)*74,ty=hy+Math.sin(an)*74,dob=tir*10+jala*8;
+    cana.setAttribute('d',`M${hx-8},${hy+5} Q${(hx+tx)/2},${(hy+ty)/2-dob} ${tx},${ty+dob*.4}`);
+    const u=cl((t-3.3)/1.6),[ax,ay]=arco(EZ.io(u),232,PISO+2,F.x+1,87,58);T(til,ax,ay,u*720,1+Math.sin(u*PI)*.9-u*.18);op(til,t<3.3||ya?0:1);tl.textContent=ya?ACENT[p.w[p.i]]:p.w[p.i];F.g.firstChild.setAttribute('fill',ya?OR:P);
+    const bx=t<3.3?232:k(t,3.3,ax,3.8,tx-6,'io'),by=t<3.3?PISO+3+tir*4:k(t,3.3,PISO,3.8,ty+44,'io');hilo.setAttribute('d',`M${tx},${ty+dob*.4} Q${(tx+bx)/2},${Math.max(ty,by)-10+Math.sin(t*3)*3} ${bx},${by}`);
+    on.setAttribute('rx',10+((t*14)%30)+tir*8);op(on,1-((t*14)%30)/30);
+    pal.forEach((q,i)=>{const b=ya?Math.sin(cl((t-4.9-Math.abs(i-p.i)*.06)*2.2)*PI)*9:0;T(q.g,q.x,100-b+Math.sin(t*1.6+i*.5)*1.6);});pop(go,112,86,t,2.6,3.2);cf(t-5,F.x,105);};}},
+duelo:{t:'Duelo de letras',d:8.2,m(c,D,p){
+  const A=[...p.w],n=A.length,hi=A.indexOf('_'),doble=p.g.length>1,pt=Math.min(38,272/(n+(doble?.5:0))),an=i=>i===hi&&doble?pt*1.5:pt;let x=200-(A.reduce((s,_,i)=>s+an(i),0))/2;
+  const pal=A.map((l,i)=>{const w=an(i)-3,cx=x+an(i)/2;x+=an(i);return{x:cx,g:i===hi?G(c,`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="6" fill="none" stroke="${OR}" stroke-width="2.4" stroke-dasharray="5 4"/>`):ficha(c,l,w)};}),H=pal[hi];
+  const V=Letra(c,p.m,'#2BA88B'),B=Letra(c,p.g,'#3D7BFF'),w=an(hi)-3,bm=G(c,`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="6" fill="#3D7BFF"/><text y="9.5" text-anchor="middle" font-size="25" fill="${P}">${p.g}</text><circle cx="-5" cy="-23" r="4" fill="#fff"/><circle cx="6" cy="-23" r="4" fill="#fff"/><circle cx="-4" cy="-22" r="2" fill="${INK}"/><circle cx="7" cy="-22" r="2" fill="${INK}"/>`),est=estrella(c),pi=globo(c,'¡PRIII!',74,30,-10),ad=globo(c,p.a||'Otra vez será…',Math.max(96,(p.a||'Otra vez será…').length*8+22),30,30),cf=conf(c,18);
+  return t=>{
+    const paso=t*17,f=t>1.7&&t<3.2?Math.sin(t*19)*7:0,su=cl((t-4.3)/.75),de=t>5.05,bx=t<1.6?k(t,0,-40,1.55,178,'i'):t<3.3?176+f:k(t,3.3,176,3.8,152,'io'),vx=t<1.6?k(t,0,440,1.55,224,'i'):t<3.3?226+f:k(t,3.3,226,3.8,252,'io',5.8,252,'l',7.7,440,'l'),[ax,ay]=arco(EZ.io(su),152,0,H.x,-128,34);
+    B.pose(t<4.3?bx:ax,t<4.3?(t<1.6?-Math.abs(Math.sin(t*9))*5:0):ay,t<1.6?12:t<3.2?f*.9+8:su*360,t<1.6?paso:0,t<3.2?'e':t<4?'n':'f',1.05);op(B.g,de?0:1);op(bm,de?1:0);T(bm,H.x,72-(de?Math.sin(cl((t-5.05)*2.4)*PI)*8:0),0,k(t,5.05,1.35,5.35,1,'b'));
+    V.pose(vx,t>5.8&&t<7.7?-Math.abs(Math.sin(t*9))*4:t<1.6?-Math.abs(Math.sin(t*9+1))*5:0,t<1.6?-12:t<3.2?f*.9-8:0,t<1.6||t>5.8?paso:0,t<3.2?'e':t<4.9?'n':t<5.7?'t':'f',1.05);
+    const s=k(t,1.5,0,1.62,1.5,'o',1.95,0,'i');T(est,201,188,t*90,s||.01);ver(est,s);
+    pal.forEach((q,i)=>{const b=de?Math.sin(cl((t-5.05-Math.abs(i-hi)*.07)*2.4)*PI)*8:en(t,1.5,1.75)?-3:0;T(q.g,q.x,72-b);if(i===hi)op(q.g,de?0:.6+.4*Math.sin(t*5));});
+    pop(pi,98,112,t,3.1,3.9,Math.sin(t*50)*3);pop(ad,Math.min(366-(p.a||'Otra vez será…').length*4,vx-20),136,t,5.6,7);cf(t-5.1,H.x,80);
+    D.pose({x:88,sy:1+k(t,2.8,0,3.08,.06,'io',3.22,-.05,'o',3.6,0,'io'),d:k(t,0,20,1.5,60,'o',2.8,20,'io',3.8,20,'l',4.1,138,'b',5.1,138,'l',5.4,20,'io'),l:k(t,0,20,2.8,20,'l',3.05,120,'io',3.8,120,'l',4.1,20,'io',5.1,150,'o',5.9,150,'l',6.3,20,'io',6.6,150,'io',7.6,150,'l',7.9,20,'io'),ex:1,ey:k(t,0,.2,4,.2,'l',4.4,-1,'io',5.6,.2,'io'),ojos:de&&t<6?'f':en(t,1.5,2.6)?'g':en(t,3.05,3.7)?'x':'a',boca:de?'f':en(t,1.5,2.6)?'O':en(t,3,3.8)?'o':en(t,2.6,3)?'r':'s',cj:en(t,1.5,2.6)?5:0,cr:en(t,2.6,4)?14:0});};}},
+hache:{t:'La gran voz de la H',d:9,m(c,D,p){
+  const H=Letra(c,'H','#7C5CE0');G(c,`<path d="M226,${PISO} h28 M240,${PISO} v-78" stroke="#8C98C4" stroke-width="4" stroke-linecap="round"/><rect x="233" y="${PISO-98}" width="14" height="24" rx="7" fill="#DDE4F7"/><path d="M233,${PISO-90} h14 M233,${PISO-84} h14" stroke="#8C98C4" stroke-width="1.6"/>`);
+  const b=G(c),on=[0,1,2].map(i=>E('circle',{r:4,fill:INK},b));b.insertAdjacentHTML('afterbegin',`<rect x="-34" y="-17" width="68" height="34" rx="17" fill="${P}"/><path d="M14,13 h14 l-3,14z" fill="${P}"/>`);
+  const br=globo(c,'¡Bravo!',78,30,-16),hola=[...(p.w||'Hola')].map((l,i)=>ficha(c,l,28,i?P:OR)),fl=['#FF5C7A',OR,'#7C9BFF'].map(x=>G(c,`<path d="M0,0 v14" stroke="#2BA88B" stroke-width="2.6"/><g fill="${x}"><circle cx="-5" r="5"/><circle cx="5" r="5"/><circle cy="-5" r="5"/><circle cy="5" r="5"/></g><circle r="3.4" fill="#fff"/>`));
+  return t=>{
+    const hx=k(t,0,430,1.7,276,'l'),canta=en(t,2.2,5),res=canta?Math.sin((t-2.2)*7)*.05:0,aplauso=t>5.5;
+    H.pose(hx,t<1.7?-Math.abs(Math.sin(t*10))*4:aplauso?-Math.abs(Math.sin((t-5.5)*6))*5:0,canta?-7+Math.sin(t*7)*3:k(t,6,0,6.4,16,'io',7,0,'io')*-1,t<1.7?t*16:0,aplauso?'f':canta?'t':'n',1.18+res);
+    const pw=k(t,2.3,0,2.55,1,'b',4.9,1,'l',5.05,0,'i');T(b,206,92,0,pw);op(b,pw>.02?1:0);on.forEach((o,i)=>{o.setAttribute('cx',-16+i*16);o.setAttribute('cy',Math.sin(t*5-i*.8)*3);});
+    const inc=k(t,2.7,0,3.2,1,'io',4.8,1,'l',5.1,0,'io'),pal=aplauso&&t<7.6?Math.sin(t*26)*14:0;
+    D.pose({x:96+inc*16,r:inc*13,y:aplauso&&t<7.6?-Math.abs(Math.sin((t-5.5)*9))*6:0,d:aplauso?108+pal:k(t,0,14,2.7,14,'l',3.2,146,'io',4.8,146,'l',5.3,100,'io'),l:aplauso?108+pal:14,ex:k(t,0,1,4.9,1,'l'),ey:k(t,0,0,2.8,-.3,'io'),ojos:aplauso?'f':en(t,5,5.5)?'g':en(t,3.7,3.85)||en(t,4.3,4.45)?'c':'a',boca:aplauso?'f':en(t,5,5.5)?'o':inc>.5?'r':'s',cj:inc*4+(en(t,5,5.5)?6:0),cr:inc*-6});
+    const w=k(t,5.5,0,5.75,1,'b',6.7,1,'l',6.85,0,'i');T(br,118,84,0,w);op(br,w>.02?1:0);
+    fl.forEach((f,i)=>{const u=cl((t-5.8-i*.28)/.8),[x,y]=arco(EZ.l(u),130,150,258+i*17,PISO-10,70);T(f,x,y,u*400+i*25,1);op(f,t<5.8+i*.28?0:1);});
+    hola.forEach((h,i)=>{const s=k(t,6.9+i*.12,0,7.2+i*.12,1,'b');T(h,Math.min(258,362-hola.length*15.5)+(i-(hola.length-1)/2)*31,60,0,s*1.05);op(h,s>.02?1:0);});};}},
+coma:{t:'La coma salvavidas',d:8.4,m(c,D){
+  const l=G(c,`<rect x="62" y="34" width="276" height="44" rx="12" fill="${P}"/>`),a=txt(c,'Vamos a comer',23,INK,'start'),b=txt(c,'niños',23,INK,'start'),pz=G(c);
+  const nin=(col,pelo)=>{const g=G(c);g.innerHTML=`<rect x="-10" y="-22" width="20" height="22" rx="7" fill="${col}"/><circle cy="-34" r="14" fill="#F2BE94"/><path d="${pelo}" fill="#3A2418"/><g class="c"></g>`;const f=g.querySelector('.c');let u='';return{g,cara(x){if(u!==x){u=x;f.innerHTML=x==='s'?'<circle cx="-5" cy="-34" r="3.4" fill="#fff"/><circle cx="5" cy="-34" r="3.4" fill="#fff"/><circle cx="-5" cy="-34" r="1.5" fill="#18234A"/><circle cx="5" cy="-34" r="1.5" fill="#18234A"/><ellipse cy="-26" rx="3" ry="3.6" fill="#18234A"/>':'<path d="M-8,-33 q3,-4 6,0 M2,-33 q3,-4 6,0" stroke="#18234A" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-5,-29 h10 q0,6 -5,6 q-5,0 -5,-6z" fill="#18234A"/>';}}};};
+  const n=[nin('#2BA88B','M-14,-36 a14,14 0 0 1 28,0 q-6,-6 -12,-5 q-8,2 -16,5z'),nin('#A879FF','M-14,-34 a14,14 0 0 1 28,0 l1,12 l-5,-1 l-1,-12 q-9,-6 -18,0 l-1,12 l-5,1z')];
+  pz.innerHTML=`<ellipse rx="34" ry="8" fill="#DDE4F7"/><path d="M-26,-2 a26,9 0 0 1 52,0 a26,7 0 0 1 -52,0z" fill="#E8A13D"/><path d="M-21,-3 a21,6 0 0 1 42,0 a21,5 0 0 1 -42,0z" fill="#FFD35C"/><circle cx="-9" cy="-4" r="3" fill="#D9485F"/><circle cx="4" cy="-5.5" r="3" fill="#D9485F"/><circle cx="12" cy="-2" r="3" fill="#D9485F"/>`;
+  const te=G(c,`<path d="M-4,0 v-14 M0,0 v-14 M4,0 v-14 M-4,0 q4,5 8,0 M0,2 v20" stroke="#DDE4F7" stroke-width="2.4" fill="none" stroke-linecap="round"/>`),co=G(c,`<path d="M4,-6 a6.5,6.5 0 1 0 -2,8 q-1,6 -6,9 q11,-3 10,-14z" fill="${OR}"/>`),g1=globo(c,'¿Qué?',66);
+  const la=a.t.getComputedTextLength(),xn=84+la+7;
+  return t=>{
+    const ab=k(t,4.55,0,4.85,1,'b'),ok=t>4.7;T(a,84,57);T(b,xn+ab*9,57);T(l,0,ok?Math.sin(cl((t-4.6)*3)*PI)*5:0);
+    const u=cl((t-3.5)/1.15),[cx,cy]=arco(EZ.io(u),118,140,84+la+6,67,26);
+    const pr=k(t,2.7,0,3.2,1,'io',3.5,1,'l',3.68,-.5,'o',4.2,0,'io');
+    D.pose({x:90,r:pr*-9,y:ok&&t<7.6?-Math.abs(Math.sin((t-4.7)*PI*1.3))*9:0,d:k(t,0,20,1.2,20,'l',1.5,70,'io',2.3,70,'l',2.7,20,'io',3.2,-50,'io',3.55,118,'o',4.4,60,'io',5,150,'o',7,150,'l',7.5,20,'io'),l:k(t,0,20,1.5,55,'io',2.5,55,'l',3,10,'io',4.8,150,'o',7,150,'l',7.5,20,'io'),ex:k(t,0,.6,2.2,1,'io'),ey:k(t,0,-.8,1.2,-.8,'l',1.6,.2,'io',3.6,-.6,'io',5,.1,'io'),ojos:ok?'f':en(t,1.3,2.5)?'g':'a',boca:ok?'f':en(t,1.3,2.5)?'O':en(t,2.5,3.6)?'r':'s',cj:en(t,1.3,2.5)?5:0,cr:en(t,2.5,3.7)?16:0});
+    const [hx,hy]=D.mano(0);if(t<3.5)T(co,hx,hy,pr*-30,k(t,2.5,0,2.8,1.25,'b'));else T(co,cx,cy,u*1080,1.25-(u*.25));op(co,t<2.5?0:1);
+    n.forEach((o,i)=>{const sa=ok?-Math.abs(Math.sin((t-4.7+i*.18)*PI*1.6))*(t<7.2?16:0):0,tb=ok?0:Math.sin(t*46+i*2)*1.4*k(t,.6,0,1,1,'io');T(o.g,(i?316:276)+tb,PISO+sa,0,1.12);o.cara(ok?'f':'s');});
+    T(te,k(t,0,232,.5,232,'l',2,246,'io',4.5,246,'l',4.9,196,'io'),k(t,0,150,4.5,172,'io',4.9,300,'i'),k(t,0,0,2,-28,'io'),1.5);
+    const w=k(t,1.2,0,1.45,1,'b',2.4,1,'l',2.55,0,'i');T(g1,300,128,0,w);op(g1,w>.02?1:0);
+    T(pz,k(t,5,420,5.7,200,'b'),PISO-4+Math.sin(t*3),0,1.15);};}},
+estornudo:{t:'El estornudo',d:7.6,m(c,D){
+  const L=[...'ñáühzéxgb¿s¡íqjv'].map((l,i)=>{const a=-168+((i*67)%156),d=92+(i*41)%78;return{g:txt(c,l,20+(i*7)%13,[OR,P,'#7C9BFF','#FF8FA3','#2BD18B'][i%5]),x:Math.cos(a*PI/180)*d*1.18,y:Math.sin(a*PI/180)*d*.9,r:(i*131)%360-180,i};});
+  const a=txt(c,'a… a…',26,P),ac=G(c,`<path d="M-66,0 l14,-10 l-8,-15 l19,2 l6,-16 l16,11 l14,-15 l10,15 l19,-9 l1,18 l21,0 l-10,15 l14,11 l-19,6 l3,16 l-19,-5 l-9,14 l-15,-11 l-16,13 l-8,-15 l-20,6 l2,-16 l-19,-4z" fill="${OR}"/><text text-anchor="middle" y="9" font-size="23" fill="${INK}">¡ACHÍS!</text>`),sa=globo(c,'¿Salud?',80,30,-14);
+  return t=>{
+    const inh=k(t,.5,0,1,.45,'io',1.25,.3,'io',1.8,.8,'io',2,.65,'io',2.5,1,'io',2.72,1,'l',2.8,-1,'o',3.2,0,'b'),fla=k(t,2.8,0,3.1,1,'o',4.9,1,'l',5.5,0,'io'),asp=en(t,4.5,5.7)?1:0;
+    D.pose({x:200,y:0,r:inh>0?-inh*9:-inh*12,sy:1+inh*.13-(fla*.1)+(asp?Math.sin(t*30)*.012:0),sx:1+(inh>0?inh*.05:-inh*.16)-fla*.16,l:k(t,0,14,1,40,'io',2.5,95,'io',2.8,20,'o',3.4,8,'io',4.5,60,'io',5.6,60,'l',6,14,'io'),d:k(t,0,14,1,40,'io',2.5,95,'io',2.8,20,'o',3.4,8,'io',4.5,60,'io',5.6,60,'l',6,14,'io'),ojos:en(t,1.5,2.75)?'c':en(t,2.75,3.2)?'x':t>5.8?'f':en(t,3.2,4.5)?'g':'a',ex:k(t,3.2,0,3.5,-1,'io',3.9,-1,'l',4.2,1,'io',4.5,0,'io'),ey:k(t,0,0,1,-.8,'io',3.3,0,'l'),boca:en(t,.6,2.75)?(inh>.6?'O':'o'):en(t,2.75,3.1)?'O':en(t,3.1,4.5)?'m':asp?'O':t>5.8?'f':'s',cj:inh>0?inh*6:3*fla,cr:-fla*12});
+    L.forEach(o=>{const u=k(t,2.78,0,3.5,1,'o'),v=k(t,4.55+o.i*.035,0,5.2+o.i*.035,1,'i'),q=u*(1-v),b=Math.sin(t*2.2+o.i)*4*u*(1-v);T(o.g,200+o.x*q,166+o.y*q+b+(u===1?k(t,3.5,0,4.5,10,'l')*(1-v):0),o.r*q,t<2.78?0:.35+.75*q);op(o.g,t<2.78||v>=1?0:1);});
+    const w=en(t,.7,2.7)?k(t,.7,0,.9,1,'b',2.5,1.25,'l',2.7,1.3,'l'):0;a.t.textContent=t<1.5?'a…':t<2.1?'a… aa…':'a… aa… AAA…';T(a,200,62,0,w||.01);op(a,w>.02?1:0);
+    const z=k(t,2.78,0,2.95,1.25,'o',3.05,1.1,'io',3.7,1.1,'l',3.9,0,'i');T(ac,200,60,Math.sin(t*44)*2.5*(t<3.3?1:0),z);op(ac,z>.02?1:0);
+    const s=k(t,5.9,0,6.15,1,'b');T(sa,272,106,0,s);op(sa,s>.02?1:0);};}},
+despegue:{t:'Despegue',d:9.4,atras:true,m(c,D){
+  const es=Array.from({length:16},(_,i)=>E('circle',{cx:30+(i*83)%345,cy:18+(i*47)%120,r:1+(i%3)*.5,fill:P},c));
+  const coh=inv=>{const g=G(c),f=G(g,`<path class="a" fill="${OR}"/><path class="b" fill="#FF5C4D"/>`),q=G(g,`<path d="M-9,-46 a9,9 0 0 1 18,0 L5,2 a5,5 0 0 1 -10,0z" fill="#DDE4F7" stroke="${INK}" stroke-width="2"/><circle cy="20" r="8.5" fill="${R}" stroke="${INK}" stroke-width="2"/>`);if(inv)q.setAttribute('transform','translate(0 -18) rotate(180) translate(0 0)');c.insertBefore(g,null);return{g,f,i:inv};};
+  const A=coh(true),Z=coh(false),hu=Array.from({length:10},()=>E('circle',{fill:'#B9C3E6'},c)),cu=txt(c,'3',60,OR),g1=globo(c,'Falta alguien…',122),v=txt(c,'¡Vamos!',40,P);
+  const fue=(o,p,t)=>{const h=p*(26+Math.sin(t*60)*7),y=o.i?28:27;o.f.querySelector('.b').setAttribute('d',`M-8,${y} Q0,${y+h*2} 8,${y}z`);o.f.querySelector('.a').setAttribute('d',`M-4,${y} Q0,${y+h*1.2} 4,${y}z`);op(o.f,p>.02?1:0);};
+  return t=>{
+    const f1=k(t,1.2,0,1.4,1,'o',2.1,1,'l',2.25,0,'i'),y1=k(t,1.3,0,1.95,-62,'o',2.45,0,'i',2.62,-9,'o',2.8,0,'i'),r1=k(t,1.3,0,2,-26,'io',2.45,-52,'i',3,-52,'l',3.5,0,'b');
+    const f2=k(t,6.3,0,6.5,.5,'o',6.9,1.25,'o'),y2=k(t,6.7,0,8.3,-330,'i'),tem=en(t,5.3,6.9)?Math.sin(t*70)*(t>6.3?1.8:.5):0;
+    const y=t<4?y1:y2,r=t<4?r1:0,x=200+tem;
+    D.pose({x,y,r,sy:1+k(t,2.4,0,2.47,-.14,'o',2.8,0,'io')+k(t,6.5,0,6.75,-.08,'io',7,.05,'o'),l:k(t,0,20,.8,30,'io',1.3,120,'o',2.5,70,'o',3.5,20,'io',4,20,'l',4.3,95,'io',5,95,'l',5.3,40,'io',6.7,40,'l',7,150,'o'),d:k(t,0,30,1.3,40,'io',2,130,'o',2.5,70,'o',3.5,20,'io',6.7,40,'io',7,150,'o'),ojos:en(t,2.4,3.1)?'x':en(t,1.3,2.4)?'g':t>6.7?'f':en(t,6.1,6.7)?'c':'a',ex:k(t,0,1,1,1,'l',3.4,-1,'io',4.6,-1,'l',5,0,'io'),ey:k(t,0,0,3.6,.1,'l'),boca:en(t,1.3,2.4)?'O':en(t,2.4,3.4)?'d':en(t,3.4,4.5)?'r':t>6.7?'f':en(t,5.3,6.7)?'d':'f',cj:en(t,1.3,2.4)?6:0,cr:en(t,3.4,4.4)?10:0,som:t>7.2?0:1});
+    const rad=r*PI/180,pos=dx=>[x+dx*Math.cos(rad)-(-46)*Math.sin(rad)*1,PISO+y+dx*Math.sin(rad)+(-46)*Math.cos(rad)];
+    const pz=pos(54);T(Z.g,pz[0],pz[1],r,1.15);const ll=k(t,4,-250,4.9,0,'o'),pa=pos(-54);T(A.g,pa[0]+ll,pa[1]+(t<4.9?-Math.abs(Math.sin(t*9))*10:0),0,1.15);op(A.g,t<4?0:1);fue(Z,t<4?f1:f2,t);fue(A,t<4?0:f2,t+.3);
+    hu.forEach((h,i)=>{const u=cl((t-6.4-i*.05)/1.9),lado=i%2?1:-1;h.setAttribute('cx',200+lado*(40+u*(40+i*13)));h.setAttribute('cy',PISO+2-Math.sin(u*PI)*6);h.setAttribute('r',5+u*16);op(h,t<6.4?0:(1-u)*.6);});
+    const n=t<5.3?0:3-Math.floor((t-5.3)/.45),u=((t-5.3)%.45)/.45;if(n>0&&t>=5.3){cu.t.textContent=n;T(cu,200,60,0,k(u,0,1.6,.4,1,'o',1,.9,'l'));op(cu,1-u*.5);}else op(cu,0);
+    const w=k(t,3.4,0,3.65,1,'b',4.4,1,'l',4.55,0,'i');T(g1,200,86,0,w);op(g1,w>.02?1:0);
+    const vv=k(t,7.7,0,8,1.05,'b',8.2,1,'io');T(v,200,120,0,vv);op(v,vv>.02?1:0);
+    es.forEach((e,i)=>{op(e,.35+.35*Math.sin(t*2+i*1.7));e.setAttribute('transform',`translate(0 ${k(t,6.9,0,8.6,70,'io')})`);});};}},
+mago:{t:'Abracadabra',d:7.4,m(c,D,p){
+  const A=tarj(c,p.de,'#FFD3DA'),B=tarj(c,p.a,OR,24);G(c,`<rect x="222" y="196" width="100" height="8" rx="3" fill="#8A5A36"/><path d="M234,204 V${PISO+2} M310,204 V${PISO+2}" stroke="#6E4527" stroke-width="6"/>`);
+  const som=G(c,`<path d="M-27,0 L-23,-38 H23 L27,0z" fill="#4A5AA6"/><path d="M-26,-8 L-25,-15 H25 L26,-8z" fill="${R}"/><ellipse cy="-38" rx="33" ry="7" fill="#5B6CBE"/><ellipse cy="-38" rx="22" ry="3.8" fill="#070B1C"/>`),va=G(c,`<path d="M0,0 L40,0" stroke="#C98A4B" stroke-width="5" stroke-linecap="round"/><path d="M33,0 L40,0" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`);
+  const ch=Array.from({length:12},(_,i)=>txt(c,['✦','✧'][i%2],13+i%4*3,[OR,'#A879FF','#7C9BFF','#FF8FA3'][i%4])),hu=Array.from({length:8},()=>E('circle',{fill:'#C9CFEE'},c)),cf=conf(c);c.insertBefore(A,som);c.insertBefore(B,som);
+  return t=>{
+    const u=cl((t-.9)/1),[ax,ay]=arco(EZ.io(u),150,104,272,150,40);T(A,ax,u<1?ay:k(t,1.9,150,2.2,185,'i'),u*8,(1-u*.35)*Math.min(1,160/A.w));op(A,t<2.15?1:0);
+    const g=[2.7,3.15,3.6].reduce((s,x)=>s+(en(t,x,x+.3)?Math.sin((t-x)/.3*PI):0),0),pu=t>3.75,s=k(t,3.8,0,4.3,1,'b'),w=s*Math.min(1,150/B.w);T(B,272,k(t,3.8,160,4.5,92,'o')+Math.sin(t*2)*2,0,w||.01);ver(B,w);
+    T(som,272,196,g*3*Math.sin(t*40),1+g*.05,1-g*.08+(pu?k(t,3.75,-.15,4.1,0,'b'):0));
+    D.pose({x:112,y:salto(t,4.4,6.4,12),r:g*7,d:k(t,0,120,.9,120,'l',1.5,80,'io',2.5,112,'io')-g*22+k(t,4.2,0,4.5,38,'o'),l:k(t,0,14,2.4,14,'l',2.7,70,'io',4.2,70,'l',4.5,150,'o'),ex:k(t,0,.5,1.5,1,'io'),ey:k(t,0,-.8,1.6,.3,'io',3.8,.2,'l',4.3,-.8,'io'),ojos:t>4.4?'f':en(t,3.75,4.4)?'g':en(t,2.3,2.65)?'c':'a',boca:t>4.4?'f':en(t,3.75,4.4)?'O':en(t,2.6,3.75)?'o':'s',cj:en(t,2.5,4.4)?4:0,cr:en(t,2.5,3.7)?8:0});
+    const [hx,hy]=D.mano(0);T(va,hx,hy,k(t,2.2,-60,2.6,-22,'io')+g*26);op(va,t<2.2?0:1);
+    ch.forEach((q,i)=>{const v=(t*.9+i/12)%1,a=i*2.4;T(q,272+Math.cos(a)*(14+v*44),160-v*62+Math.sin(a)*12,v*180);op(q,en(t,2.6,6)?Math.sin(v*PI)*(t>3.75?1:.7):0);});
+    hu.forEach((q,i)=>{const v=cl((t-3.75)/.9),a=i/8*PI*2;q.setAttribute('cx',272+Math.cos(a)*v*46);q.setAttribute('cy',154+Math.sin(a)*v*20-v*14);q.setAttribute('r',6+v*11);op(q,t<3.75?0:(1-v)*.8);});cf(t-4.1,272,110);};}},
+karate:{t:'Golpe maestro',d:7.8,m(c,D,p){
+  const z=Math.min(28,190/(p.p.join('').length*.62)),pz=p.p.map((s,i)=>{const g=G(c),r=E('rect',{y:-19,height:38,fill:'#E8B877'},g),t=E('text',{'font-size':z,fill:INK,'text-anchor':'middle',y:z*.35},g);t.textContent=s;g.w=t.getComputedTextLength()+1;const iz=i?0:9,dr=i<p.p.length-1?0:9;r.setAttribute('x',-g.w/2-iz);r.setAttribute('width',g.w+iz+dr+.6);return g;}),tot=pz.reduce((s,g)=>s+g.w,0),n=pz.length,x0=254-tot/2;let a=0;pz.forEach(g=>{g.c=x0+a+g.w/2;a+=g.w;});
+  const bl=G(c,`<path d="M${x0+6},196 h-12 v${PISO-194} h12z M${x0+tot-6},196 h12 v${PISO-194} h-12z" fill="#5C6796"/>`);c.insertBefore(bl,pz[0]);
+  const est=estrella(c),hai=globo(c,'¡Hai!',58,28,-12),cf=conf(c,16);D.cinta();const cor=Array.from({length:n-1},(_,i)=>1.9+i*1),fin=1.9+(n-1)*1+.3;
+  return t=>{
+    let g=0,ac=-1;cor.forEach((x,i)=>{if(t>x-.45&&t<x+.35){g=k(t,x-.45,0,x-.12,-1,'io',x,1,'i',x+.35,0,'io');ac=i;}});const ho=cor.filter(x=>t>=x).length,xt=pz[Math.max(0,ac)].c+pz[Math.max(0,ac)].w/2,cerca=ac>=0?Math.min(0,0)+cl((xt-165)/90)*34:0;
+    const base=k(t,.6,0,1.3,1,'io',fin+.4,1,'l',fin+1,0,'io');
+    D.pose({x:96+base*14+cerca*base*.6,y:g<0?g*26:salto(t,fin+.9,7.4,10),r:g>0?g*15:g*9,d:k(t,0,14,.7,14,'l',1.2,95,'io',fin,95,'l',fin+.9,150,'io')+(g<0?-g*70:-g*28),l:k(t,0,14,.7,14,'l',1.2,62,'io',fin,62,'l',fin+.9,150,'io'),pd:g<0?-g*9:0,ex:1,ey:k(t,0,.3,fin,.5,'l'),ojos:t>fin+.8?'f':en(t,.7,1.3)?'c':'a',boca:t>fin+.8?'f':g>0?'O':'r',cr:t>fin?0:12});
+    pz.forEach((q,i)=>{const sep=(i-(n-1)/2)*13*cl(ho/(n-1)),cae=ho>0?Math.sin(cl((t-cor[ho-1])*3)*PI)*5:0;let d=0;for(let j=0;j<n-1;j++){const s=k(t,cor[j],0,cor[j]+.18,1,'b');d+=s*(i<=j?-6.5:6.5);}T(q,q.c+d,178+cae,0);q.firstChild.setAttribute('fill',t>fin?OR:'#E8B877');});
+    const s=ac>=0?k(t,cor[ac]-.02,0,cor[ac]+.08,1.15,'o',cor[ac]+.3,0,'i'):0;T(est,xt,158,t*80,s||.01);ver(est,s);pop(hai,126,92,t,(cor[0]||2)-.15,(cor[0]||2)+.55);cf(t-fin-.7,254,150);};}},
+empujon:{t:'El empujón',d:7,m(c,D,p){
+  const A=tarj(c,p.a,'#7C9BFF',24),B=tarj(c,p.b,P,24),J=tarj(c,(p.f||p.a)+p.b,OR,24),e=Math.min(1,190/(A.w+B.w)),bi=372-B.w*e/2-8,to=bi-(A.w+B.w)*e/2+4,est=estrella(c),cf=conf(c),uf=globo(c,'¡Uf!',50,28,-8);
+  return t=>{
+    const e1=k(t,1,0,1.6,.3,'o',2,.3,'l',2.6,.62,'o',2.9,.62,'l',3.5,1,'i'),ax=k(0,0,0)+(112+A.w*e/2)+(to-(112+A.w*e/2))*e1,ya=t>3.5,im=ya?Math.sin(cl((t-3.5)*2.6)*PI):0,em=en(t,1,1.6)||en(t,2,2.6)||en(t,2.9,3.5);
+    T(A,ax+im*2,PISO-19*e-im*12,im*-2,e);T(B,bi+im*2,PISO-19*e-im*12,im*-2,e);[A,B].forEach(q=>op(q,ya?0:1));T(J,(to-A.w*e/2+bi+B.w*e/2)/2,PISO-19*e-im*12,im*-2,e*(1+im*.12));op(J,ya?1:0);
+    const s=k(t,3.48,0,3.62,1.5,'o',3.95,0,'i');T(est,to+A.w*e/2,PISO-34,t*90,s||.01);ver(est,s);
+    const dx=ax-A.w*e/2-50;D.pose({x:t<4?Math.max(58,dx):k(t,4,dx,4.5,dx-14,'io'),y:salto(t,4.5,6.4,16),r:ya?k(t,3.5,12,3.9,0,'b'):em?15+Math.sin(t*30)*1:8,sx:em?1.03:1,d:k(t,0,60,.9,86,'io',3.6,86,'l',4.3,150,'o'),l:k(t,0,14,.9,-60,'io',3.6,-60,'l',4.3,150,'o'),pi:em?Math.max(0,Math.sin(t*16))*6:0,pd:em?Math.max(0,-Math.sin(t*16))*6:0,ex:1,ey:.3,ojos:ya?'f':em?'x':'a',boca:ya?'f':em?'d':'o',cr:em?10:0});pop(uf,Math.max(66,dx)+10,92,t,1.65,2.15);cf(t-3.7,(to+bi)/2,170);};}},
+bomba:{t:'A inflar mayúsculas',d:7.4,m(c,D,p){
+  const R0=[...p.r],n=R0.length+1,pt=Math.min(30,(200-38)/Math.max(1,n-1)),x0=346-14-(n-1)*pt,res=R0.map((l,i)=>({g:ficha(c,l,Math.min(28,pt-1)),x:x0+(i+1)*pt+4})),I=ficha(c,p.d,30,'#7C9BFF'),ti=I.querySelector('text');
+  const ma=E('path',{fill:'none',stroke:'#2BA88B','stroke-width':5,'stroke-linecap':'round'},c),bo=G(c,`<rect x="-7" y="-40" width="14" height="40" rx="4" fill="#DDE4F7"/><rect x="-16" y="-4" width="32" height="6" rx="3" fill="#8C98C4"/>`),as=G(c,`<path d="M0,0 V34 M-15,0 H15" stroke="${R}" stroke-width="5" stroke-linecap="round"/>`),cf=conf(c),pl=globo(c,'¡Plop!',60,28,-10);c.insertBefore(as,bo);
+  return t=>{
+    const b=cl((t-.9)/2.9),c1=en(t,.9,3.8)?.5-.5*Math.cos((t-.9)*PI*2/.725):0,N=Math.floor(cl((t-.9)/2.9)*4),ya=t>4.1,inf=ya?1.25:.72+.2*EZ.l(b)*3*.55+c1*.04,sz=ya?k(t,4.1,1.75,4.5,1.28,'b'):inf;
+    T(I,x0-6,102+(ya?0:Math.sin(t*30)*b*1.3)-(ya?4:0),ya?0:Math.sin(t*22)*b*3,sz*(1+c1*.05),sz);ti.textContent=ya?p.m:p.d;I.firstChild.setAttribute('fill',ya?OR:'#7C9BFF');
+    res.forEach((q,i)=>T(q.g,q.x+(ya?4:0),102-(ya?Math.sin(cl((t-4.1-i*.05)*2.4)*PI)*8:0)));
+    T(bo,136,PISO+4);T(as,136,PISO-66+c1*22);ma.setAttribute('d',`M144,${PISO-2} C190,${PISO+6} ${x0-46},${PISO-8} ${x0-8},${102+18*sz}`);ma.setAttribute('stroke-width',5+c1*3);op(ma,ya?0:1);
+    D.pose({x:92,y:salto(t,4.5,6.6,16),sy:1-c1*.09,sx:1+c1*.05,r:5*(t<4?1:0),d:k(t,0,74,3.9,74,'l',4.5,150,'o')-c1*26,l:k(t,0,14,3.9,14,'l',4.5,150,'o'),ex:k(t,0,.5,1,1,'io'),ey:k(t,0,.6,3,-.4,'io'),ojos:t>4.5?'f':en(t,4.1,4.5)?'g':c1>.6?'c':'a',boca:t>4.5?'f':en(t,4.1,4.5)?'O':c1>.5?'r':'o',cj:b*3});pop(pl,x0+10,58,t,4.1,4.8);cf(t-4.2,x0,100);};}},
+penalti:{t:'Tiro al hueco',d:7.2,m(c,D,p){
+  const fo=E('rect',{y:36,height:44,rx:12,fill:P},c),a=txt(c,p.a,21,INK,'start'),b=txt(c,p.b||'',21,INK,'start'),s=txt(c,p.s,24,R,'start'),la=a.t.getComputedTextLength(),lb=p.b?b.t.getComputedTextLength():0,ls=s.t.getComputedTextLength(),W=la+lb+ls+10,e=Math.min(1,296/W),x0=200-W*e/2;fo.setAttribute('x',x0-14);fo.setAttribute('width',W*e+28);
+  const ba=G(c,`<circle r="11" fill="#fff" stroke="${INK}" stroke-width="2"/><text text-anchor="middle" y="${/[,.…]/.test(p.s)?3:6}" font-size="19" fill="${R}">${p.s}</text>`),go=globo(c,'¡Goool!',76,30,-16),cf=conf(c),est=estrella(c);
+  return t=>{
+    const ya=t>3.35,h=k(t,3.35,0,3.6,1,'b');T(a,x0,58,0,e);T(b,x0+(la+3+(ls+3)*h)*e,58,0,e);T(s,x0+(la+1.5)*e,58,0,(ya?k(t,3.35,1.9,3.7,1,'b'):.01)*e);op(s,ya?1:0);
+    const u=cl((t-2.35)/1),[bx,by]=arco(EZ.o(u)*.4+u*.6,158,PISO-11,x0+(la+4)*e,62,26);T(ba,bx,by,t<2.35?0:u*900,1-u*.45);op(ba,ya?0:1);
+    const pa=en(t,1.1,2.2),pt=k(t,2.1,0,2.25,-1,'o',2.38,1,'i',2.9,0,'io'),q=k(t,2.33,0,2.4,.9,'o',2.6,0,'i');T(est,150,PISO-10,0,q||.01);ver(est,q);
+    D.pose({x:k(t,0,92,.6,78,'io',1.1,78,'l',2.2,120,'i',3,110,'o'),y:pa?-Math.abs(Math.sin(t*14))*6:salto(t,3.5,6,20,1.5),r:pa?8:pt*-14,pd:pt>0?pt*17:0,pi:pa?Math.max(0,Math.sin(t*14))*6:0,d:k(t,0,14,1,40,'io',2.2,40,'l',2.4,100,'o',3.4,150,'o'),l:k(t,0,14,1,40,'io',2.2,40,'l',2.4,115,'o',3.4,150,'o'),ex:k(t,0,.8,2.4,1,'l'),ey:k(t,0,.7,2.3,.7,'l',2.9,-.9,'io'),ojos:ya?'f':'a',boca:ya?'f':en(t,2.3,3.3)?'O':'r',cr:t<2.3?12:0});pop(go,120,112,t,3.6,5.6);cf(t-3.5,x0+la*e,76);};}},
+abrazo:{t:'El gran abrazo',d:7.2,m(c,D,p){
+  const A=Letra(c,p.a,'#FF8A3D'),B=Letra(c,p.c,'#FF8A3D'),q=tarj(c,(p.pre||'')+p.a+p.x+p.c,P,23),e=Math.min(1,290/q.w),cf=conf(c),co=Array.from({length:6},(_,i)=>G(c,`<path d="M0,4 C-9,-4 -5,-11 0,-6 C5,-11 9,-4 0,4z" fill="${['#FF5C7A',OR][i%2]}"/>`)),x=globo(c,'¡Ay!',48,28,-8);
+  return t=>{
+    const ap=k(t,2,0,2.2,1,'o',2.45,.75,'io',2.7,1,'io',3.6,.55,'io'),co1=t<2,pa=t*17,xi=co1?k(t,0,-40,2,146,'i'):200-62+ap*8,xd=co1?k(t,0,440,2,254,'i'):200+62-ap*8,f=t>3.3;
+    A.pose(xi,co1?-Math.abs(Math.sin(t*9))*5:f?salto(t,3.6,6.4,8,1.2):0,co1?10:ap*9,co1?pa:0,'f',1.18);B.pose(xd,co1?-Math.abs(Math.sin(t*9+1))*5:f?salto(t,3.6,6.4,8,1.2):0,co1?-10:-ap*9,co1?pa:0,'f',1.18);
+    D.pose({x:200,y:f?salto(t,3.6,6.4,8,1.2):0,sx:1-ap*.14,sy:1+ap*.1,l:k(t,0,14,1.2,14,'l',2,40,'io',3.3,40,'l',3.8,100,'o'),d:k(t,0,14,1.2,14,'l',2,40,'io',3.3,40,'l',3.8,100,'o'),ex:t<1?-1:t<2?1:0,ojos:f?'f':en(t,2,2.9)?'g':en(t,.9,2)?'g':'a',boca:f?'f':en(t,2,2.9)?'O':en(t,2.9,3.3)?'m':'s',cj:en(t,.9,3)?5:0});
+    const w=k(t,3.4,0,3.8,1,'b')*e;T(q,200,60,0,w||.01);ver(q,w);pop(x,244,98,t,2.05,2.8);co.forEach((h,i)=>{const v=((t*.45+i/6)%1);T(h,140+i*24+Math.sin(t*3+i)*4,170-v*74,0,1.1);op(h,f&&t<6.8?Math.sin(v*PI):0);});cf(t-3.7,200,80);};}},
+detective:{t:'El caso de la letra impostora',d:8,m(c,D,p){
+  const L=[...p.w],n=L.length,pt=Math.min(31,250/n),x0=212-(n-1)*pt/2,pal=L.map((l,i)=>({g:ficha(c,i===p.i?p.m:l,pt-2),x:x0+i*pt})),F=pal[p.i],ne=ficha(c,p.w[p.i],pt-2,OR),im=Letra(c,p.m,'#8C6BE8'),lu=G(c,`<circle r="25" fill="#CFE0FF" opacity=".28"/><circle r="25" fill="none" stroke="${OR}" stroke-width="5"/>`),mg=E('path',{stroke:'#C98A4B','stroke-width':7,'stroke-linecap':'round'},c),aj=globo(c,'¡Ajá!',58,28,-10),cf=conf(c);c.appendChild(lu);
+  return t=>{
+    const ix=F.x,lx=k(t,0,x0-4,.5,x0-4,'l',1.3,x0+(n-1)*pt,'io',2.1,ix,'io'),la=t<3.6,ca=en(t,2.2,3.3),huy=t>3.3,dx=cl(lx-64,84,240);
+    D.pose({x:k(t,0,84,.5,84,'l')+(t<3.6?(dx-84):k(t,3.6,cl(ix-64,84,240)-84,4.3,8,'io')),y:salto(t,5.2,7.2,16),pi:t<2?Math.max(0,Math.sin(t*15))*5:0,pd:t<2?Math.max(0,-Math.sin(t*15))*5:0,d:k(t,0,128,3.5,128,'l',3.9,70,'io',4.7,150,'o'),l:k(t,0,14,2.2,14,'l',2.5,60,'io',3.5,14,'io',5,150,'o'),ex:k(t,0,.8,4.4,1,'l'),ey:k(t,0,-.9,3.4,-.9,'l',3.8,.2,'io',4.6,-.8,'io'),ojos:t>5?'f':ca?'g':'a',boca:t>5?'f':ca?'O':'r',cj:ca?5:0,cr:t<2.2||en(t,3.3,4.4)?12:0});
+    const [hx,hy]=D.mano(0),ly=88;T(lu,lx,ly,0,1);op(lu,la?1:0);mg.setAttribute('d',`M${hx},${hy} L${lx-14},${ly+20}`);op(mg,la?1:0);
+    pal.forEach((q,i)=>{const d=Math.abs(q.x-lx),z=la?1+Math.max(0,1-d/26)*.28:1,b=t>4.95?Math.sin(cl((t-4.95-Math.abs(i-p.i)*.06)*2.3)*PI)*9:0;if(i===p.i){T(q.g,q.x+(ca?Math.sin(t*55)*1.8:0),88,0,z);op(q.g,huy?0:1);}else T(q.g,q.x,88-b,0,z);});
+    const u=cl((t-3.3)/.7),[ix2,iy]=arco(u,ix,-120,Math.min(330,ix+70),0,18);im.pose(u<1?ix2:k(t,4,Math.min(330,ix+70),5.6,450,'i'),u<1?iy:-Math.abs(Math.sin(t*11))*6,u<1?u*360:12,u<1?0:t*20,'t',.95);op(im.g,huy?1:0);
+    const yy=k(t,4.4,-30,4.95,88,'bo');T(ne,ix,t>4.95?88-Math.sin(cl((t-4.95)*2.3)*PI)*9:yy);op(ne,t<4.4?0:1);pop(aj,Math.max(104,dx)+8,128,t,2.2,3.1);cf(t-5,ix,96);};}}
+};
+
+/* ---------- Qué escena le toca a cada unidad (una por lección, en orden) ---------- */
+const pe=(w,i,c)=>['pesca',{w,i},c],du=(g,m,w,c,a)=>['duelo',{g,m,w,a},c],mg=(de,a,c)=>['mago',{de,a},c],ka=(p,c)=>['karate',{p},c],em=(a,b,c,f)=>['empujon',{a,b,f},c],bb=(d,m,r,c)=>['bomba',{d,m,r},c],pn=(a,s,b,c)=>['penalti',{a,s,b},c],ab=(a,x,z,c,pre)=>['abrazo',{a,x,c:z,pre},c],de=(w,i,m,c)=>['detective',{w,i,m},c];
+const REPARTO={
+ fundamentos:[de('ortografía',8,'i','«Ortografía» lleva tilde en la í. Caso resuelto.'),mg('pharmacia','farmacia','Así se escribió en otro tiempo. Hoy pesa más cómo se pronuncia.'),['estornudo',{},'El abecedario tiene 27 letras. Hoy salieron volando unas cuantas.']],
+ bv:[du('b','v','ha_lar','Delante de l y r va b: hablar, brazo, blanco.','Me voy a «vaca»'),du('b','v','li_ro','Librero, librería, libreta: toda la familia conserva la b.'),du('v','b','ad_erbio','Después de «ad» va v: adverbio, advertir.'),du('v','b','tu_o','«Tuvo», de tener, va con v. «Tubo», el de agua, con b.','Me voy a la tubería')],
+ gj:[du('gu','g','_itarra','Delante de e, i, la u muda mantiene el sonido suave.'),du('j','g','gara_e','Lo que termina en -aje va con j.','Me voy a «gato»'),du('g','j','prote_er','Los verbos en -ger van con g. «Tejer» es el rebelde.','Me voy a «tejer»')],
+ h:[['hache',{w:'Hueso'},'Las palabras que empiezan con hue- llevan h, aunque no se oiga.'],mg('ipopótamo','hipopótamo','«Hipo-» viene del griego y lleva h.'),mg('zanaoria','zanahoria','La h en medio tampoco suena, pero ahí está.'),['hache',{w:'Hecho'},'«Hecho», de hacer, lleva h. «Echo», de echar, no.']],
+ lly:[du('y','i','mu_','Al final y sin tilde, se escribe y: muy, hoy, ley.'),du('ll','y','ani_o','Lo que termina en -illo o -illa va con ll.','Me voy a «playa»'),du('y','ll','ca_ó','«Cayó», de caer, va con y. «Calló», de callar, con ll.','Me callo…')],
+ czs:[du('c','z','lápi_es','Delante de e, la z deja su lugar a la c: lápiz, lápices.'),du('s','c','deci_ión','«Decisión»: primero la c, después la s.'),du('c','s','can_ión','«Canción» termina en -ción.','Me voy a «visión»'),du('z','s','ca_a','«Caza», de cazar, con z. «Casa», donde vives, con s.','Me voy a casa')],
+ ckq:[du('qu','k','es_ina','Delante de e, i, ese sonido se escribe qu.','Me voy a «kilo»'),du('c','q','_uatro','«Cuatro» va con c: ahí la u sí suena.'),du('k','c','_arate','Algunas palabras de otros idiomas conservan la k.')],
+ rrmn:[du('rr','r','pe_o','Entre vocales, el sonido fuerte se escribe rr.','Pero… ¿y yo?'),du('m','n','ca_po','Antes de p y b va m.','Me voy a «envío»'),du('nm','mm','i_óvil','«Inmóvil» se escribe con nm.')],
+ x:[du('x','s','e_amen','«Examen» va con x.'),du('x','s','e_plicar','«Explicar» va con x.','Me voy a «espléndido»'),du('x','s','e_piar','«Expiar» es pagar una culpa. «Espiar», mirar a escondidas.','Me voy a espiar')],
+ grupos:[em('re','emitir','Las dos vocales se quedan: reemitir.'),du('cc','c','a_ión','«Acción» lleva cc. «Relación», una sola c.','Me voy a «relación»'),mg('sicología','psicología','Las dos valen, pero se prefiere con p.')],
+ silabas:[de('café',3,'e','Acento tienen casi todas las palabras; tilde, solo algunas.'),ka(['ca','mi','no'],'Cada golpe de voz es una sílaba.'),ka(['pa','ís'],'Dos vocales en sílabas distintas: eso es un hiato.'),pe('pajaro',1,'El golpe de voz cae en la antepenúltima sílaba: es esdrújula.')],
+ tildegeneral:[mg('fué','fue','Una sola sílaba: «fue» va sin tilde.'),pe('cancion',5,'«Canción» es aguda y termina en n: lleva tilde.'),pe('arbol',0,'«Árbol» es llana y no termina en n, s ni vocal: lleva tilde.'),pe('musica',1,'Las esdrújulas llevan tilde siempre.')],
+ tildevocales:[pe('despues',5,'En el diptongo «ue», la tilde va sobre la e.'),pe('dia',1,'La tilde de «día» separa las dos vocales.'),pe('heroe',1,'«Héroe» es esdrújula: hé-ro-e.')],
+ diacritica:[pe('tu',1,'«Tú», con tilde, es la persona: tú vienes.'),pe('mas',1,'«Más», con tilde, es cantidad: quiero más.'),mg('sólo','solo','«Solo» va sin tilde, también cuando significa «solamente».'),pe('aun',1,'«Aún», con tilde, significa «todavía».')],
+ interrogativos:[pe('que',2,'«Qué» lleva tilde cuando pregunta o exclama.'),pe('donde',1,'También en medio de la frase: no sé dónde está.'),mg('qué','que','«Creo que sí»: aquí no pregunta, y va sin tilde.'),pe('como',1,'«No sé cómo vino»: con tilde, habla del modo.')],
+ tildecompuestos:[em('balón','cesto','Al unirse, «balón» pierde su tilde: baloncesto.','balon'),em('rápida','mente','Los adverbios en -mente conservan la tilde del adjetivo.'),bb('á','Á','frica','Las mayúsculas también llevan tilde.')],
+ punto:[pn('Se acabó la función','.','','El punto cierra la oración.'),mg('Fin.','Fin','Los títulos y los letreros sueltos van sin punto.'),mg('¿Vienes?.','¿Vienes?','Después de ? o ! no se añade punto.')],
+ coma1:[pn('Ana, feliz',',',' bailó','El dato que se puede quitar va entre dos comas.'),pn('Lima',',',' capital del Perú','La aclaración se separa con coma.'),['coma',{},'Con la coma, invitas a los niños a comer. Sin ella, los niños son la comida.']],
+ coma2:[mg('Ana, canta','Ana canta','Si Ana es quien canta, nunca va coma entre ella y su verbo.'),pn('En verano',',',' viajamos','Lo que se adelanta al principio puede separarse con coma.'),pn('Pan',',',' leche y queso','En una lista, comas; antes de la última, y.'),pn('Es tarde',',',' pero voy','Antes de «pero» va coma.')],
+ coma3:[pn('Mi tío, que canta',',',' vino','Si «que» solo explica, va entre comas.'),pn('Si llueve',',',' me quedo','La condición que va primero se separa con coma.'),pn('Sin embargo',',',' volvió','Estos enlaces llevan coma detrás.'),pn('Bogotá',',',' 5 de mayo','Entre el lugar y la fecha va coma.')],
+ puntoycoma:[pn('Llovió mucho',';',' no salimos','Separa más que la coma y menos que el punto.'),pn('Trajo dos cosas',':',' pan y vino','Los dos puntos anuncian lo que viene.'),pn('Querida Ana',':','','En las cartas, tras el saludo van dos puntos.')],
+ parentesis:[ab('(','mi prima',')','Los paréntesis abrazan un dato añadido.','Ana '),ab('[','…',']','Así se muestra que falta un trozo de la cita.','Llegó '),ab('—','dijo Ana','—','La raya encierra los comentarios del narrador.')],
+ comillas:[ab('«','Ya voy','»','Las comillas encierran las palabras exactas de alguien.','Dijo: '),ab('«','Poema 20','»','Los títulos de poemas y capítulos van entre comillas.'),mg('«Ven.»','«Ven».','El punto va después de cerrar las comillas.')],
+ interrogacion:[['despegue',{},'En español los signos van en pareja: sin el de apertura, no hay despegue.'],ab('¿','me avisas','?','La pregunta se abre justo donde empieza.','Si vas, '),pn('Y entonces','…','','Los puntos suspensivos son siempre tres.'),mg('etc...','etc.','Después de «etc.» no van puntos suspensivos.')],
+ signosaux:[ka(['ca','mión'],'Al final del renglón, la palabra se corta por sílabas.'),em('teórico','-práctico','El guion une dos adjetivos que conservan su forma.'),em('km','/h','La barra va pegada, sin espacios: km/h.'),ab('{','a, b','}','Las llaves agrupan opciones.')],
+ mayus1:[bb('h','H','ola','Al empezar a escribir, mayúscula.'),bb('á','Á','frica','La mayúscula no perdona la tilde.'),bb('p','P','erú','Los nombres de lugares van con mayúscula.'),mg('cruz roja','Cruz Roja','Los nombres de instituciones llevan mayúscula.')],
+ mayus2:[mg('Lunes','lunes','Los días y los meses van en minúscula.'),mg('Presidente','presidente','Los cargos van en minúscula.'),mg('Cien Años','Cien años','En los libros, mayúscula solo al principio: Cien años de soledad.'),mg('edad media','Edad Media','Las grandes épocas de la historia van con mayúscula.')],
+ prefijos:[em('ex','jefe','El prefijo va pegado a la palabra: exjefe.'),em('anti','-OTAN','Delante de una sigla, el prefijo lleva guion.'),em('para','guas','Muchas palabras compuestas se escriben juntas.')],
+ juntosep1:[em('por','que','Junto y sin tilde, responde: porque sí.'),ka(['si','no'],'«Si no», separado, pone una condición.'),em('a','donde','Junto: la casa adonde voy.'),em('tam','bién','«También», junto, suma algo más.')],
+ juntosep2:[ka(['a','ver'],'«A ver», separado: vamos a ver.'),em('sobre','todo','Junto es un abrigo. Separado, significa «especialmente».'),em('sin','fín','«Un sinfín», junto, es una cantidad enorme.'),mg('de el','del','«De» y «el» se juntan en una sola palabra.')],
+ abreviaturas:[mg('doctor','Dr.','Las abreviaturas terminan en punto.'),mg('Estados Unidos','EE. UU.','En este plural se duplican las letras.'),mg('etcétera','etc.','Una de las más usadas.')],
+ siglas:[mg('Naciones Unidas','ONU','Las siglas van sin puntos entre las letras.'),mg('ONGs','ONG','En plural no cambian: las ONG.'),mg('km.','km','Los símbolos no llevan punto.')],
+ extranjerismos:[ab('«','pizza','»','Si no está adaptada, va en cursiva o entre comillas.'),mg('football','fútbol','Adaptada al español, sigue nuestras reglas.'),mg('deficit','déficit','Los latinismos adaptados llevan tilde si les toca.')],
+ nombrespropios:[pe('Maria',3,'Los nombres de persona también llevan tilde.'),bb('l','L','upita','Los nombres cariñosos también van con mayúscula.'),mg('Peruano','peruano','Los gentilicios van en minúscula.')],
+ numeros1:[mg('16','dieciséis','Hasta el treinta, en una sola palabra.'),mg('13.º','decimotercero','Del trece al diecinueve, mejor en una sola palabra.'),mg('½','un medio','Las fracciones también se escriben con letras.')],
+ numeros2:[mg('3.000','3000','Los números de cuatro cifras van sin punto ni espacio.'),mg('9','IX','Los números romanos se escriben con mayúsculas.'),mg('9:30 hs','9:30 h','El símbolo de hora es h: sin s y sin punto.')]
+};
+
+let serie=0;
+function telon(svg){const id='lz'+(++serie);
+svg.innerHTML=`<defs><radialGradient id="${id}"><stop offset="0" stop-color="#FFF2CF" stop-opacity=".34"/><stop offset="1" stop-color="#FFF2CF" stop-opacity="0"/></radialGradient></defs><rect width="400" height="270" fill="#1B2754"/><rect y="${PISO-12}" width="400" height="46" fill="#7A4A2B"/><path d="M0,${PISO-12} H400 M0,${PISO+3} H400 M0,${PISO+18} H400" stroke="#5F371E" stroke-width="1.5"/><ellipse class="luz" cy="${PISO}" rx="96" ry="26" fill="url(#${id})"/>`;
+const capa=G(svg);svg.insertAdjacentHTML('beforeend',`<g fill="#A42E43"><path d="M0,0 H30 Q40,70 24,135 Q34,200 20,270 H0z"/><path d="M400,0 H370 Q360,70 376,135 Q366,200 380,270 H400z"/></g><g stroke="#842237" stroke-width="3" fill="none"><path d="M10,0 Q16,120 8,270 M21,0 Q28,80 16,150 M390,0 Q384,120 392,270 M379,0 Q372,80 384,150"/></g><path d="M0,0 H400 V13 Q375,29 350,13 Q325,29 300,13 Q275,29 250,13 Q225,29 200,13 Q175,29 150,13 Q125,29 100,13 Q75,29 50,13 Q25,29 0,13z" fill="#C23A52"/>`);return capa;}
+/** Escena que le toca a una lección: [tipo, datos, pie]. */
+function de_(lec){const l=C.lessonById[lec];if(!l)return null;const L=REPARTO[l.unit]||[['estornudo',{},'Salud, Don Diccio.']];return L[((l.n||1)-1)%L.length];}
+/** Monta una escena en un elemento. Devuelve {cuadro(t), dur} para pruebas. */
+function poner(caja,lec,auto=true){
+  const e=typeof lec==='string'?de_(lec):lec;if(!e)return null;const tp=TIPOS[e[0]];
+  caja.innerHTML=`<div class="tea"><svg viewBox="0 0 400 270" role="img"></svg><div class="tea-pie"><div><b></b><span></span></div><button type="button" class="btn small">Otra vez</button></div></div>`;
+  const svg=caja.querySelector('svg'),bt=caja.querySelector('button');svg.setAttribute('aria-label',tp.t+'. '+e[2]);caja.querySelector('b').textContent=tp.t;caja.querySelector('span').textContent=e[2];
+  const capa=telon(svg),luz=svg.querySelector('.luz');let cu,D,t=0,ult=0,va=false;
+  const monta=()=>{capa.innerHTML='';const at=G(capa),d=G(capa),de=G(capa);D=Diccio(d);cu=tp.m(tp.atras?at:de,D,e[1]);};
+  const pinta=x=>{cu(x);const m=/translate\(([-\d.]+)/.exec(D.g.getAttribute('transform'));luz.setAttribute('cx',m?m[1]:200);};
+  const paso=n=>{if(!va||!svg.isConnected)return;const mo=document.getElementById('modal');if(!(mo&&mo.classList.contains('show')&&!mo.contains(svg)))t=Math.min(tp.d,t+Math.min(.1,Math.max(0,(n-ult)/1000)));ult=n;pinta(t);if(t>=tp.d){va=false;bt.textContent='Otra vez';bt.hidden=false;return;}requestAnimationFrame(paso);};
+  const ver=()=>{t=0;va=true;bt.hidden=true;ult=performance.now();requestAnimationFrame(paso);};
+  monta();pinta(0);bt.onclick=ver;const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(auto&&!quieto)ver();else{bt.textContent='Ver';pinta(tp.d-.2);}
+  const f=document.fonts;if(f&&f.load)f.load('800 20px "Bricolage Grotesque"').then(()=>{if(svg.isConnected&&t<.5){monta();pinta(va?t:tp.d-.2);}}).catch(()=>{});
+  return{cuadro:x=>{va=false;pinta(x);},dur:tp.d,svg};
+}
+return{poner,de:de_,TIPOS,REPARTO,titulo:lec=>{const e=de_(lec);return e?TIPOS[e[0]].t:'';}};
+})();
+
+/* Galería: las escenas de las lecciones que ya terminaste */
+Views.teatro=function(main){
+  const L=doneLessons();
+  main.innerHTML=`<h1>🎭 El teatro de Don Diccio</h1><p class="muted">Cada lección que terminas estrena una función. Aquí puedes volver a verlas.</p><div id="tea-v"></div>${L.length?`<div class="card tea-li">${L.slice().reverse().map(l=>`<button type="button" data-l="${l.id}"><span>${C.unitById[l.unit].icono} <b>${esc(Teatro.titulo(l.id))}</b><br><span class="small muted">${esc(l.titulo)}</span></span><span aria-hidden="true">▶</span></button>`).join('')}</div>`:'<div class="card"><p>Termina tu primera lección y se abre el telón.</p></div>'}`;
+  const v=$('#tea-v',main);$$('[data-l]',main).forEach(b=>b.onclick=()=>{Teatro.poner(v,b.dataset.l);$$('[data-l]',main).forEach(x=>x.classList.toggle('on',x===b));window.scrollTo({top:0,behavior:'smooth'});});
+  if(L.length)Teatro.poner(v,L[L.length-1].id,false);
 };
 
 /* ===== confianza.js — «¿Qué tan seguro estás?» antes de ver si acertaste =====
