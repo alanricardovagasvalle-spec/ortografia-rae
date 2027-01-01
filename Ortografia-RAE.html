@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ortografía RAE</title>
+<title>Don Diccio · Ortografía a tu ritmo</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✍️%3C/text%3E%3C/svg%3E">
 <style>:root{--bg:#f6f4ef;--panel:#fffdf9;--ink:#1f2330;--muted:#6b6f7b;--line:#e4e0d6;--acc:#3b5bdb;--acc2:#e8edff;--ok:#1f8a4c;--okbg:#e3f5ea;--bad:#c92a2a;--badbg:#fdeaea;--warn:#b7791f;--warnbg:#fff4e0;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(30,30,60,.06);--r:14px;--fs:16px;
 --h0:#ebe7dd;--h1:#c9d5fb;--h2:#93abf5;--h3:#5a7ee9;--h4:#3b5bdb}
@@ -743,7 +743,7 @@ a.meta{display:flex;gap:14px;align-items:flex-start;color:var(--ink);text-decora
 <button id="menu-btn" class="btn" aria-label="Menú">☰</button>
 <div class="layout">
   <aside>
-    <div class="brand">✍️ Ortografía<small>según la RAE · a tu ritmo</small></div>
+    <div class="brand">📖 Don Diccio<small>ortografía a tu ritmo</small></div>
     <div id="streak"></div>
     <nav id="nav"></nav>
     <div id="save-status" title="Estado del guardado"></div>
@@ -26340,7 +26340,7 @@ const Store = {
     let html = this.originalHTML;
     const data = JSON.stringify(S).replace(/</g, '\\u003c');
     html = html.replace(/(<script type="application\/json" id="embedded-state">)[\s\S]*?(<\/script>)/, (m, a, b) => a + data + b);
-    this.download(`Ortografia-RAE-mi-progreso-${today()}.html`, html, 'text/html');
+    this.download(`Don-Diccio-mi-progreso-${today()}.html`, html, 'text/html');
     toast('Descargado el HTML con tu progreso dentro. Puedes abrirlo en cualquier equipo.', 'ok');
   },
 
@@ -28160,6 +28160,7 @@ const App = {
     Store.renderStatus(); setInterval(() => Store.renderStatus(), 15000);
     Reminders.init();
     Dic.init();
+    setTimeout(() => Reporte.mandar(), 6000); window.addEventListener('online', () => Reporte.mandar());
     try { Actualizar.init(); } catch (e) { console.warn('Actualizar', e); }
     if (Nativo.has) { Nativo.setReminder(); setInterval(() => Nativo.syncText(), 120000); }
     if (src && src !== 'navegador' && src !== 'base de datos') toast(`Progreso cargado desde: ${src}`);
@@ -28812,6 +28813,7 @@ const Views = {
   ayuda(main) {
     main.innerHTML = `<h1>❓ Cómo funciona este método</h1>
       ${Guia.listaHTML()}
+      <p class="small muted">Don Diccio es una app independiente. Se basa en las normas académicas, pero no la hizo ni la respalda la Real Academia Española.</p>
       <div class="card"><h3>La base</h3><p>Todo el contenido normativo sale de la <i>Ortografía de la lengua española</i> de la Real Academia Española y la Asociación de Academias (2010): letras, tildes, puntuación, signos auxiliares, mayúsculas, unión y separación de palabras, abreviaciones, extranjerismos, nombres propios y expresiones numéricas. Los ejemplos y explicaciones alternativas están creados para aprender con ellos.</p></div>
       <div class="card"><h3>Los 7 principios que aplica (los mismos que usan las academias virtuales y la ciencia del aprendizaje)</h3><ol>
         <li><b>Varias explicaciones para cada regla.</b> La regla, el porqué histórico, en palabras sencillas, con una comparación, un truco, un esquema y los errores típicos. Si una no te convence, otra lo hará.</li>
@@ -29026,7 +29028,7 @@ const Reminders = {
       return ['BEGIN:VEVENT', `UID:${uid}@ortografia-rae`, `DTSTAMP:${stamp}`, `DTSTART:${dt(k, h, m)}`, `DTEND:${dt(dkey(end), end.getHours(), end.getMinutes())}`]
         .concat(rrule ? [rrule] : [], [`SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(title)}`, 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT']).join('\r\n');
     };
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ortografia RAE//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Ortografía (RAE)'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Don Diccio//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Don Diccio'];
     lines.push(ev('diaria-' + today(), today(), '✍️ Práctica diaria de ortografía', 'Abre tu plataforma de ortografía: prueba de repaso (si toca), tarea del plan y práctica diaria.', 'RRULE:FREQ=DAILY;COUNT=200'));
     const byDate = {};
     Object.entries(S.lrev).forEach(([l, r]) => { if (r.due >= today() && C.lessonById[l]) (byDate[r.due] = byDate[r.due] || []).push(C.lessonById[l].titulo); });
@@ -29041,8 +29043,8 @@ const Reminders = {
     const txt = [
       '@echo off', 'chcp 65001 >nul',
       'echo Programando la apertura diaria de tu plataforma de ortografia a las ' + hora + '...',
-      `schtasks /create /tn "Ortografia RAE - practica diaria" /tr "explorer.exe \\"${path}\\"" /sc daily /st ${hora} /f`,
-      'if %errorlevel%==0 (echo. & echo Listo: la pagina se abrira sola cada dia a las ' + hora + '. & echo Para quitarlo: schtasks /delete /tn "Ortografia RAE - practica diaria" /f) else (echo No se pudo crear la tarea.)',
+      `schtasks /create /tn "Don Diccio - practica diaria" /tr "explorer.exe \\"${path}\\"" /sc daily /st ${hora} /f`,
+      'if %errorlevel%==0 (echo. & echo Listo: la pagina se abrira sola cada dia a las ' + hora + '. & echo Para quitarlo: schtasks /delete /tn "Don Diccio - practica diaria" /f) else (echo No se pudo crear la tarea.)',
       'echo.', 'pause'
     ].join('\r\n');
     Store.download('programar-ortografia-diaria.cmd', txt, 'application/octet-stream');
@@ -29358,7 +29360,7 @@ const Diccio = {
   },
   bind(main) {
     const g = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
-    g('#h-wadd', () => { if (!Nativo.call('pinWidget')) toast('Mantén presionada la pantalla de inicio › Widgets › Ortografía RAE › «Don Diccio».', 'warn'); });
+    g('#h-wadd', () => { if (!Nativo.call('pinWidget')) toast('Mantén presionada la pantalla de inicio › Widgets › Don Diccio.', 'warn'); });
     g('#h-wno', () => { S.flags.widgetNo = true; Store.save(); App.refresh(); });
     g('#h-liga', () => App.go('progreso'));
   },
@@ -29659,7 +29661,7 @@ const Avisos = {
     const chk = (id, k) => { const e = g(id); if (e) e.onchange = () => { c[k] = e.checked; cambio(); if (id === '#av-auto') App.refresh(); }; };
     sel('#av-estilo', 'estilo'); sel('#av-rescate', 'rescate'); sel('#av-sd', 'silDesde'); sel('#av-sh', 'silHasta');
     chk('#av-auto', 'auto'); chk('#av-reto', 'reto'); chk('#av-humor', 'humor'); chk('#av-semanal', 'semanal'); chk('#av-icono', 'icono');
-    const w = g('#av-widget'); if (w) w.onclick = () => { if (!Nativo.call('pinWidget')) toast('Mantén presionada la pantalla de inicio › Widgets › Ortografía RAE › «Don Diccio».', 'warn'); };
+    const w = g('#av-widget'); if (w) w.onclick = () => { if (!Nativo.call('pinWidget')) toast('Mantén presionada la pantalla de inicio › Widgets › Don Diccio.', 'warn'); };
     const b = g('#av-bat'); if (b) b.onclick = () => Nativo.call('openAppSettings');
   }
 };
@@ -30785,6 +30787,7 @@ function bindFinPlan(main) {
 'use strict';
 /* Datos del autor para cuando la app se reparta. Vacíos: el reporte se comparte por la app que elija cada persona. */
 const CONTACTO = { whatsapp: '', correo: '' };   // whatsapp: solo números con código de país
+const REPORTES_URL = '';                          // aplicación web de la hoja de cálculo (ideas/reportes-don-diccio.gs)
 const ENLACE = '';                                // página de descarga que se añade a los mensajes
 
 const Compartir = {
@@ -30808,7 +30811,7 @@ const Compartir = {
     const lin = (t, n) => { const o = ['']; String(t).split(' ').forEach(w => { if ((o[o.length - 1] + ' ' + w).trim().length > n) o.push(w); else o[o.length - 1] = (o[o.length - 1] + ' ' + w).trim(); }); return o; };
     const a = lin(dentro.titulo, 26), b = lin(dentro.texto, 44).slice(0, 4); let y = dentro.y;
     const tx = a.map(l => `<text x="540" y="${y += 76}" font-size="66" fill="#FFF8EC">${esc(l)}</text>`).join('') + (y += 12, b.map(l => `<text x="540" y="${y += 50}" font-size="38" fill="#B9C3E6" style="font-weight:600">${esc(l)}</text>`).join(''));
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><style>${this.fuente()} text{font-family:'Bricolage Grotesque','Segoe UI',sans-serif;font-weight:800}</style><rect width="1080" height="1080" fill="#18234A"/>${dentro.svg}<g text-anchor="middle">${tx}<text x="540" y="1044" font-size="30" fill="#FFB020">Don Diccio · ortografía</text></g></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><style>${this.fuente()} text{font-family:'Bricolage Grotesque','Segoe UI',sans-serif;font-weight:800}</style><rect width="1080" height="1080" fill="#18234A"/>${dentro.svg}<g text-anchor="middle">${tx}<text x="540" y="1044" font-size="30" fill="#FFB020">Don Diccio · ortografía a tu ritmo</text></g></svg>`;
     try {
       const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
       const c = document.createElement('canvas'); c.width = c.height = 1080; c.getContext('2d').drawImage(im, 0, 0); const url = c.toDataURL('image/png');
@@ -30868,7 +30871,7 @@ const Reto = {
   },
   mandar(cod) {
     const x = (S.retosA || []).find(z => z.cod === cod); if (!x) return; const c = this.bonito(this.conNota(cod, x.yo.ok, x.yo.seg));
-    Compartir.texto(`⚔️ Te reto en ortografía: hice ${x.yo.ok} de 10 en ${this.tiempo(x.yo.seg)}. ¿Me ganas?\nAbre la app, entra en «Retar a un amigo» y pon este código: ${c}`);
+    Compartir.texto(`⚔️ Te reto en ortografía: hice ${x.yo.ok} de 10 en ${this.tiempo(x.yo.seg)}. ¿Me ganas?\nAbre Don Diccio, entra en «Retar a un amigo» y pon este código: ${c}`);
   }
 };
 Views.reto = function (main) {
@@ -30889,15 +30892,28 @@ const Reporte = {
   MOT: ['La respuesta correcta está mal', 'Mi respuesta también es válida', 'La explicación no se entiende', 'Hay una falta de ortografía', 'Otra cosa'],
   abrir(ex, dada) {
     const m = App.modal(`<h3>⚑ Reportar esta pregunta</h3><p class="small muted">${reviewQuestion(ex)}</p><fieldset class="rep"><legend>¿Qué pasa?</legend>${this.MOT.map((t, i) => `<label class="chk"><input type="radio" name="rp" value="${i}"> ${t}</label>`).join('')}</fieldset>
-      <label>Detalles (opcional)<textarea id="rp-t" rows="2" maxlength="400"></textarea></label><p id="rp-e" class="small mal" aria-live="polite"></p><div class="row gap wrap"><button class="btn primary" id="rp-ok">Enviar reporte</button></div>`);
+      <label>Detalles (opcional)<textarea id="rp-t" rows="2" maxlength="400"></textarea></label>${REPORTES_URL ? '<p class="small muted">Se envía la pregunta, tu respuesta y lo que escribas. No se envía tu nombre.</p>' : ''}<p id="rp-e" class="small mal" aria-live="polite"></p><div class="row gap wrap"><button class="btn primary" id="rp-ok">Enviar reporte</button></div>`);
     $('#rp-ok', m).onclick = () => {
       const r = $('input[name=rp]:checked', m); if (!r) { $('#rp-e', m).textContent = 'Elige qué pasa.'; return; }
-      const o = { id: ex.id || '', q: sinHTML(reviewQuestion(ex)).slice(0, 220), sol: sinHTML(solucionHTML(ex)).slice(0, 160), dada: String(dada || '').slice(0, 160), mot: +r.value, txt: $('#rp-t', m).value.trim(), d: today(), v: (Actualizar.info() || {}).html || '' };
+      const o = { id: ex.id || '', q: sinHTML(reviewQuestion(ex)).slice(0, 220), sol: sinHTML(solucionHTML(ex)).slice(0, 160), dada: String(dada || '').slice(0, 160), mot: +r.value, txt: $('#rp-t', m).value.trim(), d: today(), u: Date.now().toString(36) + rnd(1e9).toString(36), v: (Actualizar.info() || {}).html || '' };
       S.reportes = (S.reportes || []).concat([o]).slice(-60); Store.save(); App.closeModal(); this.enviar([o]);
     };
   },
-  msg(L) { return 'Reporte de la app de ortografía\n' + L.map(o => `\n• ${this.MOT[o.mot]}\nPregunta: ${o.q}\nSolución de la app: ${o.sol}${o.dada ? `\nMi respuesta: ${o.dada}` : ''}${o.txt ? `\nDetalles: ${o.txt}` : ''}\n(${o.id}${o.v ? ', v' + o.v : ''})`).join('\n'); },
+  msg(L) { return 'Reporte de Don Diccio\n' + L.map(o => `\n• ${this.MOT[o.mot]}\nPregunta: ${o.q}\nSolución de la app: ${o.sol}${o.dada ? `\nMi respuesta: ${o.dada}` : ''}${o.txt ? `\nDetalles: ${o.txt}` : ''}\n(${o.id}${o.v ? ', v' + o.v : ''})`).join('\n'); },
+  /** Manda a la hoja los que falten. Sin internet, quedan guardados y salen solos la próxima vez. */
+  async mandar() {
+    if (!REPORTES_URL || this._va) return; this._va = true;
+    try {
+      for (const o of (S.reportes || []).filter(x => !x.env)) {
+        o.u = o.u || Date.now().toString(36) + rnd(1e9).toString(36);
+        await fetch(REPORTES_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({}, o, { mot: this.MOT[o.mot] })) });
+        o.env = today(); Store.save();
+      }
+      return true;
+    } catch (e) { return false; } finally { this._va = false; }
+  },
   enviar(L) {
+    if (REPORTES_URL) return this.mandar().then(ok => toast(ok === false ? 'No hay internet. Tu reporte se enviará solo cuando vuelva.' : 'Gracias. Tu reporte se envió.', ok === false ? 'warn' : 'ok'));
     const t = this.msg(L);
     if (CONTACTO.whatsapp) location.href = `https://wa.me/${CONTACTO.whatsapp}?text=` + encodeURIComponent(t);
     else if (CONTACTO.correo) location.href = `mailto:${CONTACTO.correo}?subject=Reporte&body=` + encodeURIComponent(t);

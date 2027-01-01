@@ -1,12 +1,12 @@
 {
-  "html": 39,
+  "html": 40,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "bd9fb7df55d3ba5ba1d8cd355ca6561f58e94f8b462a576e3be6d69f72b9e8dc",
+  "sha256": "82a3382853976413772ebb00a0ab6828601bfd9079b93ab0296ee9606fa8706c",
   "htmlMinApk": 6,
-  "apk": 13,
-  "apkName": "2.2",
+  "apk": 14,
+  "apkName": "2.3",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "c45677d945fb23ec635ff1bbb088b39a5656dd06558d70c7014156d6cd819793",
-  "notas": "Planes según tu meta, retar a un amigo, saltar lo que ya sabes y compartir",
+  "apkSha256": "b8196a23f94925e08952567591c3dd57a393e7e7d2a1b8a1d3e2e34f6b517cb2",
+  "notas": "La app ahora se llama Don Diccio",
   "fecha": "2027-01-01"
 }
