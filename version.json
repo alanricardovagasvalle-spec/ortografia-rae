@@ -1,12 +1,12 @@
 {
-  "html": 34,
+  "html": 35,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "79d11c1bddf30ed92a4a8a0347b4a35e8a47c7a3eeb64036591fa058f22e87f5",
+  "sha256": "a02e6714be4ee5019d3851d999ec33097207c2080e231d85d27845ee0eac0524",
   "htmlMinApk": 6,
   "apk": 12,
   "apkName": "2.1",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "2779bea7c94faa3dddecc18b0f5c3d468ecce45900567ab827033c5aaa932a3e",
-  "notas": "Páginas perdidas, revancha y el rebelde de la semana. Y ya puedes decir «no puedo escuchar» en las pruebas",
+  "notas": "Mantén presionada una palabra para ver su significado, y guarda las que quieras aprender",
   "fecha": "2027-01-01"
 }
