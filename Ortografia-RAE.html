@@ -685,6 +685,29 @@ html:not([data-estilo=clasico]) .card>:last-child{margin-bottom:0}
 [data-estilo=teatro] .pday.done .pn{color:#18234A}
 .gap{flex-wrap:wrap;max-width:100%}
 .gopt{max-width:100%;overflow-wrap:anywhere}
+
+/* ===== Páginas perdidas, revancha, rebelde y guía de novedades (2026-12-31) ===== */
+.sellos{display:inline-flex;gap:5px;flex:none}
+.sellos i{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1.5px dashed var(--muted);display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:700;line-height:1}
+.sellos i.si{border:0;background:var(--ok);color:#fff}
+[data-theme=dark] .sellos i.si,[data-estilo=teatro] .sellos i.si{color:#0f2417}
+.sellos i.nuevo{animation:sello .45s}
+@keyframes sello{0%{transform:scale(.3)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.pag-cab{display:flex;gap:14px;align-items:center}.pag-cab>div{flex:1;min-width:0}.pag-cab p{margin-top:0}
+.row.gap.pag-btn{margin:0 0 16px}
+.pag{border-top:1px solid var(--line);padding:10px 0}.pag summary{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;cursor:pointer;list-style:none}.pag summary::-webkit-details-marker{display:none}
+.pag-q{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.pag-e{flex:1 1 100%}.pag-d{padding:10px 0 4px}
+.pag.ya .pag-q{color:var(--muted)}
+.accs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.acc-op{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.acc-op.on{border:2px solid var(--acc)}.acc-op.no svg{filter:grayscale(1);opacity:.45}.acc-op b{font-size:.85rem}
+.rebelde .reb-w,.reb-w{font-size:1.7rem;text-align:center;margin:8px 0 2px;overflow-wrap:anywhere}.rebelde .meter{margin:4px 0 12px}
+.rev{margin:16px 0}.rev-in{display:flex;gap:12px;align-items:center}.rev-in h3,.rev-in p{margin:0 0 4px}
+.rev-ad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.rev-ad>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.rev-ad b{font-size:1.5rem}.rev-ad .si{background:var(--okbg);border-color:var(--ok)}
+.nov{border:2px solid var(--acc)}.nov h3{margin:8px 0 4px}
+.nov-tip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.92rem}.nov-tip span{flex:1 1 200px}
+.nov-fi{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.nov-fi>span{min-width:0}.nov-fi .btn{flex:none}
+.g-ok{display:flex;gap:12px;align-items:center}.g-ok p{margin:0}#g-demo .card p:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -22509,7 +22532,8 @@ function haceCuanto(ts) {
 }
 function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
 function toast(msg, kind = '') {
-  const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg;
+  const ya = $$('#toasts .toast'); ya.filter(x => x.dataset.m === msg).forEach(x => x.remove());   // el mismo mensaje no se apila
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg; t.dataset.m = msg;
   $('#toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3200); setTimeout(() => t.remove(), 3800);
 }
 
@@ -23301,8 +23325,9 @@ function recordAnswer(ex, ok, ms, ctx, given) {
   if (ex.comp) { D.comp++; if (ok) D.compOk++; }
   if (ex.id && !ex.noCard && ctx !== 'diagnostico') srsGrade(ex, ok, ms);
   if (ex.id && !ex.noCard && ctx !== 'diagnostico') {
-    if (!ok) { const e = S.errores[ex.id] || (S.errores[ex.id] = { c: 0, u: uid, l: lid, ok: 0 }); e.c++; e.last = Date.now(); e.given = String(given || '').slice(0, 140); e.ok = 0; delete e.resuelto; }
-    else if (S.errores[ex.id]) { S.errores[ex.id].ok = (S.errores[ex.id].ok || 0) + 1; if (S.errores[ex.id].ok >= 3) S.errores[ex.id].resuelto = Date.now(); }
+    const pg = Paginas.anotar(ex, ok, given), nS = pg === 'sello' ? Paginas.sellos(S.errores[ex.id]) : 0;
+    if (pg === 'vuelve') setTimeout(() => toast(`📕 ¡Una página volvió al libro! Llevas ${Paginas.recuperadas()}.`, 'ok'), 500);
+    else if (pg === 'sello') setTimeout(() => toast(`✓ Sello ${nS} de ${SELLOS} en una página perdida.`, 'ok'), 500);
   }
   Store.save();
   if (typeof Racha !== 'undefined') try { Racha.tras(); } catch (e) { console.warn('Racha', e); }
@@ -23365,10 +23390,10 @@ const Session = {
     const c = Object.assign({}, b); if (p.a) c._again = true; if (p.v) c._variant = p.v; return c;
   },
   guardar() {
-    const c = this.cur; if (!c || !c.res.length) return;
+    const c = this.cur; if (!c || !c.res.length || c.efimera) return;
     S.sesiones = S.sesiones || {};
     S.sesiones[c.clave] = JSON.parse(JSON.stringify({
-      title: c.title, mode: c.mode, ctx: c.ctx, kind: c.kind, back: c.back, lan: c.lan, at: Date.now(), ms: Date.now() - c.t0,
+      title: c.title, mode: c.mode, ctx: c.ctx, kind: c.kind, back: c.back, lan: c.lan, base: c.base, sinAudio: c.sinAudio, at: Date.now(), ms: Date.now() - c.t0,
       i: c.checked ? c.i + 1 : c.i, req: Array.from(c.requeued), items: c.items.map(e => this.empacar(e)),
       res: c.res.map(x => ({ e: this.empacar(x.ex), ok: x.ok, ms: x.ms, conf: x.conf, r: { ok: x.r.ok, given: x.r.given, answerHTML: x.r.answerHTML } }))
     }));
@@ -23380,7 +23405,7 @@ const Session = {
     let i = g.i; const items = [];
     g.items.forEach((p, k) => { const e = this.desempacar(p); if (e) items.push(e); else if (k < g.i) i--; });
     const res = g.res.map(x => ({ ex: this.desempacar(x.e), ok: x.ok, ms: x.ms, conf: x.conf, r: x.r })).filter(x => x.ex);
-    return { i, items, res };
+    return Object.assign({ i, items, res }, g.base ? { base: g.base } : {}, g.sinAudio ? { sinAudio: true } : {});
   },
   /** Las lecciones y pruebas del plan esperan 14 días; lo demás, 24 horas (mañana conviene material nuevo). */
   vigente(g) { return Date.now() - g.at < (g.lan && ['leccion', 'refuerzo', 'plan'].includes(g.lan[0]) ? 14 : 1) * 86400000; },
@@ -23416,7 +23441,8 @@ const Session = {
           <div id="s-ex"></div>
           <div id="s-fb"></div>
         </div>
-        <div class="sfoot"><span class="muted small" id="s-hint">Enter = comprobar</span>${SinAudio.esDictado(ex) && c.mode !== 'test' ? '<button class="btn ghost small" id="s-sinaudio">🔇 Ahora no puedo escuchar</button>' : ''}<button class="btn primary" id="s-go">Comprobar</button></div>
+        <div class="sfoot"><span class="muted small" id="s-hint">Enter = comprobar</span>${SinAudio.esDictado(ex) ? '<button class="btn ghost small" id="s-sinaudio">🔇 Ahora no puedo escuchar</button>' : ''}<button class="btn primary" id="s-go">Comprobar</button></div>
+        ${SinAudio.esDictado(ex) ? Guia.momento('sinaudio', '¿No puedes oír el audio ahora? Toca <b>🔇 Ahora no puedo escuchar</b>. No cuenta como fallo.') : ''}
       </div>`;
     $('#s-exit').onclick = () => this.exit();
     const api = renderExercise(ex, { variant: ex._variant, onAnswer: () => { if (api.instant) setTimeout(() => this.check(), c.mode === 'test' ? 250 : 60); } });
@@ -23498,15 +23524,17 @@ const Session = {
           <div class="ring" style="--p:${score}"><span>${score}%</span></div>
           <div>
             <h2>${esc(c.title)}</h2>
-            <p class="big">${msg}</p>
+            ${c.ctx === 'revancha' || c.ctx === 'rebelde' ? '' : `<p class="big">${msg}</p>`}
             <p class="muted">${okFirst} de ${first.length} correctas a la primera · ${mins} min${aborted ? ' · sesión interrumpida' : ''}</p>
+            ${c.sinAudio ? '<p class="small muted">🔇 Sin dictados: no podías escuchar.</p>' : ''}
+            ${c.ctx === 'revancha' ? Revancha.cierre(c) : ''}
             ${c.afterHTML ? c.afterHTML(result) : ''}
           </div>
         </div>
         <div class="row gap">
-          ${wrong.length ? '<button class="btn primary" id="r-retry">🔁 Practicar los fallos</button>' : ''}
           <button class="btn" id="r-back">Continuar</button>
         </div>
+        ${Revancha.html(c, result)}
         ${wrong.length ? `<h3>Revisa tus errores (${wrong.length})</h3><div class="review">${wrong.map(w => `
           <div class="rv">
             <div class="rvq">${reviewQuestion(w.ex)}</div>
@@ -23516,7 +23544,7 @@ const Session = {
           </div>`).join('')}</div>` : '<p class="big">🎉 ¡Sin errores!</p>'}
       </div>`;
     $('#r-back').onclick = () => App.go(c.back || 'hoy');
-    const rb = $('#r-retry'); if (rb) rb.onclick = () => Session.start({ title: 'Repaso de fallos', items: shuffle(sinRepetir(wrong.map(w => w.ex))), mode: 'practice', ctx: 'fallos', back: c.back });
+    const rb = $('#r-rev'); if (rb) rb.onclick = () => Revancha.empezar(c, result);
     window.scrollTo(0, 0);
     App.updateBadges();
     try { Logros.revisar(); } catch (e) { }
@@ -23664,7 +23692,7 @@ function buildDaily(n) {
     if (fresh.length) chosen.add(wpick(fresh, id => Aprende.typeW(C.ex[id].t)));
   }
   // errores no resueltos
-  Object.entries(S.errores).filter(([id, e]) => !e.resuelto && C.ex[id]).sort((a, b) => b[1].c - a[1].c).forEach(([id]) => { if (chosen.size < n) chosen.add(id); });
+  Paginas.paraHoy(n).forEach(e => { if (chosen.size < n) chosen.add(e.id); });
   // relleno: cualquier cosa de lo aprendido
   if (chosen.size < n) pickFromLessons(done.map(l => l.id), n - chosen.size).forEach(e => chosen.add(e.id));
   // oraciones nuevas del motor, hechas con tus errores (≈20 %)
@@ -24457,27 +24485,36 @@ function _dCara(st) {
   return g;
 }
 /** Cuerpo de Don Diccio en coordenadas -50..50. */
-function diccioCuerpo(st, sombra = true) {
+/** Lo que se gana en «Páginas perdidas» (paginas.js). */
+function _dAcc(a, st) {
+  if (a === 'mono') return '<path d="M3,31 l-12,-6 v12z M3,31 l12,-6 v12z" fill="#3D7BFF" stroke="#18234A" stroke-width="1.4" stroke-linejoin="round"/><circle cx="3" cy="31" r="3.4" fill="#18234A"/>';
+  if (a === 'sombrero' && st !== 'cele' && st !== 'dorm') return '<rect x="-15" y="-51" width="34" height="15" rx="2" fill="#18234A"/><rect x="-15" y="-41" width="34" height="4" fill="#FFB020"/><rect x="-25" y="-38" width="54" height="5" rx="2.5" fill="#18234A"/>';
+  if (a === 'bufanda') return '<rect x="-34" y="23" width="68" height="9" rx="4.5" fill="#2BA88B"/><rect x="12" y="27" width="11" height="19" rx="3" fill="#2BA88B"/><path d="M12,39 h11 M-20,23 v9 M-4,23 v9" stroke="#FFF8EC" stroke-width="2"/>';
+  return '';
+}
+function diccioCuerpo(st, sombra = true, acc = '') {
   const { AC, R, RD, P } = DICCIO;
   let g = sombra ? `<rect x="-26" y="43" width="52" height="5" rx="2.5" fill="#000" opacity=".12"/>` : '';
   const rot = st === 'dorm' ? 'rotate(-8 0 30)' : st === 'triste' ? 'translate(0 3)' : '';
   g += `<g transform="${rot}">`;
+  if (acc === 'capa') g += '<path d="M-28,-26 Q-48,10 -47,42 Q-24,34 0,42 Q24,34 47,42 Q48,10 28,-26z" fill="#3D7BFF" stroke="#18234A" stroke-width="1.4"/>';
   if (st === 'cele') g += `<rect x="-44" y="-20" width="9" height="22" rx="4.5" fill="${RD}" transform="rotate(-35 -40 -9)"/><rect x="35" y="-20" width="9" height="22" rx="4.5" fill="${RD}" transform="rotate(35 40 -9)"/>`;
   else if (st === 'preo') g += `<rect x="-40" y="-14" width="9" height="20" rx="4.5" fill="${RD}" transform="rotate(25 -36 -4)"/><rect x="31" y="-14" width="9" height="20" rx="4.5" fill="${RD}" transform="rotate(-25 36 -4)"/>`;
   else { const a = st === 'triste' ? 5 : 20; g += `<rect x="-39" y="4" width="8" height="18" rx="4" fill="${RD}" transform="rotate(${a} -35 13)"/><rect x="31" y="4" width="8" height="18" rx="4" fill="${RD}" transform="rotate(${-a} 35 13)"/>`; }
   g += `<rect x="-15" y="36" width="11" height="7" rx="3.5" fill="${AC}"/><rect x="4" y="36" width="11" height="7" rx="3.5" fill="${AC}"/>`;
   g += `<rect x="-32" y="-36" width="64" height="74" rx="12" fill="${R}"/><rect x="-26" y="28" width="58" height="10" rx="4" fill="${P}"/><rect x="-32" y="-36" width="10" height="74" rx="5" fill="${RD}"/>`;
   g += `<rect x="18" y="-36" width="7" height="16" fill="${AC}"/><path d="M18,-20 l3.5,-4 l3.5,4z" fill="${R}"/>`;
-  g += `<g transform="translate(3 0)">${_dCara(st)}</g></g>`;
+  g += `<g transform="translate(3 0)">${_dCara(st)}</g>${_dAcc(acc, st)}</g>`;
   if (st === 'dorm') g += `<path d="M-22,-36 Q-10,-58 14,-38 Z" fill="#7C9BFF"/><circle cx="16" cy="-38" r="4.5" fill="#fff" stroke="#7C9BFF" stroke-width="1.5"/><path d="M27,-36 h8 l-8,9 h8" fill="none" stroke="#7E93C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38,-47 h6 l-6,7 h6" fill="none" stroke="#7E93C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   if (st === 'cele') g += `<path d="M-14,-36 l4,-12 l6,7 l4,-10 l4,10 l6,-7 l4,12z" fill="${AC}" stroke="#C98A00" stroke-width="1"/>` +
     [['#FF5C7A', -44, -40], ['#2BD18B', 40, -44], ['#3D7BFF', -46, 26], ['#A879FF', 42, 28], ['#FFB020', -40, -8]].map(([c, x, y]) => `<rect x="${x}" y="${y}" width="6" height="6" rx="1.5" fill="${c}" transform="rotate(25 ${x} ${y})"/>`).join('');
   return g;
 }
 /** SVG del personaje (fondo transparente). */
-function diccioSVG(st = 'tranq', size = 96, extra = '') {
+function diccioSVG(st = 'tranq', size = 96, extra = '', acc = null) {
+  if (acc === null) acc = typeof S !== 'undefined' && S.profile && S.profile.accesorio || '';
   if (DICCIO.ESTADOS.indexOf(st) < 0) st = 'tranq';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -52 100 104" width="${size}" height="${size}" class="diccio ${extra}" role="img" aria-label="Don Diccio ${DICCIO.NOMBRE[st]}">${diccioCuerpo(st)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -52 100 104" width="${size}" height="${size}" class="diccio ${extra}" role="img" aria-label="Don Diccio ${DICCIO.NOMBRE[st]}">${diccioCuerpo(st, true, acc)}</svg>`;
 }
 /** SVG del ícono de la app: la cara grande sobre fondo azul noche. */
 function diccioIconoSVG(st = 'tranq', size = 192, forma = 'redondo') {
@@ -24491,7 +24528,7 @@ if (typeof module !== 'undefined') module.exports = { DICCIO, diccioCuerpo, dicc
 'use strict';
 const NAV = [
   ['hoy', '🏠', 'Hoy'], ['plan', '🗓️', 'Plan de 6 meses'], ['temario', '📚', 'Temario'], ['practica', '🏋️', 'Práctica libre'], ['oraciones', '✨', 'Oraciones para ti'],
-  ['pruebas', '📝', 'Pruebas'], ['progreso', '📈', 'Mi progreso'], ['errores', '📕', 'Cuaderno de errores'],
+  ['pruebas', '📝', 'Pruebas'], ['progreso', '📈', 'Mi progreso'], ['errores', '📕', 'Páginas perdidas'],
   ['tarjetas', '🃏', 'Tarjetas de reglas'], ['ajustes', '⚙️', 'Respaldo y ajustes'], ['ayuda', '❓', 'Cómo funciona']
 ];
 
@@ -24637,6 +24674,7 @@ const Views = {
       </div>
       ${backupOld ? (Nativo.has ? `<div class="alert warn">💾 La copia de seguridad en tu teléfono no se ha podido guardar en los últimos días. <button class="btn small" id="h-copia">Guardar copia ahora</button></div>` : `<div class="alert warn">💾 Hace más de una semana que no guardas una copia externa de tu progreso. <button class="btn small" onclick="App.go('ajustes')">Proteger mi progreso</button></div>`) : ''}
       ${Store.fileHandle && !Store.filePerm ? `<div class="alert warn">💾 El respaldo automático en archivo necesita tu permiso otra vez (el navegador lo pide al volver a abrir). <button class="btn small" id="h-recon">Reactivar respaldo</button></div>` : ''}
+      ${Guia.html()}
       ${sesionesHTML()}
       ${Racha.html()}
       ${relearnHTML()}
@@ -24661,13 +24699,13 @@ const Views = {
       <div class="grid3">
         <div class="card act" id="h-daily"><div class="huge">🏋️</div><h3>Práctica diaria</h3><p class="muted">${due ? `${due} ejercicios para repasar + nuevos, mezclados` : 'Ejercicios mezclados de lo que ya estudiaste'}</p></div>
         <div class="card act" id="h-dict"><div class="huge">🎧</div><h3>Dictado del día</h3><p class="muted">Escucha y escribe; se corrige palabra por palabra</p></div>
-        <div class="card act" id="h-err"><div class="huge">📕</div><h3>Mis errores</h3><p class="muted">${Object.values(S.errores).filter(x => !x.resuelto).length} errores por resolver</p></div>
+        <div class="card act" id="h-err"><div class="huge">📕</div><h3>Páginas perdidas</h3><p class="muted">${(() => { const n = Paginas.perdidas().length, R = Rebelde.actual(); return (n ? `${n} por recuperar` : 'El libro está completo') + (R && !R.vencido ? '. Te espera el rebelde de la semana' : ''); })()}</p></div>
       </div>
       ${Liga.html(true)}
       ${Gen.ready ? (() => { const dk = Gen.dueKeys().length; return `<div class="card act gencard" id="h-gen"><div class="huge">✨</div><div><h3>Oraciones para ti</h3><p class="muted">${dk ? `<b>${dk}</b> palabra(s) o regla(s) que fallaste vuelven hoy en oraciones nuevas.` : 'Oraciones que nunca viste, armadas con lo que más te cuesta.'}</p></div></div>`; })() : ''}
       `;
     const go = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
-    bindSesiones(main);
+    bindSesiones(main); Guia.bind(main);
     go('#h-rev', () => startReviewTest());
     go('#h-recon', () => Store.reconnectFile().then(() => App.refresh()));
     go('#h-copia', () => { Nativo.lastAuto = 0; Store.saveNow(true); App.refresh(); toast(S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'Copia guardada en Descargas › OrtografiaRAE' : 'No se pudo guardar la copia. Revisa el permiso de archivos de la app.', S.backup.lastFile && Date.now() - S.backup.lastFile < 60000 ? 'ok' : 'warn'); });
@@ -25046,28 +25084,6 @@ const Views = {
     b('#go-unit', () => genSession('unit', 'oraciones', $('#go-u', main).value));
   },
 
-  errores(main) {
-    const list = Object.entries(S.errores).filter(([id]) => C.ex[id]).sort((a, b) => (a[1].resuelto ? 1 : 0) - (b[1].resuelto ? 1 : 0) || b[1].c - a[1].c);
-    const open = list.filter(x => !x[1].resuelto);
-    const byU = {}; open.forEach(([id, e]) => byU[e.u] = (byU[e.u] || 0) + 1);
-    main.innerHTML = `<h1>📕 Cuaderno de errores</h1>
-      <p class="muted">Aquí se guarda todo lo que fallas. Un error se da por <b>resuelto</b> cuando lo aciertas 3 veces seguidas. Repasar tus propios errores es de lo más eficaz que existe.</p>
-      ${open.length ? `<div class="card"><div class="row gap wrap"><button class="btn primary" id="er-all">Practicar mis ${Math.min(open.length, 25)} errores más frecuentes</button>${CCC.lista().length ? '<button class="btn" id="er-ccc">✍️ Copiar, tapar y comparar</button>' : ''}</div>
-        ${CCC.lista().length ? '<p class="small muted">✍️ <b>Copiar, tapar y comparar:</b> miras la palabra con la letra difícil resaltada, la copias, se tapa y la escribes de memoria. Fija la ortografía mucho más que releer.</p>' : ''}
-        <p class="small">Por unidad: ${Object.entries(byU).sort((a, b) => b[1] - a[1]).map(([u, n]) => `${C.unitById[u] ? C.unitById[u].icono + ' ' + esc(C.unitById[u].titulo) : u}: <b>${n}</b>`).join(' · ')}</p></div>` : '<div class="card"><p class="big">🎉 No tienes errores pendientes.</p></div>'}
-      ${(() => { const g = Gen.tracked().filter(x => x.estado === 'fallada'); return g.length ? `<div class="card"><h3>✨ Fallos en oraciones generadas (${g.length})</h3><p class="small">${g.slice(0, 30).map(x => `<span class="chip bad">${esc(x.lab)}</span>`).join(' ')}</p><button class="btn" id="er-gen">Practicarlos en oraciones nuevas</button></div>` : ''; })()}
-      <div class="review">${list.slice(0, 150).map(([id, e]) => { const ex = C.ex[id]; return `<div class="rv ${e.resuelto ? 'solved' : ''}">
-        <div class="row between"><span class="pill">${TIPO_NOMBRE[ex.t]}</span><span class="small muted">${e.c} fallo(s)${e.resuelto ? ' · ✔ resuelto' : ` · aciertos seguidos: ${e.ok || 0}/3`}</span></div>
-        <div class="rvq">${reviewQuestion(ex)}</div>
-        ${e.given ? tuRespuestaHTML(ex, e.given) : ''}
-        <div class="exp">${ex.exp}</div>
-        <div class="row gap wrap">${C.lessonById[ex.lec] ? `<a class="small" href="#leccion/${ex.lec}">📖 ${esc(C.lessonById[ex.lec].titulo)}</a>` : ''}${!e.resuelto && CCC.objetivos(id).length ? `<button class="btn ghost small" data-ccc="${id}">✍️ Entrenar esta palabra</button>` : ''}</div></div>`; }).join('')}</div>`;
-    const eg = $('#er-gen', main); if (eg) eg.onclick = () => genSession('fallos', 'errores');
-    const ec = $('#er-ccc', main); if (ec) ec.onclick = () => App.go('ccc');
-    $$('[data-ccc]', main).forEach(x => x.onclick = () => App.go('ccc', x.dataset.ccc));
-    const b = $('#er-all', main); if (b) b.onclick = () => Session.start({ title: 'Mis errores', items: open.slice(0, 25).map(([id]) => C.ex[id]), mode: 'practice', ctx: 'errores', back: 'errores' });
-  },
-
   tarjetas(main) {
     const done = doneLessons();
     const pool = (done.length ? done : C.lessons.slice(0, 3));
@@ -25177,6 +25193,7 @@ const Views = {
 
   ayuda(main) {
     main.innerHTML = `<h1>❓ Cómo funciona este método</h1>
+      ${Guia.listaHTML()}
       <div class="card"><h3>La base</h3><p>Todo el contenido normativo sale de la <i>Ortografía de la lengua española</i> de la Real Academia Española y la Asociación de Academias (2010): letras, tildes, puntuación, signos auxiliares, mayúsculas, unión y separación de palabras, abreviaciones, extranjerismos, nombres propios y expresiones numéricas. Los ejemplos y explicaciones alternativas están creados para aprender con ellos.</p></div>
       <div class="card"><h3>Los 7 principios que aplica (los mismos que usan las academias virtuales y la ciencia del aprendizaje)</h3><ol>
         <li><b>Varias explicaciones para cada regla.</b> La regla, el porqué histórico, en palabras sencillas, con una comparación, un truco, un esquema y los errores típicos. Si una no te convence, otra lo hará.</li>
@@ -25185,7 +25202,7 @@ const Views = {
         <li><b>Repetición espaciada:</b> cada ejercicio y cada lección vuelven justo cuando estás por olvidarlos (1, 3, 7, 16, 35 y 75 días). Si fallas, vuelven antes.</li>
         <li><b>Práctica intercalada:</b> la práctica diaria mezcla temas, como ocurre al escribir de verdad.</li>
         <li><b>Dictado y corrección de textos:</b> el método clásico de las academias: escuchar, escribir, comparar palabra por palabra y corregir.</li>
-        <li><b>Medir para mejorar:</b> tasa de error, comprensión del porqué, retención y constancia, con tu cuaderno de errores personal.</li></ol></div>
+        <li><b>Medir para mejorar:</b> tasa de error, comprensión del porqué, retención y constancia, con tus páginas perdidas: los errores que vas recuperando.</li></ol></div>
       <div class="card"><h3>Ritmo, refuerzo y actualizaciones</h3><ul>
         <li><b>Una lección nueva al día</b> (o dos, si te ganas la extra): la memoria fija lo aprendido mientras duermes. Lo ya aprendido puedes practicarlo sin límite.</li>
         <li><b>Refuerzo guiado:</b> si una lección te sale por debajo del 60 %, al día siguiente vuelve explicada de otra forma, a partir de tus propios errores.</li>
@@ -25199,7 +25216,7 @@ const Views = {
         <li>${Nativo.has ? 'Abre la app (la notificación te avisa a tu hora).' : 'Abre la página (o deja que se abra sola a tu hora).'} Si aparece una <b>prueba de repaso</b>, hazla primero.</li>
         <li>Haz la <b>tarea del día del plan</b> (lección nueva, prueba o integración).</li>
         <li>Completa tu <b>práctica diaria</b> hasta cumplir la meta.</li>
-        <li>Si te sobra tiempo: dictado, tarjetas o cuaderno de errores.</li></ol></div>
+        <li>Si te sobra tiempo: dictado, tarjetas o páginas perdidas.</li></ol></div>
       ${Nativo.has ? '' : `<div class="card"><h3>Atajos</h3><ul><li><kbd>Enter</kbd> comprueba y pasa al siguiente ejercicio.</li><li><kbd>1</kbd>–<kbd>4</kbd> eligen opción en preguntas de opción múltiple.</li><li>La barra de letras (á, é, ñ, ¿, «…) inserta caracteres especiales.</li></ul></div>`}
       <div class="card"><h3>Sobre el guardado</h3><p>${Nativo.has ? 'Tu progreso se guarda solo, en cada respuesta, y además en una copia en <b>Descargas › OrtografiaRAE</b> que se conserva aunque desinstales la app. Si cambias de teléfono, envía esa copia a Drive desde Ajustes.' : 'Tu progreso se guarda solo, en cada respuesta, en varias capas a la vez (ver «Respaldo y ajustes»). Para no perderlo nunca: conecta el <b>archivo de respaldo automático</b> o descarga de vez en cuando el <b>HTML con tu progreso</b>.'}</p></div>`;
   },
@@ -25559,7 +25576,8 @@ const LOGROS = [
   ['madrugador', '🌅', 'Madrugador', 'Practicaste antes de las 8:00 en 3 días', c => c.madr >= 3],
   ['nocturno', '🦉', 'Ave nocturna', 'Practicaste después de las 22:00 en 3 días', c => c.noct >= 3],
   ['unidad', '🏅', 'Unidad dominada', 'Dominio de 80 % o más en una unidad', c => c.unidad],
-  ['errores', '🧽', 'Borrón y cuenta nueva', 'Resolviste 25 errores de tu cuaderno', c => c.resueltos >= 25],
+  ['errores', '🧽', 'Borrón y cuenta nueva', 'Recuperaste 25 páginas perdidas', c => c.resueltos >= 25],
+  ['rebelde', '⚔️', 'Domador de rebeldes', 'Venciste al rebelde de la semana', c => c.rebelde >= 1],
   ['retos', '🧠', 'Reto de bolsillo', '10 aciertos en retos desde la notificación', c => c.retos >= 10],
   ['salvada', '🛟', 'Sobreviviente', 'Recuperaste una racha', c => c.salvadas >= 1],
   ['liga', '🏆', 'Me supero', 'Ganaste 4 semanas a tu yo de la semana anterior', c => c.liga >= 4],
@@ -25583,7 +25601,7 @@ const Logros = {
       perfecta: S.tests.some(t => t.score === 100 && (t.n || 0) >= 10),
       refuerzo: Object.values(S.lessons).some(L => L.refHist && L.refHist.some(h => (h.score != null ? h.score : h[1]) >= 70)),
       unidad: C.units.some(u => S.lessons[u.lecciones[0].id] && unitMastery(u.id) >= 80),
-      resueltos: Object.values(S.errores).filter(e => e.resuelto).length,
+      resueltos: Paginas.maximo(), rebelde: (S.rebelde && S.rebelde.n) || 0,
       retos: (S.notif && S.notif.retos && S.notif.retos.ok) || 0,
       salvadas: Racha.st().salvadas, liga: ((S.liga && S.liga.hist) || []).filter(h => h.gane).length
     };
@@ -25774,8 +25792,7 @@ const Avisos = {
     S.log.push([a.at, ex.id || '', uid, lid, ex.t, ok ? 1 : 0, 8000, ex.comp ? 1 : 0, 'notif']);
     if (ex.id && !ex.noCard) {
       srsGrade(ex, ok, 8000);
-      if (!ok) { const e = S.errores[ex.id] || (S.errores[ex.id] = { c: 0, u: uid, l: lid, ok: 0 }); e.c++; e.last = a.at; e.given = String(a.given || '').slice(0, 140); e.ok = 0; delete e.resuelto; }
-      else if (S.errores[ex.id]) { S.errores[ex.id].ok = (S.errores[ex.id].ok || 0) + 1; if (S.errores[ex.id].ok >= 3) S.errores[ex.id].resuelto = a.at; }
+      Paginas.anotar(ex, ok, a.given, a.at);
     }
     const D = S.days[d] || (S.days[d] = { n: 0, ok: 0, ms: 0, xp: 0, comp: 0, compOk: 0 }); D.nq = (D.nq || 0) + 1;
     N.retos.n++; if (ok) N.retos.ok++;
@@ -26198,12 +26215,232 @@ Views.ccc = function (main, soloId) {
     main.innerHTML = `<h1>✍️ Copiar, tapar y comparar</h1><div class="card center">${diccioSVG(ok === res.length ? 'cele' : 'feliz', 110)}
       <p class="big">${ok} de ${res.length} palabras escritas de memoria a la primera.</p>
       <p>${res.map(r => `<span class="chip ${r.primera ? 'okc' : 'badc'}">${r.primera ? '✔' : '↺'} ${esc(r.ok)}</span>`).join(' ')}</p>
-      <p class="small muted">${min} min. Cada error se da por resuelto al acertarlo 3 veces seguidas; los que fallaste vuelven pronto en tus repasos.</p>
+      <p class="small muted">${min} min. Cada página vuelve al libro con 3 sellos, uno por día; las que fallaste vuelven pronto en tus repasos.</p>
       <div class="row gap center wrap">${CCC.lista().length ? '<button class="btn primary" id="c-otra">Otra ronda</button>' : ''}<button class="btn" id="c-back">Volver al cuaderno</button></div></div>`;
     const a = $('#c-otra', main); if (a) a.onclick = () => App.go('ccc');
     $('#c-back', main).onclick = () => App.go('errores');
   };
   pinta();
+};
+
+/* ===== guia.js — presenta cada función nueva y enseña a usarla haciéndola =====
+   Regla del proyecto: ninguna función nueva se publica sin su guía aquí.
+   hoy: true  → se anuncia con una tarjeta en «Hoy» (una por día como máximo).
+   hoy: false → se presenta en su momento (Guia.momento) y queda en la lista de Novedades. */
+'use strict';
+
+const GUIAS = [
+  { id: 'paginas', hoy: true, ic: '📕', t: 'Páginas perdidas', txt: 'Tus errores ahora son páginas que se le cayeron a Don Diccio. Ayúdalo a recuperarlas.', ir: 'errores', irT: 'Ver mis páginas',
+    demo(box, listo) {
+      let n = 2; const ver = nuevo => {
+        box.innerHTML = `<p>Cada acierto pone <b>un sello</b>, uno por día. A esta página le falta el último. Responde:</p><div class="card pag-demo"><div class="row between"><b>${n < 3 ? 'El agua va a her_ir' : 'El agua va a hervir'}</b>${Paginas.html(n, nuevo)}</div>${n < 3 ? '<div class="row gap"><button class="btn" data-o="v">v</button><button class="btn" data-o="b">b</button></div>' : '<p class="ok"><b>¡La página volvió al libro!</b></p>'}</div>`;
+        $$('[data-o]', box).forEach(b => b.onclick = () => { if (b.dataset.o === 'v') { n = 3; ver(2); listo('Si fallas no pierdes los sellos que ya tenías. Y cada 25 páginas, Don Diccio estrena algo.'); } else toast('Casi. «Hervir» es una de las tres con v: hervir, servir y vivir.'); });
+      }; ver(-1);
+    } },
+  { id: 'rebelde', hoy: true, ic: '⚔️', t: 'El rebelde de la semana', txt: 'Cada lunes, la palabra que más te ha ganado se convierte en tu rival.', ir: 'errores', irT: 'Ir a Páginas perdidas',
+    demo(box, listo) {
+      let v = 3; const ver = () => {
+        box.innerHTML = `<p>Se vence en <b>tres rondas</b>, cada una más difícil. Prueba la primera:</p><div class="card"><p class="reb-w">zana_oria</p><div class="row between small"><span>Fuerza del rebelde</span><b>${v} de 3</b></div><div class="meter thin"><div style="width:${Math.round(v / 3 * 100)}%"></div></div>${v === 3 ? '<div class="row gap"><button class="btn" data-o="1">zanahoria</button><button class="btn" data-o="0">zanaoria</button></div>' : '<p class="ok"><b>¡Primer golpe!</b></p>'}</div>`;
+        $$('[data-o]', box).forEach(b => b.onclick = () => { if (b.dataset.o === '1') { v = 2; ver(); listo('Lo que ganas se guarda: puedes terminarlo otro día de la semana.'); } else toast('Esa es la que usa el rebelde. Lleva h en medio.'); });
+      }; ver();
+    } },
+  { id: 'revancha', hoy: false, ic: '🔁', t: 'La revancha', txt: 'Al terminar con fallos, puedes ganarles ahí mismo.',
+    demo(box, listo) {
+      const ver = si => {
+        box.innerHTML = `<p>Imagina que terminaste con <b>9 de 10</b>. Esta se te escapó:</p><div class="card"><p class="big">Deja el auto en el ____.</p>${si ? '<div class="rev-ad"><div><span class="small muted">Antes</span><b>90 %</b></div><div class="si"><span class="small">Con la revancha</span><b>100 %</b></div></div>' : '<div class="row gap"><button class="btn" data-o="0">garage</button><button class="btn" data-o="1">garaje</button></div>'}</div>`;
+        $$('[data-o]', box).forEach(b => b.onclick = () => { if (b.dataset.o === '1') { ver(true); listo('Tu nota original no cambia. La revancha te sirve para no irte con la duda.'); } else toast('Casi. En español termina en -aje.'); });
+      }; ver(false);
+    } },
+  { id: 'sinaudio', hoy: false, ic: '🔇', t: 'Ahora no puedo escuchar', txt: 'Cambia los dictados cuando no puedas oír el audio, también en las pruebas.',
+    demo(box, listo) {
+      const ver = si => {
+        box.innerHTML = `<p>Estás en una prueba, sale un dictado y no puedes poner el audio. Toca el botón 🔇:</p><div class="card">${si ? '<p class="small muted">En lugar del dictado</p><p class="big">¿Cuál está bien escrita?</p><p>jirafa · girafa</p>' : '<p>🎧 Escucha y escribe lo que oyes.</p><button class="btn ghost" data-o="1">🔇 Ahora no puedo escuchar</button>'}</div>`;
+        $$('[data-o]', box).forEach(b => b.onclick = () => { ver(true); listo('No cuenta como fallo. En las pruebas se cambia por otra pregunta de la misma lección.'); });
+      }; ver(false);
+    } }
+];
+
+const Guia = {
+  LANZ: Date.UTC(2026, 11, 31),   // quien empezó después ya conoce la app así: no se le anuncia como novedad
+  st() { return S.guias || (S.guias = {}); },
+  de(id) { const s = this.st(); return s[id] || (s[id] = {}); },
+  vista(id) { const g = this.de(id); if (!g.v) { g.v = today(); Store.save(); } },
+  /** La novedad que toca anunciar hoy, si hay. */
+  pendiente() {
+    if (!doneLessons().length || (S.created || 0) > this.LANZ) return null;
+    const s = this.st(), t = today(); if (s._d === t) return null;     // ya atendió una hoy
+    return GUIAS.find(g => { if (!g.hoy) return false; const e = s[g.id] || {}; return !e.v && (e.pos || 0) < 2 && !(e.posD && diffDays(e.posD, t) < 2) && !((e.imp || []).length >= 4 && e.imp.indexOf(t) < 0); }) || null;
+  },
+  html() {
+    const g = this.pendiente(); if (!g) return '';
+    const e = this.de(g.id), t = today(); e.imp = e.imp || []; if (e.imp.indexOf(t) < 0) { e.imp.push(t); Store.save(); }
+    return `<div class="card nov"><span class="pill">✨ Novedad</span><h3>${g.ic} ${esc(g.t)}</h3><p>${esc(g.txt)}</p><div class="row gap wrap"><button class="btn primary" id="nov-si">Probar ahora</button><button class="btn ghost" id="nov-no">Después</button></div></div>`;
+  },
+  bind(main) {
+    const g = this.pendiente(); if (!g) return;
+    const a = $('#nov-si', main), b = $('#nov-no', main);
+    if (a) a.onclick = () => App.go('guia', g.id);
+    if (b) b.onclick = () => { const e = this.de(g.id); e.pos = (e.pos || 0) + 1; e.posD = today(); this.st()._d = today(); Store.save(); App.refresh(); toast('Cuando quieras, está en «Cómo funciona» › Novedades.'); };
+  },
+  /** Explicación breve la primera vez que se llega a una función. Se va al tocar «Entendido» o tras verla dos días. */
+  momento(id, txt) {
+    const e = this.de(id); if (e.v) return ''; const t = today();
+    e.imp = e.imp || []; if (e.imp.indexOf(t) < 0) { if (e.imp.length >= 2) { this.vista(id); return ''; } e.imp.push(t); Store.save(); }
+    return `<div class="nov-tip"><span>✨ <b>Nuevo.</b> ${txt}</span><button type="button" class="btn ghost small" onclick="Guia.vista('${id}');this.parentNode.remove()">Entendido</button></div>`;
+  },
+  listaHTML() {
+    return `<div class="card" id="novedades"><h3>✨ Novedades</h3><p class="small muted">Aprende a usar cada función probándola. Nada de esto cuenta para tu nota.</p>${GUIAS.map(g => `<div class="nov-fi"><span>${g.ic} <b>${esc(g.t)}</b><br><span class="small muted">${esc(g.txt)}</span></span><a class="btn small" href="#guia/${g.id}">Ver guía</a></div>`).join('')}</div>`;
+  }
+};
+
+Views.guia = function (main, id) {
+  const g = GUIAS.find(x => x.id === id); if (!g) return App.go('ayuda');
+  main.innerHTML = `<h1>${g.ic} ${esc(g.t)}</h1><p class="small muted">Prueba guiada: no cuenta para tu nota.</p><div id="g-demo"></div><div id="g-fin" aria-live="polite"></div><div class="row gap wrap" id="g-btn"><button class="btn ghost" id="g-salir">Saltar</button></div>`;
+  const cerrar = a => { Guia.vista(id); Guia.st()._d = today(); Store.save(); App.go(a || 'hoy'); };
+  $('#g-salir', main).onclick = () => cerrar();
+  g.demo($('#g-demo', main), txt => {
+    Guia.vista(id); Guia.st()._d = today(); Store.save();
+    $('#g-fin', main).innerHTML = `<div class="card g-ok">${diccioSVG('feliz', 64)}<p><b>¡Así se usa!</b><br>${txt}</p></div>`;
+    $('#g-btn', main).innerHTML = `<button class="btn primary" id="g-ok">Entendido</button>${g.ir ? `<button class="btn" id="g-ir">${esc(g.irT)}</button>` : ''}`;
+    $('#g-ok', main).onclick = () => cerrar(); const i = $('#g-ir', main); if (i) i.onclick = () => cerrar(g.ir);
+  });
+};
+
+/* ===== paginas.js — «Páginas perdidas», revancha y el rebelde de la semana =====
+   Cada error es una página que se le cayó a Don Diccio. Acertarla pone un sello, uno por día como máximo:
+   recordar en días distintos fija mucho más que acertar tres veces seguidas (práctica espaciada).
+   Con 3 sellos la página vuelve al libro. Fallar no quita sellos. */
+'use strict';
+
+const SELLOS = 3;
+const ACCESORIOS = [
+  { n: 25, id: 'mono', t: 'Moño elegante' }, { n: 50, id: 'sombrero', t: 'Sombrero de copa' },
+  { n: 75, id: 'bufanda', t: 'Bufanda de viaje' }, { n: 100, id: 'capa', t: 'Capa de superhéroe' }
+];
+const Paginas = {
+  sellos(e) { return e.resuelto ? SELLOS : Math.min(SELLOS - 1, e.sel != null ? e.sel : (e.ok || 0)); },
+  hoy(e) { return e.selD === today(); },
+  /** Anota un fallo o un acierto en el cuaderno. Devuelve 'vuelve' si la página se recupera con este acierto. */
+  anotar(ex, ok, given, at) {
+    at = at || Date.now(); const d = dkey(new Date(at)); let e = S.errores[ex.id];
+    if (!ok) {
+      if (!e) e = S.errores[ex.id] = { c: 0, u: ex.u || 'mix', l: ex.lec || '', ok: 0, sel: 0 };
+      e.sel = e.resuelto ? 1 : this.sellos(e);          // una página que se vuelve a caer conserva un sello
+      e.c++; e.last = at; e.given = String(given || '').slice(0, 140); e.ok = 0; delete e.resuelto; return '';
+    }
+    if (!e) return '';
+    e.ok = (e.ok || 0) + 1;
+    if (e.resuelto || e.selD === d) return '';
+    e.sel = this.sellos(e) + 1; e.selD = d;
+    if (e.sel < SELLOS) return 'sello';
+    e.resuelto = at; S.paginasMax = Math.max(S.paginasMax || 0, this.recuperadas()); return 'vuelve';
+  },
+  lista() { return Object.entries(S.errores).filter(([id]) => C.ex[id]); },
+  perdidas() { return this.lista().filter(([, e]) => !e.resuelto); },
+  recuperadas() { return Object.values(S.errores).filter(e => e.resuelto).length; },
+  /** Para los premios cuenta el máximo alcanzado: lo ganado no se pierde si una página se vuelve a caer. */
+  maximo() { return Math.max(S.paginasMax || 0, this.recuperadas()); },
+  html(n, nuevo) { return `<span class="sellos" role="img" aria-label="${n} de ${SELLOS} sellos">${Array.from({ length: SELLOS }, (_, i) => `<i class="${i < n ? 'si' : ''}${i === nuevo ? ' nuevo' : ''}">${i < n ? '✓' : ''}</i>`).join('')}</span>`; },
+  /** Las que hoy pueden ganar sello van primero; luego, las más falladas. */
+  paraHoy(n) { return this.perdidas().sort((a, b) => (this.hoy(a[1]) ? 1 : 0) - (this.hoy(b[1]) ? 1 : 0) || this.sellos(b[1]) - this.sellos(a[1]) || b[1].c - a[1].c).slice(0, n).map(([id]) => C.ex[id]); },
+  premiosHTML() {
+    const m = this.maximo(), puesto = S.profile.accesorio || '';
+    return `<div class="accs">${ACCESORIOS.map(a => { const si = m >= a.n; return `<button type="button" class="acc-op ${si ? '' : 'no'} ${puesto === a.id ? 'on' : ''}" data-acc="${a.id}" aria-pressed="${puesto === a.id}">${diccioSVG('feliz', 58, '', a.id)}<b>${esc(a.t)}</b><span class="small muted">${si ? (puesto === a.id ? 'Puesto' : 'Poner') : a.n + ' páginas'}</span></button>`; }).join('')}</div>`;
+  }
+};
+
+Views.errores = function (main) {
+  const per = Paginas.perdidas().sort((a, b) => Paginas.sellos(b[1]) - Paginas.sellos(a[1]) || b[1].c - a[1].c), rec = Paginas.lista().filter(([, e]) => e.resuelto).sort((a, b) => b[1].resuelto - a[1].resuelto);
+  const tot = Paginas.recuperadas(), meta = (Math.floor(tot / 25) + 1) * 25; const listas = per.filter(([, e]) => !Paginas.hoy(e)).length;
+  const hayCCC = CCC.lista().length > 0;
+  const fila = ([id, e]) => { const ex = C.ex[id]; return `<details class="pag ${e.resuelto ? 'ya' : ''}"><summary><span class="pag-q">${reviewQuestion(ex)}</span>${Paginas.html(Paginas.sellos(e))}<span class="small muted pag-e">${e.resuelto ? 'De vuelta en el libro' : Paginas.hoy(e) ? 'Sello de hoy puesto' : Paginas.sellos(e) === SELLOS - 1 ? '¡Le falta uno!' : 'Puede ganar sello hoy'}</span></summary>
+    <div class="pag-d"><span class="pill">${TIPO_NOMBRE[ex.t]}</span> <span class="small muted">${e.c} ${e.c === 1 ? 'fallo' : 'fallos'}</span>${e.given ? tuRespuestaHTML(ex, e.given) : ''}<div class="exp">${ex.exp || ''}</div>
+    <div class="row gap wrap">${C.lessonById[ex.lec] ? `<a class="small" href="#leccion/${ex.lec}">📖 ${esc(C.lessonById[ex.lec].titulo)}</a>` : ''}${!e.resuelto && CCC.objetivos(id).length ? `<button class="btn ghost small" data-ccc="${id}">✍️ Entrenar esta palabra</button>` : ''}</div></div></details>`; };
+  const g = Gen.tracked().filter(x => x.estado === 'fallada');
+  main.innerHTML = `<h1>📕 Páginas perdidas</h1>
+    <div class="card pag-cab">${diccioSVG(per.length ? 'tranq' : 'cele', 84)}<div><p>${per.length ? `A Don Diccio se le cayeron <b>${per.length}</b> ${per.length === 1 ? 'página' : 'páginas'}. Con tres aciertos <b>en días distintos</b>, cada una vuelve al libro.` : '<b>¡El libro está completo!</b> No tienes páginas perdidas.'}</p>
+      <div class="row between small"><span>Páginas recuperadas</span><b>${tot} de ${meta}</b></div><div class="meter thin"><div style="width:${Math.round((tot % 25) * 4)}%"></div></div></div></div>
+    ${per.length ? `<div class="row gap wrap pag-btn"><button class="btn primary big" id="er-all">${listas ? `Recuperar páginas (${Math.min(per.length, 15)})` : 'Practicarlas igual'}</button>${hayCCC ? '<button class="btn" id="er-ccc">✍️ Copiar, tapar y comparar</button>' : ''}</div>${listas ? '' : '<p class="small muted">Hoy ya sellaste todas las que tocaban. Mañana puedes ganar el siguiente sello.</p>'}` : ''}
+    ${Rebelde.html()}
+    ${per.length ? `<div class="card"><h3>Por recuperar</h3>${per.slice(0, 40).map(fila).join('')}${per.length > 40 ? `<p class="small muted">…y ${per.length - 40} más. Irán apareciendo cuando recuperes estas.</p>` : ''}</div>` : ''}
+    ${g.length ? `<div class="card"><h3>✨ Fallos en oraciones generadas (${g.length})</h3><p class="small">${g.slice(0, 30).map(x => `<span class="chip bad">${esc(x.lab)}</span>`).join(' ')}</p><button class="btn" id="er-gen">Practicarlos en oraciones nuevas</button></div>` : ''}
+    <div class="card"><h3>El ropero de Don Diccio</h3><p class="small muted">Cada 25 páginas recuperadas se gana algo nuevo.</p>${Paginas.premiosHTML()}</div>
+    ${rec.length ? `<details class="card"><summary><b>Ya en el libro (${rec.length})</b></summary>${rec.slice(0, 60).map(fila).join('')}</details>` : ''}`;
+  const on = (s, f) => { const b = $(s, main); if (b) b.onclick = f; };
+  on('#er-all', () => Session.start({ title: 'Recuperar páginas', items: shuffle(Paginas.paraHoy(15)), mode: 'practice', ctx: 'errores', back: 'errores' }));
+  on('#er-ccc', () => App.go('ccc')); on('#er-gen', () => genSession('fallos', 'errores'));
+  $$('[data-ccc]', main).forEach(x => x.onclick = () => App.go('ccc', x.dataset.ccc));
+  $$('[data-acc]', main).forEach(b => b.onclick = () => {
+    const a = ACCESORIOS.find(x => x.id === b.dataset.acc);
+    if (Paginas.maximo() < a.n) return toast(`Te faltan ${a.n - Paginas.maximo()} páginas para el ${esc(a.t.toLowerCase())}.`);
+    S.profile.accesorio = S.profile.accesorio === a.id ? '' : a.id; Store.save(); const y = window.scrollY; App.refresh(); window.scrollTo(0, y);
+  });
+  Rebelde.bind(main);
+};
+
+/* ---------- Revancha: ganarles a los fallos al terminar ---------- */
+const Revancha = {
+  items(c) { const mal = c.res.filter(x => !x.ok).map(x => x.ex); return sinRepetir(mal).filter(e => !(c.sinAudio && SinAudio.esDictado(e))); },
+  /** Tarjeta al final de una sesión con fallos. */
+  html(c, r) {
+    if (c.ctx === 'revancha' || c.ctx === 'rebelde') return '';
+    const n = this.items(c).length; if (!n) return '';
+    return `<div class="card rev">${Guia.momento('revancha', 'La revancha te deja ganarles a tus fallos ahora mismo. Tu nota de arriba no cambia.')}<div class="rev-in">${diccioSVG('preo', 64)}<div><h3>¿La revancha?</h3><p>${n === 1 ? 'Uno se te escapó' : `Estos ${n} se te escaparon`} hace un momento. ${n === 1 ? 'Gánale' : 'Gánales'} ahora.</p></div></div><button class="btn primary big" id="r-rev">Ir por la revancha</button></div>`;
+  },
+  empezar(c, r) { Session.start({ title: 'Revancha', items: shuffle(this.items(c)), mode: 'practice', ctx: 'revancha', back: c.back, base: { ok: r.ok, n: r.n } }); },
+  /** Antes y después, al terminar la revancha. */
+  cierre(c) {
+    const b = c.base; if (!b || !b.n) return '';
+    const ult = new Map(); c.res.forEach(x => ult.set(x.ex.id || x.ex.s || x.ex.w || x.ex.a || x.ex.q, x.ok));
+    const gan = Math.min(b.n - b.ok, Array.from(ult.values()).filter(Boolean).length); const d = pct(b.ok + gan, b.n);
+    return `<div class="rev-ad"><div><span class="small muted">Antes</span><b>${pct(b.ok, b.n)} %</b></div><div class="si"><span class="small">Con la revancha</span><b>${d} %</b></div></div><p>${d >= 100 ? '¡Les ganaste a todos!' : gan ? `Les ganaste a ${gan}. El resto te espera en Páginas perdidas.` : 'Hoy ganaron ellos. Mañana hay otra oportunidad en Páginas perdidas.'}</p>`;
+  }
+};
+
+/* ---------- El rebelde de la semana ---------- */
+const Rebelde = {
+  RONDA: ['elige cómo se escribe', 'encuentra la que está mal', 'complétala de memoria'],
+  /** El de esta semana. Se elige una vez (la palabra con más fallos) y se mantiene hasta el lunes. */
+  actual() {
+    const sem = Liga.lunes(today()); const R = S.rebelde || (S.rebelde = { n: 0 });
+    if (R.sem === sem && (R.vencido || (R.ok && C.ex[R.id]))) return R;
+    const x = CCC.lista().map(x => ({ id: x.id, c: S.errores[x.id].c, o: x.obj.find(o => o.mal && !/\s/.test(o.ok + o.mal) && o.ok.length > 2) })).filter(x => x.o && x.c >= 2)[0];
+    if (!x) return null;
+    Object.assign(R, { sem, id: x.id, ok: x.o.ok, mal: x.o.mal, c: x.c, r: 0 }); delete R.vencido; Store.save(); return R;
+  },
+  hueco(R) { return CCC.marca(R.ok, R.mal).replace(/<mark>.*?<\/mark>/, '<b>_</b>'); },
+  rondas(R) {
+    const ex = C.ex[R.id] || {}; const base = { u: ex.u || 'mix', lec: ex.lec || '', noCard: true, dif: 2, exp: ex.exp || '' };
+    const u = C.unitById[ex.u]; const otras = shuffle(((u && u.palabras) || []).map(p => fillGaps(typeof p === 'string' ? p : p.w || '')).filter(w => w && !/\s/.test(w) && w.toLowerCase() !== R.ok.toLowerCase())).slice(0, 4);
+    while (otras.length < 3) otras.push(['ventana', 'camino', 'mesa'][otras.length]);
+    return [
+      Object.assign({ t: 'mc', q: '¿Cómo se escribe?', ops: [esc(R.ok), esc(R.mal)], a: 0 }, base),
+      Object.assign({ t: 'spot', q: 'El rebelde se escondió. Toca la palabra que está <b>mal escrita</b>:', s: shuffle(otras.concat(`[${R.mal}|${R.ok}]`)).join(' ') }, base),
+      Object.assign({ t: 'type', q: `Escríbela completa: <span class="big">${this.hueco(R)}</span>`, a: [R.ok], ci: R.ok === R.ok.toLowerCase() }, base)
+    ];
+  },
+  html() {
+    const R = this.actual(); if (!R) return '';
+    const v = R.vencido ? 0 : 3 - R.r;
+    return `<div class="card rebelde ${R.vencido ? 'vencido' : ''}">${R.vencido ? '' : Guia.momento('rebelde', 'Cada lunes, la palabra que más te ha ganado se vuelve tu rival. Se vence en tres rondas.')}<h3>${R.vencido ? '🏅 Rebelde vencido' : '⚔️ El rebelde de la semana'}</h3>
+      <p class="reb-w">${R.vencido ? esc(R.ok) : this.hueco(R)}</p><p class="small muted center">${R.vencido ? `Te había ganado ${R.c} veces. El lunes llega otro.` : `Te ha ganado ${R.c} veces`}</p>
+      <div class="row between small"><span>Fuerza del rebelde</span><b>${v} de 3</b></div><div class="meter thin"><div style="width:${Math.round(v / 3 * 100)}%"></div></div>
+      ${R.vencido ? '' : `<button class="btn" id="reb-go">${R.r ? 'Seguir' : 'Enfrentarlo'}: ${this.RONDA[R.r]}</button>`}</div>`;
+  },
+  bind(main) { const b = $('#reb-go', main); if (b) b.onclick = () => this.pelear(); },
+  pelear() {
+    const R = this.actual(); if (!R || R.vencido) return App.refresh(); const de = R.r;
+    Session.start({
+      title: 'El rebelde de la semana', items: this.rondas(R).slice(de), mode: 'practice', ctx: 'rebelde', retry: false, efimera: true, back: 'errores',
+      onFinish: r => {
+        let k = 0; while (k < r.res.length && r.res[k].ok) k++;
+        R.r = Math.min(3, de + k);
+        if (R.r >= 3) { R.vencido = today(); R.n = (R.n || 0) + 1; if (C.ex[R.id]) Paginas.anotar(C.ex[R.id], true, ''); }
+        Store.save();
+      },
+      afterHTML: () => R.vencido ? `<div class="alert">🏅 <b>¡Lo venciste!</b> «${esc(R.ok)}» ya no te gana. Llevas ${R.n} ${R.n === 1 ? 'rebelde vencido' : 'rebeldes vencidos'}.</div>` : `<div class="alert warn">Le ganaste ${R.r} de 3 rondas. Lo ganado se guarda: la próxima vez sigues desde ahí.</div>`
+    });
+  }
 };
 
 /* ===== confianza.js — «¿Qué tan seguro estás?» antes de ver si acertaste =====
@@ -26217,7 +26454,7 @@ const Confianza = {
   activa() { return S.profile.confianza !== false; },
   /** ¿Toca preguntar en este ejercicio? */
   toca(c) {
-    if (!this.activa() || c.mode === 'test' || c.ctx === 'diagnostico' || !c.ex || c.ex._again) return false;
+    if (!this.activa() || c.mode === 'test' || c.ctx === 'diagnostico' || c.ctx === 'revancha' || c.ctx === 'rebelde' || !c.ex || c.ex._again) return false;
     return c.i % 3 === 1;
   },
   /** Congela la respuesta y muestra los 3 botones de seguridad. */
@@ -26268,10 +26505,19 @@ const Confianza = {
 /* ---------- Saltar dictados cuando no puedes escuchar ---------- */
 const SinAudio = {
   esDictado(ex) { return !!ex && (ex.t === 'dictado' || ex._variant === 'dictado'); },
-  /** Quita este dictado y los que queden en la sesión, sin contarlos como fallo. */
+  /** En pruebas y repasos: cada dictado que queda se cambia por otra pregunta de la misma lección, para que la nota siga siendo comparable. */
+  cambiar(c) {
+    const usados = new Set(c.items.map(x => x.id).filter(Boolean)); const sirve = e => e && !this.esDictado(e) && !usados.has(e.id); let n = 0;
+    const nuevo = lecs => { const e = lecs.length ? pickFromLessons(lecs, 1, { noPractice: true, genShare: 0, filter: sirve })[0] || pickFromLessons(lecs, 1, { filter: sirve })[0] : null; if (e) usados.add(e.id); return e; };
+    c.items = c.items.slice(0, c.i).concat(c.items.slice(c.i).map(x => { if (!this.esDictado(x)) return x; n++; return nuevo(C.lessonById[x.lec] ? [x.lec] : []) || (c.ctx === 'repaso' ? null : nuevo(doneLessons().map(l => l.id))); }).filter(Boolean));
+    toast(n > 1 ? `🔇 Cambié ${n} dictados por otras preguntas. No cuentan como fallo.` : '🔇 Cambié el dictado por otra pregunta. No cuenta como fallo.');
+    if (c.i < c.items.length) Session.renderItem(); else { Session.cur = null; if (c.res.length) Session.finish(c); else App.go(c.back || 'hoy'); }
+  },
+  /** En la práctica: quita este dictado y los que queden en la sesión, sin contarlos como fallo. */
   saltar() {
     const c = Session.cur; if (!c || c.checked) return;
-    Voz.stop();
+    Voz.stop(); c.sinAudio = true; Guia.vista('sinaudio');
+    if (c.mode === 'test') return this.cambiar(c);
     const antes = c.items.length;
     c.items = c.items.slice(0, c.i).concat(c.items.slice(c.i).filter(x => !this.esDictado(x)));
     const quitados = antes - c.items.length;
@@ -26973,7 +27219,7 @@ const Estilos = {
   tabbar() {
     let t = $('#tabbar');
     if (!t) { t = document.createElement('nav'); t.id = 'tabbar'; t.setAttribute('aria-label', 'Secciones'); document.body.appendChild(t); }
-    const items = [['hoy', 'Hoy'], ['practica', 'Practicar'], ['errores', 'Errores'], ['progreso', 'Progreso'], ['mas', 'Más']];
+    const items = [['hoy', 'Hoy'], ['practica', 'Practicar'], ['errores', 'Páginas'], ['progreso', 'Progreso'], ['mas', 'Más']];
     t.innerHTML = items.map(([k, n]) => `<a href="${k === 'mas' ? '#' : '#' + k}" data-tb="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${this.ICON[k]}</svg>${n}${k === 'errores' ? '<span class="tb-n"></span>' : ''}</a>`).join('');
     $('[data-tb=mas]', t).onclick = e => { e.preventDefault(); document.body.classList.toggle('navopen'); };
     this.marcar();

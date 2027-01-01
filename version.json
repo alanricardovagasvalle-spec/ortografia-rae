@@ -1,12 +1,12 @@
 {
-  "html": 33,
+  "html": 34,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "3b5927bf658013ff0c7bb1c925693610201c4167f4f6b4207db848eb144c4d71",
+  "sha256": "79d11c1bddf30ed92a4a8a0347b4a35e8a47c7a3eeb64036591fa058f22e87f5",
   "htmlMinApk": 6,
   "apk": 12,
   "apkName": "2.1",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "2779bea7c94faa3dddecc18b0f5c3d468ecce45900567ab827033c5aaa932a3e",
-  "notas": "Revisión completa: progreso más seguro, pruebas que no saltan preguntas y muchos arreglos",
-  "fecha": "2026-12-23"
+  "notas": "Páginas perdidas, revancha y el rebelde de la semana. Y ya puedes decir «no puedo escuchar» en las pruebas",
+  "fecha": "2027-01-01"
 }
