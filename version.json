@@ -1,12 +1,12 @@
 {
-  "html": 42,
+  "html": 43,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "bf0e242791cbfb9f894fac99fb39ce0b4b617d03ff2f60495c6125aa85354d04",
+  "sha256": "0a9a193814f6486bd65f461ff56bdd0ce3064e4c20dd7f8009f8d600114a643e",
   "htmlMinApk": 6,
   "apk": 15,
   "apkName": "2.4",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "33c0205471d28444f05ee9863f0465e50768bfdb14fbe1edb470ae67a67a58fd",
-  "notas": "Don Diccio estrena página: dondiccio.github.io",
+  "notas": "Don Diccio más sencillo: un solo botón te dice qué toca",
   "fecha": "2027-01-01"
 }
