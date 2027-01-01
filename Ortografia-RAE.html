@@ -28787,7 +28787,7 @@ const Views = {
         <li><b>La app se actualiza sola</b> cuando hay contenido nuevo, al salir de ella y sin borrar tu progreso. Puedes buscar actualizaciones en Respaldo y ajustes.</li></ul></div>
       <div class="card"><h3>📖 Don Diccio, tu compañero</h3><ul>
         <li><b>Su cara cambia contigo:</b> tranquilo, feliz cuando cumples tu meta, preocupado si tu racha peligra, triste o dormido si te alejas. En el teléfono también cambia el ícono de la app y el widget.</li>
-        <li><b>Racha con red de seguridad:</b> cada 7 días seguidos ganas un <b>protector</b> (máximo 2) que cubre un día que faltes. Si se rompe una racha de 3 días o más, tienes 48 horas para recuperarla haciendo el doble de tu meta. Nunca se paga nada.</li>
+        <li><b>Racha con red de seguridad:</b> cada 7 días seguidos ganas un <b>protector</b> (máximo 2) que cubre un día que faltes. Si se rompe una racha de 3 días o más, tienes 48 horas para recuperarla haciendo el doble de tu meta en un día (40 ejercicios como máximo). Nunca se paga nada.</li>
         <li><b>Avisos que aprenden:</b> Don Diccio prueba distintos mensajes (tu lección, tus errores, datos curiosos, retos de 10 segundos que se responden en la notificación) y repite más los que te hacen volver. Aprende tu hora de estudio, respeta tus horas de silencio y deja de insistir si te alejas mucho.</li>
         <li><b>Logros y liga:</b> medallas por constancia y dominio, y cada semana compites contra tu yo de la semana anterior.</li></ul></div>
       <div class="card"><h3>Tu rutina diaria recomendada (20-30 minutos)</h3><ol>
@@ -29075,8 +29075,24 @@ const Racha = {
   /** Racha que termina en el día d (los días cubiertos por protector no suman pero no la rompen). */
   hasta(d) { let s = 0, ini = d; while (this.practico(d) || this.cubierto(d)) { if (this.practico(d)) { s++; ini = d; } d = addDays(d, -1); } return { n: s, ini }; },
   actual() { let d = today(); if (!this.practico(d)) d = addDays(d, -1); return this.hasta(d); },
+  /** Ejercicios que recuperan una racha: el doble de la meta, 40 como máximo. */
+  pide() { return Math.min(40, 2 * (S.profile.meta || 20)); },
+  /** Devuelve la racha si, en los 2 días siguientes a la falta, hubo un día con los ejercicios pedidos.
+      Mira lo que hiciste de verdad (S.days), así no depende de haber tocado ningún mensaje. */
+  sanar() {
+    const R = this.st(), t = today(); let d = t, k = 0;
+    while (k++ < 4 && (this.practico(d) || this.cubierto(d) || d === t)) d = addDays(d, -1);
+    if (this.practico(d) || this.cubierto(d)) return 0;
+    const fin = d, dias = []; while (dias.length < 3 && !this.practico(d) && !this.cubierto(d)) { dias.unshift(d); d = addDays(d, -1); }
+    const base = this.hasta(d).n; if (dias.length > 2 || base < 3) return 0;
+    if (![1, 2].some(n => { const x = addDays(fin, n); return x <= t && ((S.days[x] || {}).n || 0) >= this.pide(); })) return 0;
+    R.cub.push(...dias); R.rec = null; R.salvadas++; R.recOk = { d: t, n: this.actual().n }; Store.save();
+    setTimeout(() => Diccio.celebrar('🛟 ¡Racha recuperada!', `Cumpliste los ejercicios y tus <b>${base} días</b> vuelven a contar. Ya está guardada: no tienes que hacer nada más.`), 700);
+    return base;
+  },
   /** Al abrir la app: si faltaste, se usan protectores o se ofrece recuperar la racha. */
   revisar() {
+    this.sanar();
     const R = this.st(), t = today(); const L = this.ultimoDia(t); if (!L) return;
     const perdidos = []; for (let k = addDays(L, 1); k < t; k = addDays(k, 1)) if (!this.cubierto(k)) perdidos.push(k);
     if (R.rec && t > R.rec.hasta) { R.rec = null; Store.save(); }
@@ -29088,20 +29104,15 @@ const Racha = {
       return;
     }
     if (base >= 3 && perdidos.length <= 2 && !(R.rec && R.rec.dias.join() === perdidos.join())) {
-      R.rec = { dias: perdidos, base, hasta: addDays(perdidos[perdidos.length - 1], 2), meta: 2 * (S.profile.meta || 20) };
+      R.rec = { dias: perdidos, base, hasta: addDays(perdidos[perdidos.length - 1], 2), meta: this.pide() };
       Store.save();
     }
   },
   /** Tras cada respuesta: recuperación, protectores ganados, hitos, meta cumplida. */
   tras() {
     const R = this.st(), t = today(), T = S.days[t] || { n: 0 }, meta = S.profile.meta || 20;
-    if (R.rec) {
-      if (t > R.rec.hasta) R.rec = null;
-      else if (T.n >= R.rec.meta) {
-        const base = R.rec.base; R.cub.push(...R.rec.dias); R.rec = null; R.salvadas++;
-        setTimeout(() => Diccio.celebrar('🛟 ¡Racha recuperada!', `Hiciste el doble de tu meta y tus <b>${base} días</b> vuelven a contar. Don Diccio está orgulloso.`), 300);
-      }
-    }
+    if (R.rec && t > R.rec.hasta) R.rec = null;
+    const salvo = T.n >= this.pide() ? this.sanar() : 0;
     const a = this.actual(); const s = a.n;
     if (s > 0 && s % 7 === 0 && !R.premios[a.ini + ':' + s]) {
       R.premios[a.ini + ':' + s] = t;
@@ -29111,7 +29122,7 @@ const Racha = {
     if (nuevos.length) {
       nuevos.forEach(h => R.hitos[a.ini + ':' + h] = t);
       const h = nuevos[nuevos.length - 1]; R.cele = t;
-      setTimeout(() => Diccio.celebrar(`🔥 ¡${h} días seguidos!`, Diccio.fraseHito(h)), 400);
+      if (!salvo) setTimeout(() => Diccio.celebrar(`🔥 ¡${h} días seguidos!`, Diccio.fraseHito(h)), 400);   // no tapar el mensaje de la racha recuperada
       Avisos.sync(true);
     }
     if (T.n >= meta && S.flags.metaAviso !== t) { S.flags.metaAviso = t; Avisos.sync(true); }
@@ -29119,11 +29130,12 @@ const Racha = {
   },
   html() {
     const R = this.st(), t = today(), T = S.days[t] || { n: 0 };
+    if (R.recOk && R.recOk.d === t) return `<div class="card"><b>🛟 Recuperaste tu racha: ${streak()} días seguidos.</b> Ya está guardada.</div>`;
     if (R.rec && t <= R.rec.hasta) {
-      const p = Math.min(100, pct(T.n, R.rec.meta));
+      const pide = this.pide(), p = Math.min(100, pct(T.n, pide));
       return `<div class="card racha-rec">${diccioSVG('preo', 64)}<div><h3>🛟 Puedes recuperar tu racha de ${R.rec.base} días</h3>
-        <p>Haz <b>${R.rec.meta}</b> ejercicios hoy (el doble de tu meta) y Don Diccio te devuelve la racha. Vale hasta el ${fechaLarga(R.rec.hasta)}.</p>
-        <div class="meter"><div style="width:${p}%"></div></div><p class="small">${T.n} de ${R.rec.meta}</p></div></div>`;
+        <p>Haz <b>${pide}</b> ejercicios hoy, en un mismo día, y la racha vuelve sola. Vale hasta el ${fechaLarga(R.rec.hasta)}.</p>
+        <div class="meter"><div style="width:${p}%"></div></div><p class="small">${T.n} de ${pide}</p></div></div>`;
     }
     return '';
   }
