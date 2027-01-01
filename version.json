@@ -1,12 +1,12 @@
 {
-  "html": 41,
+  "html": 42,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "29c9a4424fc38844d4a4e7112b9ebeb22a7260f915dcbbe26f3d36c8a9aa1431",
+  "sha256": "bf0e242791cbfb9f894fac99fb39ce0b4b617d03ff2f60495c6125aa85354d04",
   "htmlMinApk": 6,
-  "apk": 14,
-  "apkName": "2.3",
+  "apk": 15,
+  "apkName": "2.4",
   "apkFile": "Ortografia-RAE.apk",
-  "apkSha256": "b8196a23f94925e08952567591c3dd57a393e7e7d2a1b8a1d3e2e34f6b517cb2",
-  "notas": "Los reportes de preguntas ahora llegan directo",
+  "apkSha256": "33c0205471d28444f05ee9863f0465e50768bfdb14fbe1edb470ae67a67a58fd",
+  "notas": "Don Diccio estrena página: dondiccio.github.io",
   "fecha": "2027-01-01"
 }
