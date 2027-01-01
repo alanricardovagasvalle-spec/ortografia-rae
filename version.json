@@ -1,12 +1,12 @@
 {
-  "html": 40,
+  "html": 41,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "82a3382853976413772ebb00a0ab6828601bfd9079b93ab0296ee9606fa8706c",
+  "sha256": "29c9a4424fc38844d4a4e7112b9ebeb22a7260f915dcbbe26f3d36c8a9aa1431",
   "htmlMinApk": 6,
   "apk": 14,
   "apkName": "2.3",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "b8196a23f94925e08952567591c3dd57a393e7e7d2a1b8a1d3e2e34f6b517cb2",
-  "notas": "La app ahora se llama Don Diccio",
+  "notas": "Los reportes de preguntas ahora llegan directo",
   "fecha": "2027-01-01"
 }
