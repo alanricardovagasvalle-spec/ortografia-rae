@@ -582,6 +582,7 @@ a.meta{display:flex;gap:14px;align-items:flex-start;color:var(--ink);text-decora
 .hero .diccio-hero{margin-bottom:0}
 @media (max-width:860px){#nav a[data-v=hoy],#nav a[data-v=practica],#nav a[data-v=errores]{display:none}}
 .brand,.stitle{font-family:inherit;font-weight:800}.av-me .row{gap:10px;align-items:baseline}.av-me .row a{min-width:0}.av-me .row b{flex:none}
+#uso-ver{margin-top:10px}
 </style>
 </head>
 <body>
@@ -28086,10 +28087,10 @@ const Views = {
         <div class="row between small"><span>Meta de hoy</span><b>${T.n >= meta ? '✔ Cumplida' : `${T.n} de ${meta}`}</b></div><div class="meter thin"><div style="width:${Math.min(100, pct(T.n, meta))}%"></div></div>
         ${a.t ? `<div class="row between small"><a href="#plan">${esc(p.nombre)}</a><b>${a.h} de ${a.t} pasos</b></div><div class="meter thin"><div style="width:${pct(a.h, a.t)}%"></div></div>` : ''}</div></div>
       ${copiaMal ? '<div class="alert warn">💾 La copia de seguridad en tu teléfono no se ha podido guardar en los últimos días. <button class="btn small" id="h-copia">Guardar copia ahora</button></div>' : ''}
-      ${Guia.html()}
+      ${Uso.toca() ? Uso.html() : Guia.html()}
       ${T.n >= meta ? Diccio.widgetPromo() : ''}`;
     const go = (id, f) => { const b = $(id, main); if (b) b.onclick = f; };
-    go('#h-go', q.f); go('#h-go2', q.f2); bindFinPlan(main); Guia.bind(main); Diccio.bind(main);
+    go('#h-go', q.f); go('#h-go2', q.f2); bindFinPlan(main); Guia.bind(main); Uso.bind(main); Diccio.bind(main);
     go('#h-copia', () => { Nativo.lastAuto = 0; Store.saveNow(true); App.refresh(); const ok = S.backup.lastFile && Date.now() - S.backup.lastFile < 60000; toast(ok ? 'Copia guardada en Descargas › OrtografiaRAE' : 'No se pudo guardar la copia. Revisa el permiso de archivos de la app.', ok ? 'ok' : 'warn'); });
   },
 
@@ -28496,11 +28497,12 @@ const Views = {
         <p>Las lecciones y mejoras nuevas se descargan solas y se aplican cuando sales de la app, sin borrar tu progreso. ${i.auto ? 'Las versiones nuevas de la app también se instalan solas, con wifi y cuando no la estás usando.' : i.auto === false ? i.permiso === false ? 'Para que las versiones nuevas de la app también se instalen solas, permite a esta app instalar aplicaciones.' : 'Las versiones nuevas de la app te pedirán confirmar con un toque.' : ''}</p>${i.permiso === false && i.sdk >= 31 ? '<p><button class="btn small" id="aj-perm">Dar permiso</button></p>' : ''}
         <p class="small muted">App ${esc(i.apkName || '')} · contenido v${i.html || '?'} · última comprobación: ${i.lastCheck ? haceCuanto(i.lastCheck) : 'nunca'}</p>
         <button class="btn" id="aj-upd">Buscar actualizaciones ahora</button></div>`; })() : ''}
+      ${Uso.ajustesHTML()}
       ${Reporte.ajustesHTML()}
       <div class="card danger"><h3>Zona peligrosa</h3><button class="btn bad" id="aj-reset">Borrar todo mi progreso</button></div>`;
     const au = $('#aj-upd', main); if (au) au.onclick = () => Actualizar.check();
     const ap = $('#aj-perm', main); if (ap) ap.onclick = () => { try { OrtoUpdate.askInstall(); } catch (e) { } };
-    Avisos.bindAjustes(main); Reporte.bind(main);
+    Avisos.bindAjustes(main); Reporte.bind(main); Uso.bind(main);
     const set =(id, k, f = v => v) => { const e = $(id, main); e.onchange = () => { S.profile[k] = f(e.value); Store.save(); App.applyTheme(); }; };
     const ate = $('#aj-tea', main); if (ate) ate.onchange = () => { S.profile.teatro = ate.checked; Store.save(); };
     const adi = $('#aj-dic', main); if (adi) adi.onchange = () => { S.profile.avisoDic = adi.checked; Store.save(); };
@@ -28522,7 +28524,7 @@ const Views = {
     $('#aj-reset', main).onclick = () => {
       if (!confirm('¿Seguro? Se borrará TODO tu progreso. Te recomiendo descargar antes una copia.')) return;
       if (prompt('Escribe BORRAR para confirmar') !== 'BORRAR') return;
-      const keepFile = Store.fileHandle; S = freshState(); S.flags.onboarded = true; S.updated = Date.now(); Store.saveNow(); Store.fileHandle = keepFile; App.go('hoy'); toast('Progreso reiniciado');
+      const keepFile = Store.fileHandle, cod = (S.usoB || []).concat(S.uso && S.uso.c || []); S = freshState(); S.usoB = cod; S.flags.onboarded = true; S.updated = Date.now(); Store.saveNow(); Store.fileHandle = keepFile; Uso.mandar(); App.go('hoy'); toast('Progreso reiniciado');
     };
   },
 
@@ -28681,7 +28683,7 @@ const Reminders = {
       if (S.profile.notif && Nativo.notifAllowed()) { Nativo.syncText(); Nativo.call('testNotif'); return; }
       Nativo.call('requestNotif');
       S.profile.notif = true; Store.save(); Nativo.setReminder();
-      setTimeout(() => { if (!Nativo.notifAllowed()) toast('Android no permite aún las notificaciones de la app. Actívalas en Ajustes › Aplicaciones › Ortografía › Notificaciones.', 'warn'); else toast(`✔ Te avisaré cada día a las ${S.profile.hora}, aunque la app esté cerrada.`, 'ok'); App.refresh(); }, 3500);
+      setTimeout(() => { if (!Nativo.notifAllowed()) toast('Android no permite aún las notificaciones de la app. Actívalas en Ajustes › Aplicaciones › Don Diccio › Notificaciones.', 'warn'); else toast(`✔ Te avisaré cada día a las ${S.profile.hora}, aunque la app esté cerrada.`, 'ok'); App.refresh(); }, 3500);
       return;
     }
     if (!window.Notification) return toast('Este navegador no admite notificaciones.', 'warn');
@@ -30535,6 +30537,68 @@ const Reporte = {
   ajustesHTML() { const L = S.reportes || []; return L.length ? `<div class="card"><h3>⚑ Tus reportes (${L.length})</h3><p class="small muted">${L.slice(-5).reverse().map(o => `${fechaCorta(o.d)}: ${esc(this.MOT[o.mot])}. «${esc(o.q.slice(0, 60))}»`).join('<br>')}</p><div class="row gap wrap"><button class="btn small" id="rp-todos">Enviar todos</button><button class="btn small ghost" id="rp-borrar">Borrar la lista</button></div></div>` : ''; },
   bind(main) { const a = $('#rp-todos', main), b = $('#rp-borrar', main); if (a) a.onclick = () => this.enviar(S.reportes); if (b) b.onclick = () => { if (confirm('¿Borrar tus reportes guardados?')) { S.reportes = []; Store.save(); App.refresh(); } }; }
 };
+
+/* ===== uso.js — Estadísticas anónimas, solo con permiso =====
+   Sin un «sí» (S.profile.uso === true) no sale nada. Se manda un resumen, nunca respuestas, nombre ni textos escritos.
+   La hoja guarda una fila por código y día: mandar dos veces el mismo día la reemplaza. */
+'use strict';
+const Uso = {
+  activo() { return S.profile.uso === true; },
+  st() { return S.uso || (S.uso = {}); },
+  /** Código al azar: no sale del teléfono, del nombre ni de nada de la persona. */
+  codigo() {
+    const u = this.st(); if (u.c) return u.c;
+    const A = 'BCDFGHJKLMNPQRSTVWXZ', r = crypto.getRandomValues(new Uint8Array(10)); u.c = [...r].map(x => A[x % 20]).join(''); Store.save(); return u.c;
+  },
+  /** Todo lo que se envía, ni un dato más. null si todavía no ha practicado. */
+  datos() {
+    const ds = Object.keys(S.days).filter(k => S.days[k].n > 0).sort(); if (!ds.length) return null;
+    const T = {}; let n = 0, ok = 0;
+    for (const l of S.log) { n++; ok += l[5] ? 1 : 0; const u = C.unitById[l[2]]; if (!u) continue; const t = T[u.bloque] || (T[u.bloque] = [0, 0]); t[0]++; t[1] += l[5] ? 1 : 0; }
+    const temas = {}; for (const b of C.bloques) if (T[b] && T[b][0] >= 5) temas[b] = pct(T[b][1], T[b][0]);
+    const p = Planes.act(), m = METAS.find(x => x.id === (p.meta || p.id)), i = Actualizar.info() || {};
+    return { dia: ds[ds.length - 1], dias: ds.length, racha: streak(), lec: doneLessons().length, ej: ds.reduce((a, k) => a + S.days[k].n, 0), ac: pct(ok, n), temas,
+      plan: p.tipo === 'completo' ? 'El curso completo' : p.tipo === 'mantener' ? 'Mantener lo aprendido' : m ? m.t : 'Otro', v: String(i.html || ''), app: String(i.apkName || 'navegador') };   // el nombre que la persona le puso a su plan no se manda
+  },
+  async post(o) { await fetch(REPORTES_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ tipo: 'uso' }, o)) }); },
+  /** Al abrir y al salir. Si hoy ya se mandó, espera una hora; lo que falte sale en la próxima apertura. */
+  async mandar() {
+    if (!REPORTES_URL || this._va || !Store.listo) return; this._va = true;
+    try {
+      while ((S.usoB || []).length) { await this.post({ borrar: 1, c: S.usoB[0] }); S.usoB.shift(); Store.save(); }
+      if (!this.activo()) return; const d = this.datos(); if (!d) return;
+      const u = this.st(), k = d.dia + ':' + d.ej + ':' + d.lec; if (u.k === k || (u.d === today() && Date.now() - (u.t || 0) < 3600000)) return;
+      const c = this.codigo(); await this.post(Object.assign({ c }, d));
+      if (this.activo() && S.uso && S.uso.c === c) { Object.assign(S.uso, { k, d: today(), t: Date.now() }); Store.save(); }
+    } catch (e) { /* sin internet: otra vez será */ } finally { this._va = false; }
+    if ((S.usoB || []).length && navigator.onLine && !this._re) { this._re = 1; setTimeout(() => { this._re = 0; this.mandar(); }, 3000); }   // se apagó mientras se enviaba
+  },
+  si() { S.profile.uso = true; Store.save(); this.mandar(); },
+  no() { const c = S.uso && S.uso.c; S.profile.uso = false; if (c) S.usoB = (S.usoB || []).concat([c]); delete S.uso; Store.save(); this.mandar(); },
+  ver() { App.modal('<h3>📊 Qué se envía</h3><p>Cuánto practicas, tus aciertos por tema, tu tipo de plan y la versión de la app, con un código al azar.</p><p><b>Nunca</b> tu nombre, tu ubicación, tus respuestas ni lo que escribes.</p><p class="small muted">Si eres menor de edad, pregúntale antes a un adulto. <a href="https://dondiccio.github.io/privacidad.html" target="_blank" rel="noopener">Más sobre privacidad</a></p>'); },
+  /** Se pregunta una vez, tras la primera lección y dos días de uso. Si se ignora cinco días, no insiste. */
+  toca() {
+    if (!REPORTES_URL || S.profile.uso !== undefined || !doneLessons().length || Object.keys(S.days).filter(k => S.days[k].n > 0).length < 2) return false;
+    const v = S.flags.usoV || (S.flags.usoV = []), t = today(); if (v.indexOf(t) < 0) { if (v.length >= 5) return false; v.push(t); Store.save(); } return true;
+  },
+  html() {
+    return `<div class="card nov"><h3>📊 ¿Me ayudas a mejorar?</h3><p>Comparte tu avance, sin tu nombre. Puedes apagarlo cuando quieras en Ajustes.</p>
+      <div class="row gap wrap"><button class="btn" id="uso-si">Sí, compartir</button><button class="btn" id="uso-no">No, gracias</button></div><button class="btn ghost small" id="uso-ver">Qué se envía</button></div>`;
+  },
+  bind(main) {
+    const a = $('#uso-si', main), b = $('#uso-no', main), c = $('#uso-ver', main), x = $('#aj-uso', main);
+    if (a) a.onclick = () => { this.si(); App.refresh(); toast('Gracias. Puedes dejar de compartir en Ajustes.', 'ok'); };
+    if (b) b.onclick = () => { this.no(); App.refresh(); toast('De acuerdo. No se envía nada.'); };
+    if (c) c.onclick = () => this.ver();
+    if (x) x.onchange = () => { if (x.checked) { this.si(); toast('Gracias. Compartes tu avance sin tu nombre.', 'ok'); } else { this.no(); toast(navigator.onLine ? 'Ya no compartes. Pedí borrar lo que habías enviado.' : 'Ya no compartes. Lo enviado se borrará cuando haya internet.'); } };
+  },
+  ajustesHTML() {
+    return REPORTES_URL ? `<div class="card"><h3>📊 Ayudar a mejorar</h3><label class="chk"><input type="checkbox" id="aj-uso" ${this.activo() ? 'checked' : ''}> Compartir mi avance, sin mi nombre</label><p class="small muted">Si lo apagas, se borra lo que enviaste.</p><button class="btn ghost small" id="uso-ver">Qué se envía</button></div>` : '';
+  }
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Uso.mandar(); });
+window.addEventListener('online', () => Uso.mandar());
+setTimeout(() => Uso.mandar(), 9000);
 
 /* ===== confianza.js — «¿Qué tan seguro estás?» antes de ver si acertaste =====
    Efecto de hipercorrección (Butterfield y Metcalfe 2001; Metcalfe 2017): los errores cometidos con mucha

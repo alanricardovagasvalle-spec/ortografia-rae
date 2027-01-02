@@ -1,12 +1,12 @@
 {
-  "html": 43,
+  "html": 44,
   "htmlFile": "Ortografia-RAE.html",
-  "sha256": "0a9a193814f6486bd65f461ff56bdd0ce3064e4c20dd7f8009f8d600114a643e",
+  "sha256": "2eb861b8c49b543a50343c6bfd2990082406ed76145b71458d651b2c648fa2d2",
   "htmlMinApk": 6,
   "apk": 15,
   "apkName": "2.4",
   "apkFile": "Ortografia-RAE.apk",
   "apkSha256": "33c0205471d28444f05ee9863f0465e50768bfdb14fbe1edb470ae67a67a58fd",
-  "notas": "Don Diccio más sencillo: un solo botón te dice qué toca",
-  "fecha": "2027-01-01"
+  "notas": "Mejoras y correcciones",
+  "fecha": "2027-01-02"
 }
